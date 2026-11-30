@@ -1,0 +1,17 @@
+body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    margin: 0;
+    font-family: system-ui, sans-serif;
+}
+
+header,
+main,
+footer {
+    padding: 1rem;
+}
+
+main {
+    flex: 1;
+}
