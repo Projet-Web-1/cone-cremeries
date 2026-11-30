@@ -1,5 +1,14 @@
+# Dépendances installées localement
 /vendor/
+
+# Configuration locale
+/.env
+/.env.*
+!/.env.example
+/config.local.php
+
+# Métadonnées Windows copiées dans WSL
+*:Zone.Identifier
+
 /node_modules/
-.env
-.env.*
-!.env.example
+/coverage/
