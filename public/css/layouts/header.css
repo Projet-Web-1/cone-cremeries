@@ -1,0 +1,204 @@
+/* === HEADER === */
+.site-header {
+    width: 100%;
+    background-color: var(--color-bg);
+    overflow: visible;
+    position: relative;
+}
+
+.header-container {
+    width: 100%;
+    max-width: 1440px;
+    margin-inline: auto;
+    padding-inline: var(--space-4);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    position: relative;
+}
+
+/* Logo */
+.brand-logo {
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
+    flex-shrink: 0;
+}
+
+.logo-img {
+    height: 50px;
+    width: auto;
+    display: block;
+}
+
+/* Bloc d'actions à droite */
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.header-actions .btn {
+    display: none;
+}
+
+/* Menu hamburger */
+.menu-checkbox {
+    display: none;
+}
+
+.menu-toggle {
+    display: none;
+    flex-direction: column;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    gap: 6px;
+}
+
+.menu-toggle span {
+    width: 24px;
+    height: 3px;
+    background-color: var(--color-text);
+    border-radius: 2px;
+    transition: all 0.3s ease;
+}
+
+.menu-checkbox:checked ~ .menu-toggle span:nth-child(1) {
+    transform: rotate(45deg) translateY(12px);
+}
+
+.menu-checkbox:checked ~ .menu-toggle span:nth-child(2) {
+    opacity: 0;
+}
+
+.menu-checkbox:checked ~ .menu-toggle span:nth-child(3) {
+    transform: rotate(-45deg) translateY(-12px);
+}
+/* Bouton Icône (Soleil / Lune) */
+.btn-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    width: 44px;
+    height: 44px;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    transition: transform 0.2s ease;
+}
+
+.btn-icon img {
+    width: 28px;
+    height: 28px;
+    display: block;
+}
+
+.btn-icon:hover {
+    transform: scale(1.2);
+}
+/* Mobile menu hidden by default */
+@media (max-width: 767px) {
+    .header-container {
+        justify-content: flex-start;
+        padding-top: var(--space-4);
+    }
+
+    .brand-logo {
+        margin-right: auto;
+    }
+
+    .btn-icon {
+        order: 1;
+        width: 40px;
+        height: 40px;
+    }
+
+    .btn-icon img {
+        width: 24px;
+        height: 24px;
+    }
+    
+    .menu-toggle {
+        display: flex;
+        order: 2;
+        z-index: 1001;
+        position: relative;
+        margin-left: var(--space-2);
+    }
+    
+    .header-actions {
+        position: absolute;
+        top: 100%;
+    width: 100%;
+        flex-direction: column;
+        background-color: var(--color-bg);
+        padding: var(--space-4);
+        gap: var(--space-4);
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.3s ease;
+        z-index: 999;
+       inset-inline: 0;
+       
+        visibility: hidden;
+    }
+    
+    .menu-checkbox:checked ~ .header-actions {
+        max-height: 500px;
+        visibility: visible;
+    }
+
+    .menu-checkbox:checked ~ .header-actions .btn {
+        display: block;
+        width: 100%;
+    }
+}
+
+
+
+
+/* === VAGUE DÉCORATIVE === */
+.header-wave {
+    height: 60px;
+    background-color: var(--color-secondary);
+    mask: url('../../assets/formes/Header-Footer/vague-entete.svg')
+        center / 100% 100% no-repeat;
+    transform: scaleY(-1);
+}
+
+@media (min-width: 768px) {
+    .header-wave {
+        height: 100px;
+    }
+    .header-container {
+        padding-top: 20px;
+        padding-inline: var(--space-1);
+    }
+
+    .brand-logo {
+        margin-right: auto;
+        order: 1;
+    }
+
+    .logo-img {
+        height: 60px;
+    }
+
+    .header-actions {
+        gap: var(--space-4);
+        order: 2;
+    }
+
+    .header-actions .btn {
+        display: flex;
+    }
+
+    .btn-icon {
+        order: 3;
+        margin-left: var(--space-2);
+    }
+}

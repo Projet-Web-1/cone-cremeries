@@ -1,3 +1,15 @@
+/* === IMPORTS DES COMPOSANTS === */
+@import url('./layouts/header.css');
+@import url('./layouts/footer.css');
+@import url('./components/buttons.css');
+
+/* === RESET GLOBAL === */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
 @font-face {
     font-family: 'Fraunces';
     src: url('../assets/fonts/Fraunces[SOFT\,WONK\,opsz\,wght].woff2')
@@ -201,19 +213,14 @@ nav a,
 }
 
 /* === BOUTONS === */
-button,
-.btn {
-    font-family: var(--font-body);
-    font-size: var(--font-button-size);
-    font-weight: var(--font-button-weight);
-}
-
-header,
-main,
-footer {
-    padding: var(--space-4);
-}
 
 main {
+    padding: var(--space-4);
     flex: 1;
+}
+
+
+img {
+    border: none;
+    display: block;  /* Enlève aussi le gap vertical */
 }
