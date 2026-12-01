@@ -5,8 +5,8 @@ main();
  * @returns {void}
  */
 function main() {
-    const province = document.querySelector("#province");
-    const city = document.querySelector("#city");
+    const province = document.querySelector('#province');
+    const city = document.querySelector('#city');
 
     if (
         !(province instanceof HTMLSelectElement) ||
@@ -18,7 +18,7 @@ function main() {
     const allCityOptions = Array.from(city.options);
     const initialCityId = city.value;
 
-    province.addEventListener("change", () => {
+    province.addEventListener('change', () => {
         updateCities(province, city, allCityOptions);
     });
 
@@ -36,13 +36,13 @@ function main() {
  * @param {string} [cityIdToKeep=""] - Ville à conserver sélectionnée au chargement.
  * @returns {Promise<void>} Se termine après le traitement de la demande.
  */
-async function updateCities(province, city, allCityOptions, cityIdToKeep = "") {
+async function updateCities(province, city, allCityOptions, cityIdToKeep = '') {
     const previousRequestId = Number(city.dataset.requestId) || 0;
     const requestId = previousRequestId + 1;
     city.dataset.requestId = String(requestId);
 
-    document.querySelector("#city-error")?.remove();
-    document.querySelector("#city-retry")?.remove();
+    document.querySelector('#city-error')?.remove();
+    document.querySelector('#city-retry')?.remove();
 
     city.replaceChildren(allCityOptions[0]);
     city.disabled = true;
@@ -50,9 +50,9 @@ async function updateCities(province, city, allCityOptions, cityIdToKeep = "") {
     if (!province.value) return;
 
     const provinceId = province.value;
-    const loadingOption = document.createElement("option");
-    loadingOption.value = "";
-    loadingOption.textContent = "Chargement des villes…";
+    const loadingOption = document.createElement('option');
+    loadingOption.value = '';
+    loadingOption.textContent = 'Chargement des villes…';
     city.replaceChildren(loadingOption);
 
     try {
@@ -77,23 +77,23 @@ async function updateCities(province, city, allCityOptions, cityIdToKeep = "") {
 
         city.replaceChildren(allCityOptions[0]);
 
-        const errorMessage = document.createElement("p");
-        errorMessage.id = "city-error";
-        errorMessage.textContent = "Impossible de charger les villes.";
-        errorMessage.setAttribute("role", "alert");
+        const errorMessage = document.createElement('p');
+        errorMessage.id = 'city-error';
+        errorMessage.textContent = 'Impossible de charger les villes.';
+        errorMessage.setAttribute('role', 'alert');
 
-        const retryButton = document.createElement("button");
-        retryButton.id = "city-retry";
-        retryButton.type = "button";
-        retryButton.textContent = "Réessayer";
+        const retryButton = document.createElement('button');
+        retryButton.id = 'city-retry';
+        retryButton.type = 'button';
+        retryButton.textContent = 'Réessayer';
 
-        retryButton.addEventListener("click", () => {
+        retryButton.addEventListener('click', () => {
             updateCities(province, city, allCityOptions, cityIdToKeep);
         });
 
         city.after(errorMessage, retryButton);
 
-        console.error("Impossible de charger les villes :", error);
+        console.error('Impossible de charger les villes :', error);
     }
 }
 
@@ -104,11 +104,11 @@ async function updateCities(province, city, allCityOptions, cityIdToKeep = "") {
  * @returns {Promise<string[]>} Identifiants des villes de cette province.
  */
 async function getCityIds(provinceId) {
-    const url = new URL("/api/cities", window.location.origin);
+    const url = new URL('/api/cities', window.location.origin);
     const response = await fetch(url, {
-        method: "POST",
+        method: 'POST',
         headers: {
-            "Content-Type": "application/json",
+            'Content-Type': 'application/json',
         },
         body: JSON.stringify({ province_id: provinceId }),
     });

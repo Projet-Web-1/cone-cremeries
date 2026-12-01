@@ -21,7 +21,7 @@ function main() {
             toggleButton.append(toggleIcon);
             passwordField.append(toggleButton);
 
-            toggleButton.addEventListener("click", () =>
+            toggleButton.addEventListener('click', () =>
                 updatePasswordToggle(toggleButton, toggleIcon, passwordInput),
             );
         }
@@ -30,14 +30,14 @@ function main() {
     // Étape 3 : validation à l'inscription.
     setupPasswordValidation();
 
-    document.addEventListener("themechange", () => {
+    document.addEventListener('themechange', () => {
         passwordInputs.forEach((passwordInput) => {
-            const passwordField = passwordInput.closest(".password-field");
-            const toggleIcon = passwordField?.querySelector(".passwordIcon");
+            const passwordField = passwordInput.closest('.password-field');
+            const toggleIcon = passwordField?.querySelector('.passwordIcon');
 
             if (toggleIcon instanceof HTMLImageElement) {
                 const iconName =
-                    passwordInput.type === "text" ? "eye-off" : "eye-on";
+                    passwordInput.type === 'text' ? 'eye-off' : 'eye-on';
 
                 toggleIcon.src = getPasswordIconPath(iconName);
             }
@@ -62,7 +62,7 @@ function setupPasswordValidation() {
 
     let requestNumber = 0;
 
-    passwordInput.addEventListener("input", async () => {
+    passwordInput.addEventListener('input', async () => {
         requestNumber++;
 
         const currentRequest = requestNumber;
@@ -71,7 +71,7 @@ function setupPasswordValidation() {
         updatePasswordRequirements(password);
         showPasswordFeedback(false);
 
-        if (password === "") {
+        if (password === '') {
             return;
         }
 
@@ -88,7 +88,7 @@ function setupPasswordValidation() {
                 return;
             }
 
-            console.error("Erreur de validation :", error);
+            console.error('Erreur de validation :', error);
             showPasswordValidationError();
         }
     });
@@ -102,7 +102,7 @@ function setupPasswordValidation() {
  * @returns {void}
  */
 function updatePasswordRequirement(element, isValid) {
-    element.classList.toggle("is-valid", isValid);
+    element.classList.toggle('is-valid', isValid);
 }
 
 /**
@@ -112,17 +112,17 @@ function updatePasswordRequirement(element, isValid) {
  * @returns {void}
  */
 function updatePasswordRequirements(password) {
-    const requirements = document.querySelector("#password-help");
+    const requirements = document.querySelector('#password-help');
 
     if (!(requirements instanceof HTMLElement)) {
         return;
     }
 
-    const lengthElement = requirements.querySelector("[data-password-length]");
+    const lengthElement = requirements.querySelector('[data-password-length]');
     const uppercaseElement = requirements.querySelector(
-        "[data-password-uppercase]",
+        '[data-password-uppercase]',
     );
-    const digitElement = requirements.querySelector("[data-password-digit]");
+    const digitElement = requirements.querySelector('[data-password-digit]');
 
     if (!lengthElement || !uppercaseElement || !digitElement) {
         return;
@@ -134,9 +134,9 @@ function updatePasswordRequirements(password) {
     const remaining = Math.max(0, minimumLength - password.length);
 
     if (remaining === 0) {
-        lengthElement.textContent = "8 caractères minimum";
+        lengthElement.textContent = '8 caractères minimum';
     } else {
-        const suffix = remaining > 1 ? "s" : "";
+        const suffix = remaining > 1 ? 's' : '';
         lengthElement.textContent = `Encore ${remaining} caractère${suffix}`;
     }
 
@@ -154,14 +154,14 @@ function updatePasswordRequirements(password) {
  */
 async function validatePassword(password) {
     const url = new URL(
-        "/api/account/password/validate",
+        '/api/account/password/validate',
         window.location.origin,
     );
 
     const response = await fetch(url, {
-        method: "POST",
+        method: 'POST',
         headers: {
-            "Content-Type": "application/json",
+            'Content-Type': 'application/json',
         },
         body: JSON.stringify({ password }),
     });
@@ -176,8 +176,8 @@ async function validatePassword(password) {
 
     const result = await response.json();
 
-    if (typeof result.valid !== "boolean") {
-        throw new Error("Réponse de validation invalide.");
+    if (typeof result.valid !== 'boolean') {
+        throw new Error('Réponse de validation invalide.');
     }
 
     return result.valid;
@@ -190,16 +190,16 @@ async function validatePassword(password) {
  * @returns {void}
  */
 function showPasswordFeedback(isValid) {
-    const feedback = document.querySelector("#password-feedback");
+    const feedback = document.querySelector('#password-feedback');
 
     if (!(feedback instanceof HTMLParagraphElement)) {
         return;
     }
 
     if (isValid) {
-        feedback.textContent = "Mot de passe valide !";
+        feedback.textContent = 'Mot de passe valide !';
     } else {
-        feedback.textContent = "";
+        feedback.textContent = '';
     }
 }
 
@@ -209,13 +209,13 @@ function showPasswordFeedback(isValid) {
  * @returns {void}
  */
 function showPasswordValidationError() {
-    const feedback = document.querySelector("#password-feedback");
+    const feedback = document.querySelector('#password-feedback');
 
     if (!(feedback instanceof HTMLParagraphElement)) {
         return;
     }
 
-    feedback.textContent = "Validation indisponible. Veuillez réessayer.";
+    feedback.textContent = 'Validation indisponible. Veuillez réessayer.';
 }
 
 /**
@@ -236,9 +236,9 @@ function getPasswordInputs() {
  * @returns {HTMLDivElement|null} Le conteneur du champ, ou null s'il est introuvable.
  */
 function setupPasswordField(passwordInput) {
-    const passwordField = passwordInput.closest("div");
+    const passwordField = passwordInput.closest('div');
     if (passwordField instanceof HTMLDivElement) {
-        passwordField.classList.add("password-field");
+        passwordField.classList.add('password-field');
         return passwordField;
     }
     return null;
@@ -251,17 +251,17 @@ function setupPasswordField(passwordInput) {
  * Le bouton et son icône.
  */
 function createPasswordToggle() {
-    const toggleButton = document.createElement("button");
+    const toggleButton = document.createElement('button');
 
-    toggleButton.type = "button";
-    toggleButton.classList.add("password-toggle");
-    toggleButton.setAttribute("aria-label", "Afficher le mot de passe");
+    toggleButton.type = 'button';
+    toggleButton.classList.add('password-toggle');
+    toggleButton.setAttribute('aria-label', 'Afficher le mot de passe');
 
-    const toggleIcon = document.createElement("img");
+    const toggleIcon = document.createElement('img');
 
-    toggleIcon.classList.add("passwordIcon");
-    toggleIcon.src = getPasswordIconPath("eye-on");
-    toggleIcon.alt = "";
+    toggleIcon.classList.add('passwordIcon');
+    toggleIcon.src = getPasswordIconPath('eye-on');
+    toggleIcon.alt = '';
 
     const passwordToggle = {
         toggleButton,
@@ -282,12 +282,12 @@ function createPasswordToggle() {
 function updatePasswordToggle(toggleButton, toggleIcon, passwordInput) {
     const passwordType = togglePasswordVisibility(passwordInput);
 
-    if (passwordType === "text") {
-        toggleIcon.src = getPasswordIconPath("eye-off");
-        toggleButton.setAttribute("aria-label", "Masquer le mot de passe");
+    if (passwordType === 'text') {
+        toggleIcon.src = getPasswordIconPath('eye-off');
+        toggleButton.setAttribute('aria-label', 'Masquer le mot de passe');
     } else {
-        toggleIcon.src = getPasswordIconPath("eye-on");
-        toggleButton.setAttribute("aria-label", "Afficher le mot de passe");
+        toggleIcon.src = getPasswordIconPath('eye-on');
+        toggleButton.setAttribute('aria-label', 'Afficher le mot de passe');
     }
 }
 
@@ -298,10 +298,10 @@ function updatePasswordToggle(toggleButton, toggleIcon, passwordInput) {
  * @returns {string} Le nouveau type du champ.
  */
 function togglePasswordVisibility(passwordInput) {
-    if (passwordInput.type === "password") {
-        passwordInput.type = "text";
-    } else if (passwordInput.type === "text") {
-        passwordInput.type = "password";
+    if (passwordInput.type === 'password') {
+        passwordInput.type = 'text';
+    } else if (passwordInput.type === 'text') {
+        passwordInput.type = 'password';
     }
 
     return passwordInput.type;
@@ -314,11 +314,11 @@ function togglePasswordVisibility(passwordInput) {
  * @returns {string} Le chemin de l'icône correspondant au thème actuel.
  */
 function getPasswordIconPath(iconName) {
-    const themeStylesheet = document.querySelector("#theme-stylesheet");
+    const themeStylesheet = document.querySelector('#theme-stylesheet');
 
     const isDarkTheme =
         themeStylesheet instanceof HTMLLinkElement &&
-        themeStylesheet.href.includes("dark-theme.css");
+        themeStylesheet.href.includes('dark-theme.css');
 
     return isDarkTheme
         ? `/static/icons/Login/dark-theme/${iconName}-dark.svg`

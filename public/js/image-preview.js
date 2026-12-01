@@ -12,12 +12,12 @@ class ImagePreview extends HTMLElement {
     connectedCallback() {
         if (this.#initialized) return;
 
-        const urlInput = this.querySelector("input[type=url]");
+        const urlInput = this.querySelector('input[type=url]');
         if (!urlInput) return;
 
         this.#initialized = true;
 
-        urlInput.addEventListener("change", () => {
+        urlInput.addEventListener('change', () => {
             this.updateImagePreview(urlInput);
         });
 
@@ -34,13 +34,13 @@ class ImagePreview extends HTMLElement {
     showImageUrlError(imageUrlInput, errorText) {
         this.removeImageUrlError();
 
-        const errorElement = document.createElement("p");
+        const errorElement = document.createElement('p');
 
         errorElement.textContent = errorText;
-        errorElement.dataset.imageUrlError = "";
-        errorElement.setAttribute("role", "alert");
+        errorElement.dataset.imageUrlError = '';
+        errorElement.setAttribute('role', 'alert');
 
-        imageUrlInput.setAttribute("aria-invalid", "true");
+        imageUrlInput.setAttribute('aria-invalid', 'true');
         imageUrlInput.after(errorElement);
     }
 
@@ -52,7 +52,7 @@ class ImagePreview extends HTMLElement {
      */
     async updateImagePreview(imageUrlInput) {
         const previousRequestNumber = Number(
-            imageUrlInput.dataset.previewRequestNumber ?? "0",
+            imageUrlInput.dataset.previewRequestNumber ?? '0',
         );
         const requestNumber = previousRequestNumber + 1;
 
@@ -60,17 +60,17 @@ class ImagePreview extends HTMLElement {
 
         this.removeImagePreview();
         this.removeImageUrlError();
-        imageUrlInput.removeAttribute("aria-invalid");
+        imageUrlInput.removeAttribute('aria-invalid');
 
         const imageUrl = imageUrlInput.value.trim();
 
-        if (imageUrl === "") {
+        if (imageUrl === '') {
             return;
         }
         if (!imageUrlInput.validity.valid) {
             this.showImageUrlError(
                 imageUrlInput,
-                "Veuillez saisir une adresse URL valide.",
+                'Veuillez saisir une adresse URL valide.',
             );
             return;
         }
@@ -81,12 +81,12 @@ class ImagePreview extends HTMLElement {
         } catch (error) {
             this.showImageUrlError(
                 imageUrlInput,
-                "Veuillez saisir une adresse URL valide.",
+                'Veuillez saisir une adresse URL valide.',
             );
             return;
         }
 
-        if (parsedUrl.protocol !== "http:" && parsedUrl.protocol !== "https:") {
+        if (parsedUrl.protocol !== 'http:' && parsedUrl.protocol !== 'https:') {
             this.showImageUrlError(
                 imageUrlInput,
                 "L'adresse doit commencer par http:// ou https://.",
@@ -94,11 +94,11 @@ class ImagePreview extends HTMLElement {
             return;
         }
 
-        const previewImage = document.createElement("img");
+        const previewImage = document.createElement('img');
 
         previewImage.src = parsedUrl.href;
-        previewImage.alt = this.dataset.previewAlt ?? "Aperçu de l’image";
-        previewImage.dataset.imagePreview = "";
+        previewImage.alt = this.dataset.previewAlt ?? 'Aperçu de l’image';
+        previewImage.dataset.imagePreview = '';
 
         try {
             await previewImage.decode();
@@ -124,11 +124,11 @@ class ImagePreview extends HTMLElement {
             if (!isLatestRequest || !isCurrentUrl) {
                 return;
             }
-            console.error("Impossible de charger l’aperçu.", error);
+            console.error('Impossible de charger l’aperçu.', error);
 
             this.showImageUrlError(
                 imageUrlInput,
-                "Impossible de charger l’image. Vérifiez l’adresse et réessayez.",
+                'Impossible de charger l’image. Vérifiez l’adresse et réessayez.',
             );
         }
     }
@@ -139,7 +139,7 @@ class ImagePreview extends HTMLElement {
      * @returns {void}
      */
     removeImagePreview() {
-        const existingPreview = this.querySelector("[data-image-preview]");
+        const existingPreview = this.querySelector('[data-image-preview]');
 
         if (existingPreview !== null) {
             existingPreview.remove();
@@ -152,11 +152,11 @@ class ImagePreview extends HTMLElement {
      * @returns {void}
      */
     removeImageUrlError() {
-        const existingError = this.querySelector("[data-image-url-error]");
+        const existingError = this.querySelector('[data-image-url-error]');
 
         if (existingError !== null) {
             existingError.remove();
         }
     }
 }
-customElements.define("image-preview", ImagePreview);
+customElements.define('image-preview', ImagePreview);

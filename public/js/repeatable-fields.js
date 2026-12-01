@@ -1,5 +1,5 @@
 class RepeatableFields extends HTMLElement {
-    static observedAttributes = ["data-add-label", "data-remove-label"];
+    static observedAttributes = ['data-add-label', 'data-remove-label'];
     #initialized = false;
 
     constructor() {
@@ -12,29 +12,29 @@ class RepeatableFields extends HTMLElement {
     connectedCallback() {
         if (this.#initialized) return;
 
-        const fieldset = this.querySelector("fieldset");
+        const fieldset = this.querySelector('fieldset');
         if (!fieldset) return;
 
         const groups = fieldset.querySelectorAll(
-            ":scope > [data-repeatable-group]",
+            ':scope > [data-repeatable-group]',
         );
         if (groups.length === 0) return;
 
         this.initializeGroups(groups);
         this.#initialized = true;
 
-        const addLabel = this.dataset.addLabel ?? "Ajouter un groupe";
-        const addButton = this.createImageButton(addLabel, "add");
+        const addLabel = this.dataset.addLabel ?? 'Ajouter un groupe';
+        const addButton = this.createImageButton(addLabel, 'add');
         fieldset.append(addButton);
 
         this.updateAddButtonVisibility(groups, addButton);
 
-        addButton.addEventListener("click", () => {
+        addButton.addEventListener('click', () => {
             this.showNextImageGroup(groups);
             this.updateAddButtonVisibility(groups, addButton);
         });
 
-        const removeLabel = this.dataset.removeLabel ?? "Supprimer ce groupe";
+        const removeLabel = this.dataset.removeLabel ?? 'Supprimer ce groupe';
         this.addRemoveButtons(groups, removeLabel, addButton);
     }
 
@@ -48,20 +48,20 @@ class RepeatableFields extends HTMLElement {
     attributeChangedCallback(name, oldValue, newValue) {
         if (oldValue === newValue) return;
 
-        if (name === "data-add-label") {
+        if (name === 'data-add-label') {
             const addButton = this.querySelector('[data-action="add-image"]');
             if (!addButton) return;
 
-            addButton.textContent = newValue ?? "Ajouter un groupe";
+            addButton.textContent = newValue ?? 'Ajouter un groupe';
         }
 
-        if (name === "data-remove-label") {
+        if (name === 'data-remove-label') {
             const removeButtons = this.querySelectorAll(
                 '[data-action="remove-image"]',
             );
 
             removeButtons.forEach((button) => {
-                button.textContent = newValue ?? "Supprimer ce groupe";
+                button.textContent = newValue ?? 'Supprimer ce groupe';
             });
         }
     }
@@ -73,14 +73,14 @@ class RepeatableFields extends HTMLElement {
      * @returns {void}
      */
     copyImageGroupValues(sourceGroup, destinationGroup) {
-        const sourceInputs = sourceGroup.querySelectorAll("input");
-        const destinationInputs = destinationGroup.querySelectorAll("input");
+        const sourceInputs = sourceGroup.querySelectorAll('input');
+        const destinationInputs = destinationGroup.querySelectorAll('input');
 
         destinationInputs.forEach((destinationInput, inputIndex) => {
             const sourceInput = sourceInputs[inputIndex];
 
             if (sourceInput === undefined) {
-                destinationInput.value = "";
+                destinationInput.value = '';
                 return;
             }
             destinationInput.value = sourceInput.value;
@@ -125,7 +125,7 @@ class RepeatableFields extends HTMLElement {
      */
     initializeGroups(groups) {
         groups.forEach((group) => {
-            const isFixed = group.hasAttribute("data-repeatable-fixed");
+            const isFixed = group.hasAttribute('data-repeatable-fixed');
             group.hidden = !isFixed && !this.hasValues(group);
         });
     }
@@ -136,10 +136,10 @@ class RepeatableFields extends HTMLElement {
      * @returns {boolean} Vrai si un champ contient une valeur après retrait des espaces aux extrémités.
      */
     hasValues(group) {
-        const inputs = group.querySelectorAll("input");
+        const inputs = group.querySelectorAll('input');
         const inputsArray = Array.from(inputs);
 
-        return inputsArray.some((input) => input.value.trim() !== "");
+        return inputsArray.some((input) => input.value.trim() !== '');
     }
 
     /**
@@ -149,9 +149,9 @@ class RepeatableFields extends HTMLElement {
      * @returns {HTMLButtonElement} Bouton d’action créé.
      */
     createImageButton(buttonLabel, actionName) {
-        const imageButton = document.createElement("button");
+        const imageButton = document.createElement('button');
 
-        imageButton.type = "button";
+        imageButton.type = 'button';
         imageButton.textContent = buttonLabel;
         imageButton.dataset.action = `${actionName}-image`;
 
@@ -167,12 +167,12 @@ class RepeatableFields extends HTMLElement {
      */
     addRemoveButtons(groups, buttonLabel, addButton) {
         groups.forEach((group) => {
-            if (group.hasAttribute("data-repeatable-fixed")) return;
+            if (group.hasAttribute('data-repeatable-fixed')) return;
 
-            const removeButton = this.createImageButton(buttonLabel, "remove");
+            const removeButton = this.createImageButton(buttonLabel, 'remove');
             group.append(removeButton);
 
-            removeButton.addEventListener("click", () => {
+            removeButton.addEventListener('click', () => {
                 this.removeGroup(group, groups);
                 this.updateAddButtonVisibility(groups, addButton);
             });
@@ -188,7 +188,7 @@ class RepeatableFields extends HTMLElement {
     removeGroup(group, groups) {
         const optionalGroups = Array.from(groups).filter(
             (currentGroup) =>
-                !currentGroup.hasAttribute("data-repeatable-fixed"),
+                !currentGroup.hasAttribute('data-repeatable-fixed'),
         );
 
         const removedIndex = optionalGroups.indexOf(group);
@@ -214,11 +214,11 @@ class RepeatableFields extends HTMLElement {
      * @returns {void}
      */
     hideGroup(group) {
-        const inputs = group.querySelectorAll("input");
+        const inputs = group.querySelectorAll('input');
 
         inputs.forEach((input) => {
-            input.value = "";
-            input.removeAttribute("aria-invalid");
+            input.value = '';
+            input.removeAttribute('aria-invalid');
         });
 
         group.hidden = true;
@@ -231,11 +231,11 @@ class RepeatableFields extends HTMLElement {
      * @returns {void}
      */
     notifyChanges(group) {
-        const inputs = group.querySelectorAll("input");
+        const inputs = group.querySelectorAll('input');
 
         inputs.forEach((input) => {
-            input.dispatchEvent(new Event("change", { bubbles: true }));
+            input.dispatchEvent(new Event('change', { bubbles: true }));
         });
     }
 }
-customElements.define("repeatable-fields", RepeatableFields);
+customElements.define('repeatable-fields', RepeatableFields);

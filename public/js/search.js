@@ -37,7 +37,7 @@ function ecrireHistoriqueRecherche(historique, cleStockage) {
  */
 function ajouterHistorique(terme, cleStockage, nombreMaxRecherches) {
     const termeNettoye = terme.trim();
-    if (termeNettoye === "") {
+    if (termeNettoye === '') {
         return;
     }
 
@@ -74,22 +74,22 @@ function supprimerHistorique(terme, searchInput, historyList, cleStockage) {
  * @returns {HTMLLIElement} L'élément <li> prêt à être inséré dans la liste.
  */
 function creerElementHistorique(terme) {
-    const li = document.createElement("li");
-    li.classList.add("search-history__item");
-    li.setAttribute("role", "option");
+    const li = document.createElement('li');
+    li.classList.add('search-history__item');
+    li.setAttribute('role', 'option');
 
-    const texte = document.createElement("span");
-    texte.classList.add("search-history__text");
+    const texte = document.createElement('span');
+    texte.classList.add('search-history__text');
     texte.textContent = terme;
 
-    const boutonSupprimer = document.createElement("button");
-    boutonSupprimer.type = "button";
-    boutonSupprimer.classList.add("search-history__delete-btn");
+    const boutonSupprimer = document.createElement('button');
+    boutonSupprimer.type = 'button';
+    boutonSupprimer.classList.add('search-history__delete-btn');
     boutonSupprimer.setAttribute(
-        "aria-label",
+        'aria-label',
         `Supprimer « ${terme} » de l'historique de recherche`,
     );
-    boutonSupprimer.textContent = "×";
+    boutonSupprimer.textContent = '×';
 
     li.appendChild(texte);
     li.appendChild(boutonSupprimer);
@@ -117,7 +117,7 @@ function afficherHistoriqueRecherche(searchInput, historyList, cleStockage) {
     });
 
     historyList.hidden = false;
-    searchInput.setAttribute("aria-expanded", "true");
+    searchInput.setAttribute('aria-expanded', 'true');
 }
 
 /**
@@ -127,7 +127,7 @@ function afficherHistoriqueRecherche(searchInput, historyList, cleStockage) {
  */
 function cacherHistorique(searchInput, historyList) {
     historyList.hidden = true;
-    searchInput.setAttribute("aria-expanded", "false");
+    searchInput.setAttribute('aria-expanded', 'false');
 }
 
 /**
@@ -138,20 +138,20 @@ function cacherHistorique(searchInput, historyList) {
  * @param {string} cleStockage - Clé utilisée pour stocker l'historique dans le localStorage.
  */
 function gererClicHistorique(event, searchInput, historyList, cleStockage) {
-    const boutonSupprimer = event.target.closest(".search-history__delete-btn");
+    const boutonSupprimer = event.target.closest('.search-history__delete-btn');
     if (boutonSupprimer) {
         event.stopPropagation();
-        const li = boutonSupprimer.closest(".search-history__item");
-        const terme = li.querySelector(".search-history__text").textContent;
+        const li = boutonSupprimer.closest('.search-history__item');
+        const terme = li.querySelector('.search-history__text').textContent;
         supprimerHistorique(terme, searchInput, historyList, cleStockage);
         return;
     }
 
-    const item = event.target.closest(".search-history__item");
+    const item = event.target.closest('.search-history__item');
     if (!item) {
         return;
     }
-    searchInput.value = item.querySelector(".search-history__text").textContent;
+    searchInput.value = item.querySelector('.search-history__text').textContent;
     cacherHistorique(searchInput, historyList);
 }
 
@@ -194,10 +194,10 @@ function gererSoumissionRecherche(
  */
 
 function initialiserTriProximite() {
-    const idSelectTri = "sort";
-    const valeurTriProximite = "proximity";
-    const valeurTriParDefaut = "name";
-    const classeAnnuaire = "creamery-directory";
+    const idSelectTri = 'sort';
+    const valeurTriProximite = 'proximity';
+    const valeurTriParDefaut = 'name';
+    const classeAnnuaire = 'creamery-directory';
 
     const sortSelect = document.getElementById(idSelectTri);
     if (!sortSelect) {
@@ -211,10 +211,10 @@ function initialiserTriProximite() {
 
     ajouterOptionProximite(sortSelect, valeurTriProximite);
 
-    const messageStatut = document.createElement("p");
-    messageStatut.classList.add("creamery-search__status");
-    messageStatut.setAttribute("role", "status");
-    sortSelect.insertAdjacentElement("afterend", messageStatut);
+    const messageStatut = document.createElement('p');
+    messageStatut.classList.add('creamery-search__status');
+    messageStatut.setAttribute('role', 'status');
+    sortSelect.insertAdjacentElement('afterend', messageStatut);
 
     if (sortSelect.value === valeurTriProximite) {
         sortSelect.dataset.triPrecedent = valeurTriParDefaut;
@@ -223,7 +223,7 @@ function initialiserTriProximite() {
         sortSelect.dataset.triPrecedent = sortSelect.value;
     }
 
-    sortSelect.addEventListener("change", function () {
+    sortSelect.addEventListener('change', function () {
         gererChangementTri(
             sortSelect,
             searchForm,
@@ -232,7 +232,7 @@ function initialiserTriProximite() {
         );
     });
 
-    window.addEventListener("popstate", function () {
+    window.addEventListener('popstate', function () {
         gererNavigationHistorique(
             sortSelect,
             searchForm,
@@ -250,13 +250,13 @@ function initialiserTriProximite() {
  * @returns {void}
  */
 function ajouterOptionProximite(sortSelect, valeurTriProximite) {
-    const option = document.createElement("option");
+    const option = document.createElement('option');
     option.value = valeurTriProximite;
     option.textContent = "Distance (plus proche d'abord)";
     sortSelect.appendChild(option);
 
     const parametres = new URLSearchParams(window.location.search);
-    if (parametres.get("sort") === valeurTriProximite) {
+    if (parametres.get('sort') === valeurTriProximite) {
         sortSelect.value = valeurTriProximite;
     }
 }
@@ -293,7 +293,7 @@ function obtenirMessageErreurPosition(erreur) {
     }
 
     if (erreur.code === erreur.PERMISSION_DENIED) {
-        return "Accès à ta position refusé. Autorise la localisation pour trier par distance.";
+        return 'Accès à ta position refusé. Autorise la localisation pour trier par distance.';
     }
 
     return "Impossible d'obtenir ta position pour le moment.";
@@ -307,8 +307,8 @@ function obtenirMessageErreurPosition(erreur) {
  * @returns {void}
  */
 function definirChampCache(searchForm, nom, valeur) {
-    const champ = document.createElement("input");
-    champ.type = "hidden";
+    const champ = document.createElement('input');
+    champ.type = 'hidden';
     champ.name = nom;
     champ.value = valeur;
     searchForm.appendChild(champ);
@@ -320,8 +320,8 @@ function definirChampCache(searchForm, nom, valeur) {
  * @returns {void}
  */
 function retirerChampsCoordonnees(searchForm) {
-    const champLatitude = searchForm.elements.namedItem("latitude");
-    const champLongitude = searchForm.elements.namedItem("longitude");
+    const champLatitude = searchForm.elements.namedItem('latitude');
+    const champLongitude = searchForm.elements.namedItem('longitude');
 
     if (champLatitude) {
         champLatitude.remove();
@@ -339,15 +339,15 @@ function retirerChampsCoordonnees(searchForm) {
  */
 function restaurerCoordonnees(searchForm) {
     const parametres = new URLSearchParams(window.location.search);
-    const latitude = parametres.get("latitude");
-    const longitude = parametres.get("longitude");
+    const latitude = parametres.get('latitude');
+    const longitude = parametres.get('longitude');
 
     if (latitude === null || longitude === null) {
         return;
     }
 
-    definirChampCache(searchForm, "latitude", latitude);
-    definirChampCache(searchForm, "longitude", longitude);
+    definirChampCache(searchForm, 'latitude', latitude);
+    definirChampCache(searchForm, 'longitude', longitude);
 }
 
 /**
@@ -383,7 +383,7 @@ function afficherMessageStatut(messageStatut, texte) {
 async function chargerResultats(url, classeAnnuaire) {
     const annuaire = document.getElementsByClassName(classeAnnuaire)[0];
     if (annuaire) {
-        annuaire.setAttribute("aria-busy", "true");
+        annuaire.setAttribute('aria-busy', 'true');
     }
 
     try {
@@ -399,7 +399,7 @@ async function chargerResultats(url, classeAnnuaire) {
         return texteHtml;
     } finally {
         if (annuaire) {
-            annuaire.setAttribute("aria-busy", "false");
+            annuaire.setAttribute('aria-busy', 'false');
         }
     }
 }
@@ -421,18 +421,18 @@ async function gererChangementTri(
     if (sortSelect.value !== valeurTriProximite) {
         sortSelect.dataset.triPrecedent = sortSelect.value;
         retirerChampsCoordonnees(searchForm);
-        afficherMessageStatut(messageStatut, "");
+        afficherMessageStatut(messageStatut, '');
         return;
     }
 
     const boutonAppliquer = Array.from(searchForm.elements).find(
         function (element) {
-            return element.type === "submit";
+            return element.type === 'submit';
         },
     );
     boutonAppliquer.disabled = true;
 
-    afficherMessageStatut(messageStatut, "Recherche de ta position…");
+    afficherMessageStatut(messageStatut, 'Recherche de ta position…');
 
     let position;
     try {
@@ -460,16 +460,16 @@ async function gererChangementTri(
     }
 
     retirerChampsCoordonnees(searchForm);
-    definirChampCache(searchForm, "latitude", String(position.coords.latitude));
+    definirChampCache(searchForm, 'latitude', String(position.coords.latitude));
     definirChampCache(
         searchForm,
-        "longitude",
+        'longitude',
         String(position.coords.longitude),
     );
 
     afficherMessageStatut(
         messageStatut,
-        "Position trouvée. Appuie sur « Appliquer » pour trier par distance.",
+        'Position trouvée. Appuie sur « Appliquer » pour trier par distance.',
     );
 }
 
@@ -511,14 +511,14 @@ class ErreurDonneesInvalides extends Error {}
  */
 function estAdresse(valeur) {
     return (
-        typeof valeur === "object" &&
+        typeof valeur === 'object' &&
         valeur !== null &&
-        "street" in valeur &&
-        typeof valeur.street === "string" &&
-        "city" in valeur &&
-        typeof valeur.city === "string" &&
-        "province" in valeur &&
-        typeof valeur.province === "string"
+        'street' in valeur &&
+        typeof valeur.street === 'string' &&
+        'city' in valeur &&
+        typeof valeur.city === 'string' &&
+        'province' in valeur &&
+        typeof valeur.province === 'string'
     );
 }
 
@@ -529,12 +529,12 @@ function estAdresse(valeur) {
  */
 function estImage(valeur) {
     return (
-        typeof valeur === "object" &&
+        typeof valeur === 'object' &&
         valeur !== null &&
-        "url" in valeur &&
-        typeof valeur.url === "string" &&
-        "caption" in valeur &&
-        typeof valeur.caption === "string"
+        'url' in valeur &&
+        typeof valeur.url === 'string' &&
+        'caption' in valeur &&
+        typeof valeur.caption === 'string'
     );
 }
 
@@ -545,21 +545,21 @@ function estImage(valeur) {
  */
 function estCremerie(valeur) {
     return (
-        typeof valeur === "object" &&
+        typeof valeur === 'object' &&
         valeur !== null &&
-        "id" in valeur &&
-        typeof valeur.id === "number" &&
-        "name" in valeur &&
-        typeof valeur.name === "string" &&
-        "description" in valeur &&
-        typeof valeur.description === "string" &&
-        "address" in valeur &&
+        'id' in valeur &&
+        typeof valeur.id === 'number' &&
+        'name' in valeur &&
+        typeof valeur.name === 'string' &&
+        'description' in valeur &&
+        typeof valeur.description === 'string' &&
+        'address' in valeur &&
         estAdresse(valeur.address) &&
-        "average_rating" in valeur &&
-        typeof valeur.average_rating === "number" &&
-        "categories" in valeur &&
+        'average_rating' in valeur &&
+        typeof valeur.average_rating === 'number' &&
+        'categories' in valeur &&
         Array.isArray(valeur.categories) &&
-        (!("image" in valeur) ||
+        (!('image' in valeur) ||
             valeur.image === null ||
             estImage(valeur.image))
     );
@@ -578,13 +578,13 @@ async function chargerCremeries(urlApi, classeAnnuaire) {
     const donnees = JSON.parse(texteJson);
 
     if (
-        typeof donnees !== "object" ||
+        typeof donnees !== 'object' ||
         donnees === null ||
-        !("shops" in donnees) ||
+        !('shops' in donnees) ||
         !Array.isArray(donnees.shops) ||
         !donnees.shops.every(estCremerie)
     ) {
-        throw new ErreurDonneesInvalides("Données de crèmeries invalides.");
+        throw new ErreurDonneesInvalides('Données de crèmeries invalides.');
     }
 
     return donnees.shops;
@@ -595,9 +595,9 @@ async function chargerCremeries(urlApi, classeAnnuaire) {
  * @returns {void}
  */
 function initialiserRechercheFiltres() {
-    const idSelectTri = "sort";
-    const classeAnnuaire = "creamery-directory";
-    const classeStatut = "creamery-search__status";
+    const idSelectTri = 'sort';
+    const classeAnnuaire = 'creamery-directory';
+    const classeStatut = 'creamery-search__status';
 
     const sortSelect = document.getElementById(idSelectTri);
     if (!sortSelect) {
@@ -614,13 +614,13 @@ function initialiserRechercheFiltres() {
         return;
     }
 
-    searchForm.addEventListener("submit", function (event) {
+    searchForm.addEventListener('submit', function (event) {
         event.preventDefault();
         rechercherCremeries(
             searchForm,
             messageStatut,
             classeAnnuaire,
-            "",
+            '',
             true,
         );
     });
@@ -632,11 +632,11 @@ function initialiserRechercheFiltres() {
  * @returns {URL} URL de l'API avec les paramètres de recherche.
  */
 function construireUrlApi(searchForm) {
-    const url = new URL("/api/stores", window.location.origin);
+    const url = new URL('/api/stores', window.location.origin);
     const donnees = new FormData(searchForm);
 
     donnees.forEach(function (valeur, nom) {
-        if (valeur !== "") {
+        if (valeur !== '') {
             url.searchParams.append(nom, valeur);
         }
     });
@@ -654,11 +654,11 @@ function construireUrlApi(searchForm) {
 function creerElement(balise, classe, texte) {
     const element = document.createElement(balise);
 
-    if (classe !== "") {
+    if (classe !== '') {
         element.classList.add(classe);
     }
 
-    if (texte !== "") {
+    if (texte !== '') {
         element.textContent = texte;
     }
 
@@ -671,10 +671,10 @@ function creerElement(balise, classe, texte) {
  * @returns {HTMLElement} Élément <address>.
  */
 function creerAdresse(adresse) {
-    const element = document.createElement("address");
+    const element = document.createElement('address');
 
     element.appendChild(document.createTextNode(adresse.street));
-    element.appendChild(document.createElement("br"));
+    element.appendChild(document.createElement('br'));
     element.appendChild(
         document.createTextNode(`${adresse.city}, ${adresse.province}`),
     );
@@ -689,32 +689,32 @@ function creerAdresse(adresse) {
  */
 function creerCarte(cremerie) {
     const lienFiche = `/shops/${cremerie.id}`;
-    const carte = creerElement("article", "shop-card", "");
+    const carte = creerElement('article', 'shop-card', '');
 
     if (cremerie.image) {
-        const figure = creerElement("figure", "shop-card__figure", "");
-        const lienImage = document.createElement("a");
+        const figure = creerElement('figure', 'shop-card__figure', '');
+        const lienImage = document.createElement('a');
         lienImage.href = lienFiche;
 
-        const image = creerElement("img", "shop-card__image", "");
+        const image = creerElement('img', 'shop-card__image', '');
         image.src = cremerie.image.url;
         image.alt = cremerie.image.caption;
-        image.loading = "lazy";
+        image.loading = 'lazy';
 
         lienImage.appendChild(image);
         figure.appendChild(lienImage);
         figure.appendChild(
             creerElement(
-                "figcaption",
-                "shop-card__caption",
+                'figcaption',
+                'shop-card__caption',
                 cremerie.image.caption,
             ),
         );
         carte.appendChild(figure);
     }
 
-    const titre = creerElement("h2", "shop-card__title", "");
-    const lienTitre = creerElement("a", "shop-card__link", cremerie.name);
+    const titre = creerElement('h2', 'shop-card__title', '');
+    const lienTitre = creerElement('a', 'shop-card__link', cremerie.name);
     lienTitre.href = lienFiche;
     titre.appendChild(lienTitre);
     carte.appendChild(titre);
@@ -724,8 +724,8 @@ function creerCarte(cremerie) {
     if (cremerie.average_rating) {
         carte.appendChild(
             creerElement(
-                "p",
-                "shop-card__rating",
+                'p',
+                'shop-card__rating',
                 `Note moyenne : ${cremerie.average_rating.toFixed(1)}/5`,
             ),
         );
@@ -733,16 +733,16 @@ function creerCarte(cremerie) {
 
     if (cremerie.description) {
         carte.appendChild(
-            creerElement("p", "shop-card__description", cremerie.description),
+            creerElement('p', 'shop-card__description', cremerie.description),
         );
     }
 
     if (cremerie.categories.length > 0) {
-        const categories = creerElement("ul", "shop-card__categories", "");
+        const categories = creerElement('ul', 'shop-card__categories', '');
 
         cremerie.categories.forEach(function (nomCategorie) {
             categories.appendChild(
-                creerElement("li", "shop-card__category", nomCategorie),
+                creerElement('li', 'shop-card__category', nomCategorie),
             );
         });
 
@@ -774,23 +774,23 @@ function afficherCremeries(cremeries, searchForm, classeAnnuaire) {
 
     if (cremeries.length === 0) {
         annuaire.appendChild(
-            creerElement("p", "shop-list__empty", "Aucune crèmerie trouvée."),
+            creerElement('p', 'shop-list__empty', 'Aucune crèmerie trouvée.'),
         );
         return;
     }
 
-    const liste = creerElement("ol", "shop-list", "");
+    const liste = creerElement('ol', 'shop-list', '');
 
     cremeries.forEach(function (cremerie) {
-        const element = creerElement("li", "shop-list__item", "");
+        const element = creerElement('li', 'shop-list__item', '');
         element.appendChild(creerCarte(cremerie));
         liste.appendChild(element);
     });
 
     annuaire.appendChild(
         creerElement(
-            "p",
-            "shop-list__count",
+            'p',
+            'shop-list__count',
             `${cremeries.length} crèmerie(s)`,
         ),
     );
@@ -816,7 +816,7 @@ async function rechercherCremeries(
 ) {
     // Numéro de la requête, pour ignorer une réponse arrivée après une requête plus récente
     const numeroRequete = String(
-        Number(searchForm.dataset.numeroRequete || "0") + 1,
+        Number(searchForm.dataset.numeroRequete || '0') + 1,
     );
     searchForm.dataset.numeroRequete = numeroRequete;
 
@@ -833,7 +833,7 @@ async function rechercherCremeries(
         afficherCremeries(cremeries, searchForm, classeAnnuaire);
 
         if (ajouterEntreeHistorique && urlPage !== window.location.href) {
-            history.pushState(null, "", urlPage);
+            history.pushState(null, '', urlPage);
         }
 
         afficherMessageStatut(messageStatut, messageSucces);
@@ -855,19 +855,19 @@ async function rechercherCremeries(
             case erreur instanceof SyntaxError:
                 afficherMessageStatut(
                     messageStatut,
-                    "Les données reçues du serveur sont invalides.",
+                    'Les données reçues du serveur sont invalides.',
                 );
                 break;
             case erreur instanceof TypeError:
                 afficherMessageStatut(
                     messageStatut,
-                    "Impossible de joindre le serveur. Vérifie ta connexion.",
+                    'Impossible de joindre le serveur. Vérifie ta connexion.',
                 );
                 break;
             default:
                 afficherMessageStatut(
                     messageStatut,
-                    "Une erreur est survenue pendant le chargement des résultats.",
+                    'Une erreur est survenue pendant le chargement des résultats.',
                 );
                 throw erreur;
         }
@@ -905,14 +905,14 @@ function remplirFormulaire(searchForm) {
             return;
         }
 
-        if (champ.type === "checkbox") {
+        if (champ.type === 'checkbox') {
             champ.checked = parametres.getAll(champ.name).includes(champ.value);
             return;
         }
 
-        if (champ.type === "search") {
+        if (champ.type === 'search') {
             const valeur = parametres.get(champ.name);
-            champ.value = valeur === null ? "" : valeur;
+            champ.value = valeur === null ? '' : valeur;
         }
     });
 }
@@ -943,7 +943,7 @@ function gererNavigationHistorique(
     }
 
     // L'URL est déjà la bonne : on n'ajoute pas d'entrée dans l'historique
-    rechercherCremeries(searchForm, messageStatut, classeAnnuaire, "", false);
+    rechercherCremeries(searchForm, messageStatut, classeAnnuaire, '', false);
 }
 
 /* =========================
@@ -963,53 +963,53 @@ class SearchHistory extends HTMLElement {
      * Initialisation de la structure DOM de l'historique de recherche et branche les événements sur le champ de recherche.
      */
     connectedCallback() {
-        const cleStockage = "historiquerecherches";
+        const cleStockage = 'historiquerecherches';
         const nombreMaxRecherches = 10;
 
-        const searchInput = this.querySelector("input");
+        const searchInput = this.querySelector('input');
         if (!searchInput) {
             return;
         }
 
-        const conteneur = document.createElement("div");
-        conteneur.classList.add("search-container");
-        searchInput.insertAdjacentElement("beforebegin", conteneur);
+        const conteneur = document.createElement('div');
+        conteneur.classList.add('search-container');
+        searchInput.insertAdjacentElement('beforebegin', conteneur);
 
-        const historyList = document.createElement("ul");
-        historyList.classList.add("search-history");
-        historyList.id = "search-history-list";
-        historyList.setAttribute("role", "listbox");
-        historyList.setAttribute("aria-label", "Historique de recherche");
+        const historyList = document.createElement('ul');
+        historyList.classList.add('search-history');
+        historyList.id = 'search-history-list';
+        historyList.setAttribute('role', 'listbox');
+        historyList.setAttribute('aria-label', 'Historique de recherche');
         historyList.hidden = true;
 
         conteneur.appendChild(historyList);
         conteneur.appendChild(searchInput);
 
-        searchInput.setAttribute("role", "combobox");
-        searchInput.setAttribute("aria-autocomplete", "list");
-        searchInput.setAttribute("aria-haspopup", "listbox");
-        searchInput.setAttribute("aria-controls", historyList.id);
-        searchInput.setAttribute("aria-expanded", "false");
+        searchInput.setAttribute('role', 'combobox');
+        searchInput.setAttribute('aria-autocomplete', 'list');
+        searchInput.setAttribute('aria-haspopup', 'listbox');
+        searchInput.setAttribute('aria-controls', historyList.id);
+        searchInput.setAttribute('aria-expanded', 'false');
 
-        searchInput.addEventListener("focus", function () {
+        searchInput.addEventListener('focus', function () {
             afficherHistoriqueRecherche(searchInput, historyList, cleStockage);
         });
 
-        searchInput.addEventListener("click", function () {
+        searchInput.addEventListener('click', function () {
             afficherHistoriqueRecherche(searchInput, historyList, cleStockage);
         });
 
-        historyList.addEventListener("click", function (event) {
+        historyList.addEventListener('click', function (event) {
             gererClicHistorique(event, searchInput, historyList, cleStockage);
         });
 
-        document.addEventListener("click", function (event) {
+        document.addEventListener('click', function (event) {
             gererClicExterieur(event, searchInput, historyList);
         });
 
         const searchForm = searchInput.form;
         if (searchForm) {
-            searchForm.addEventListener("submit", function () {
+            searchForm.addEventListener('submit', function () {
                 gererSoumissionRecherche(
                     searchInput,
                     cleStockage,
@@ -1020,7 +1020,7 @@ class SearchHistory extends HTMLElement {
     }
 }
 
-customElements.define("search-history", SearchHistory);
+customElements.define('search-history', SearchHistory);
 
 /* =========================
    Élément live-search
@@ -1036,7 +1036,7 @@ class LiveSearch extends HTMLElement {
     }
 
     connectedCallback() {
-        const searchForm = this.querySelector("form");
+        const searchForm = this.querySelector('form');
         if (!searchForm) {
             return;
         }
@@ -1046,4 +1046,4 @@ class LiveSearch extends HTMLElement {
     }
 }
 
-customElements.define("live-search", LiveSearch);
+customElements.define('live-search', LiveSearch);

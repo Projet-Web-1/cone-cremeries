@@ -6,13 +6,13 @@ main();
  * @returns {void}
  */
 function main() {
-    const mainNavList = document.querySelector("header nav ul");
+    const mainNavList = document.querySelector('header nav ul');
 
     if (!(mainNavList instanceof HTMLUListElement)) {
         return;
     }
 
-    mainNavList.classList.add("main-nav"); // Utile pour le css
+    mainNavList.classList.add('main-nav'); // Utile pour le css
     const themeToggle = createThemeToggleButton();
 
     if (themeToggle === null) {
@@ -35,7 +35,7 @@ function main() {
         themeStylesheet,
     );
     // Évènement CLICK
-    button.addEventListener("click", () => {
+    button.addEventListener('click', () => {
         // Vérifications et application du thèmes après le click
         const themeStateAfterEvent = verifyCurrentThemes();
         const themeAfterEvent = themeStateAfterEvent.currentTheme;
@@ -64,18 +64,18 @@ function main() {
  * ou null si la feuille de style est introuvable.
  */
 function createThemeToggleButton() {
-    const listElement = document.createElement("li");
-    listElement.classList.add("main-nav__list"); // Utile pour css
+    const listElement = document.createElement('li');
+    listElement.classList.add('main-nav__list'); // Utile pour css
 
-    const button = document.createElement("button");
-    button.type = "button";
-    button.classList.add("main-nav__list_theme-toggle-btn"); // Utile pour css
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.classList.add('main-nav__list_theme-toggle-btn'); // Utile pour css
 
-    const icon = document.createElement("img");
-    icon.classList.add("theme-toggle-icon");
-    icon.alt = "";
+    const icon = document.createElement('img');
+    icon.classList.add('theme-toggle-icon');
+    icon.alt = '';
 
-    const themeStylesheet = document.querySelector("#theme-stylesheet"); // changement de stylesheet
+    const themeStylesheet = document.querySelector('#theme-stylesheet'); // changement de stylesheet
 
     if (!(themeStylesheet instanceof HTMLLinkElement)) {
         return null;
@@ -110,9 +110,9 @@ function appendToggleElement(mainNavList, listElement, button, icon) {
  * Le thème actuel et l'état de la préférence système.
  */
 function verifyCurrentThemes() {
-    const savedTheme = localStorage.getItem("themePreference");
+    const savedTheme = localStorage.getItem('themePreference');
 
-    if (savedTheme === "light" || savedTheme === "dark") {
+    if (savedTheme === 'light' || savedTheme === 'dark') {
         return {
             currentTheme: savedTheme,
             isOs: false, // Thème systeme sauvegarder ?
@@ -131,8 +131,8 @@ function verifyCurrentThemes() {
  * @returns {"light"|"dark"} Le thème préféré par le système.
  */
 function getOsTheme() {
-    const preferredOsTheme = window.matchMedia("(prefers-color-scheme: light)");
-    return preferredOsTheme.matches ? "light" : "dark";
+    const preferredOsTheme = window.matchMedia('(prefers-color-scheme: light)');
+    return preferredOsTheme.matches ? 'light' : 'dark';
 }
 
 /**
@@ -142,9 +142,9 @@ function getOsTheme() {
  * @returns {string} Le chemin de la feuille de style.
  */
 function getThemeStylesheetPath(theme) {
-    return theme === "light"
-        ? "/static/css/light-theme.css"
-        : "/static/css/dark-theme.css";
+    return theme === 'light'
+        ? '/static/css/light-theme.css'
+        : '/static/css/dark-theme.css';
 }
 
 /**
@@ -161,20 +161,20 @@ function applyCurrentTheme(theme, isOsTheme, icon, button, themeStylesheet) {
     themeStylesheet.href = getThemeStylesheetPath(theme);
 
     if (isOsTheme) {
-        icon.src = "/static/icons/theme/Os.svg";
-        button.setAttribute("aria-label", "Passer au thème clair");
+        icon.src = '/static/icons/theme/Os.svg';
+        button.setAttribute('aria-label', 'Passer au thème clair');
         return;
     }
 
     switch (theme) {
-        case "light":
-            icon.src = "/static/icons/theme/Light.svg";
-            button.setAttribute("aria-label", "Passer au thème sombre");
+        case 'light':
+            icon.src = '/static/icons/theme/Light.svg';
+            button.setAttribute('aria-label', 'Passer au thème sombre');
             break;
 
-        case "dark":
-            icon.src = "/static/icons/theme/Dark.svg";
-            button.setAttribute("aria-label", "Passer au thème système");
+        case 'dark':
+            icon.src = '/static/icons/theme/Dark.svg';
+            button.setAttribute('aria-label', 'Passer au thème système');
             break;
     }
 }
@@ -192,11 +192,11 @@ function applyCurrentTheme(theme, isOsTheme, icon, button, themeStylesheet) {
 function updateThemeToggle(icon, theme, isOsTheme, button, themeStylesheet) {
     // SYSTEM → LIGHT
     if (isOsTheme) {
-        setUserTheme("light", icon, button, themeStylesheet);
+        setUserTheme('light', icon, button, themeStylesheet);
 
         // LIGHT → DARK
-    } else if (theme === "light") {
-        setUserTheme("dark", icon, button, themeStylesheet);
+    } else if (theme === 'light') {
+        setUserTheme('dark', icon, button, themeStylesheet);
 
         // DARK → SYSTEM
     } else {
@@ -211,12 +211,12 @@ function updateThemeToggle(icon, theme, isOsTheme, button, themeStylesheet) {
  * @returns {void}
  */
 function watchOsTheme(themeStylesheet) {
-    const preferredOsTheme = window.matchMedia("(prefers-color-scheme: light)");
+    const preferredOsTheme = window.matchMedia('(prefers-color-scheme: light)');
 
-    preferredOsTheme.addEventListener("change", () => {
-        const savedTheme = localStorage.getItem("themePreference");
+    preferredOsTheme.addEventListener('change', () => {
+        const savedTheme = localStorage.getItem('themePreference');
 
-        if (savedTheme !== "light" && savedTheme !== "dark") {
+        if (savedTheme !== 'light' && savedTheme !== 'dark') {
             const osTheme = getOsTheme();
 
             themeStylesheet.href = getThemeStylesheetPath(osTheme);
@@ -234,19 +234,19 @@ function watchOsTheme(themeStylesheet) {
  * @returns {void}
  */
 function setUserTheme(theme, icon, button, themeStylesheet) {
-    localStorage.setItem("themePreference", theme);
+    localStorage.setItem('themePreference', theme);
 
     themeStylesheet.href = getThemeStylesheetPath(theme);
 
-    if (theme === "light") {
-        icon.src = "/static/icons/theme/Light.svg";
-        button.setAttribute("aria-label", "Passer au thème sombre");
+    if (theme === 'light') {
+        icon.src = '/static/icons/theme/Light.svg';
+        button.setAttribute('aria-label', 'Passer au thème sombre');
     } else {
-        icon.src = "/static/icons/theme/Dark.svg";
-        button.setAttribute("aria-label", "Passer au thème système");
+        icon.src = '/static/icons/theme/Dark.svg';
+        button.setAttribute('aria-label', 'Passer au thème système');
     }
 
-    document.dispatchEvent(new CustomEvent("themechange"));
+    document.dispatchEvent(new CustomEvent('themechange'));
 }
 
 /**
@@ -260,12 +260,12 @@ function setUserTheme(theme, icon, button, themeStylesheet) {
 function setSystemTheme(icon, button, themeStylesheet) {
     const osTheme = getOsTheme();
 
-    icon.src = "/static/icons/theme/Os.svg";
+    icon.src = '/static/icons/theme/Os.svg';
     themeStylesheet.href = getThemeStylesheetPath(osTheme);
-    button.setAttribute("aria-label", "Passer au thème clair");
+    button.setAttribute('aria-label', 'Passer au thème clair');
 
-    localStorage.setItem("themePreference", "system");
-    document.dispatchEvent(new CustomEvent("themechange"));
+    localStorage.setItem('themePreference', 'system');
+    document.dispatchEvent(new CustomEvent('themechange'));
 }
 export {
     createThemeToggleButton,
