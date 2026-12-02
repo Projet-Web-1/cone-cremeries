@@ -280,7 +280,7 @@ CREATE TABLE order_items (
     PRIMARY KEY (id),
     KEY ix_order_items_order (order_id),
     KEY ix_order_items_product (product_id),
-    CONSTRAINT fk_order_items_order FOREIGN KEY (order_id) REFERENCES orders (id) ON DELETE CASCADE ON UPDATE RESTRICT,
+    CONSTRAINT fk_order_items_order FOREIGN KEY (order_id) REFERENCES orders (id) ON DELETE RESTRICT ON UPDATE RESTRICT,
     CONSTRAINT fk_order_items_product FOREIGN KEY (product_id) REFERENCES products (id) ON DELETE RESTRICT ON UPDATE RESTRICT,
     CONSTRAINT chk_order_items_quantity CHECK (quantity > 0),
     CONSTRAINT chk_order_items_price CHECK (unit_price >= 0)
@@ -296,7 +296,7 @@ CREATE TABLE order_item_options (
     price_delta DECIMAL(10,2) NOT NULL COMMENT 'Supplément unitaire historique en CAD.',
     PRIMARY KEY (id),
     KEY ix_order_item_options_item (order_item_id),
-    CONSTRAINT fk_order_item_options_item FOREIGN KEY (order_item_id) REFERENCES order_items(id) ON DELETE CASCADE ON UPDATE RESTRICT,
+    CONSTRAINT fk_order_item_options_item FOREIGN KEY (order_item_id) REFERENCES order_items(id) ON DELETE RESTRICT ON UPDATE RESTRICT,
     CONSTRAINT chk_order_item_options_delta CHECK (price_delta >= 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   COMMENT='Instantané des choix réellement achetés, indépendant du catalogue.';
