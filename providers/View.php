@@ -9,7 +9,10 @@ class View
 {
     static public function render(string $template, $data = [])
     {
-        $loader = new FilesystemLoader('views');
+        $loader = new FilesystemLoader([
+            dirname(__DIR__) . '/views',
+            dirname(__DIR__) . '/templates',
+        ]);
         $twig = new Environment($loader);
         $twig->addGlobal('asset', ASSET);
         $twig->addGlobal('base', BASE);
