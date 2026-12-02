@@ -14,15 +14,9 @@
     background-color: var(--color-secondary);
     display: block;
     margin-bottom: -4px;
-    
-    /* Utilise ton fichier SVG comme pochoir */
-    -webkit-mask-image: url("/public/assets/formes/Header-Footer/Vague_Footer_clair.svg");
-    mask-image: url("/public/assets/formes/Header-Footer/Vague_Footer_clair.svg");
-    -webkit-mask-size: 100% 100%;
+    mask-image: url('/public/assets/formes/Header-Footer/Vague_Footer_clair.svg');
     mask-size: 100% 100%;
-    -webkit-mask-repeat: no-repeat;
     mask-repeat: no-repeat;
-    -webkit-mask-position: center;
     mask-position: center;
     box-sizing: border-box;
     flex-shrink: 0;
@@ -41,12 +35,10 @@
 
 /* Logo du footer */
 
-
 .footer-brand .logo-img {
     height: 40px;
     width: auto;
     display: block;
-    
 }
 
 /* Navigation du footer */
@@ -80,33 +72,29 @@
 }
 
 /* Responsive */
-@media (min-width: 768px) {
+@media (width >= 768px) {
     .footer-container {
         padding-inline: var(--space-8);
     }
-    
+
     .footer-brand .logo-img {
         height: 50px;
     }
-    
-
 }
 
-@media (max-width: 767px) {
+@media (width <= 767px) {
     .footer-container {
         flex-direction: column;
         text-align: center;
     }
-    
+
     .footer-nav {
         order: 2;
         width: 100%;
         justify-content: center;
     }
-    
+
     .footer-copyright {
         order: 3;
     }
-    
-
 }

@@ -18,7 +18,7 @@
         transform 0.15s ease;
 }
 
-@media (min-width: 768px) {
+@media (width >= 768px) {
     .btn {
         padding: 0.625rem var(--space-6);
     }
