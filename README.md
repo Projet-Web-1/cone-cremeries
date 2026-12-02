@@ -25,3 +25,51 @@ nécessairement présents.
 
 Le dossier [`Doc/`](Doc/Readme.md) est réservé à la documentation du projet.
 Les dépendances et la configuration locale ne sont pas versionnées.
+
+## Configuration de la base de données
+
+### Prérequis
+
+- PHP 8.1 ou supérieur
+- MySQL compatible avec le schéma du projet
+- Composer
+- Extensions PHP PDO et pdo_mysql
+
+### Installation des dépendances
+
+```bash
+composer install
+```
+
+### Configuration locale
+
+1. Créer la base de données à partir du script `database/schema.sql`.
+2. Copier le fichier `config.example.php`.
+3. Renommer la copie en `config.local.php`.
+4. Modifier les paramètres de connexion selon votre environnement MySQL.
+
+```php
+<?php
+
+return [
+    'dsn' => 'mysql:host=localhost;port=3306;dbname=cone;charset=utf8mb4',
+    'username' => 'YOUR_USERNAME',
+    'password' => 'YOUR_PASSWORD',
+];
+```
+
+La connexion à la base de données est centralisée dans la classe `models/CRUD.php`. Les modèles héritent de cette classe pour accéder à MySQL.
+
+### Sécurité
+
+Le fichier `config.local.php` est exclu du dépôt Git afin de protéger les identifiants de connexion.
+
+Chaque environnement dispose de sa propre configuration. Les identifiants locaux et ceux de WebDev ne doivent jamais être ajoutés au dépôt GitHub.
+
+### Démarrage du projet en local
+
+```bash
+php -S localhost:8000 router.php
+```
+
+L'application est accessible à l'adresse http://localhost:8000.
