@@ -6,14 +6,14 @@
                 <a href="{{ base }}/" class="brand-logo" aria-label="Accueil Retro Ice Cream">
                     <img
                         class="logo-img"
-                        src="/public/assets/images/logos/retro-entete-clair.svg"
+                        src="{{ asset }}/assets/images/logos/retro-entete-clair.svg"
                         data-theme-src-light="{{ asset }}/assets/images/logos/retro-entete-clair.svg"
                         data-theme-src-dark="{{ asset }}/assets/images/logos/retro-entete-sombre.svg"
                         alt="Logo Retro Ice Cream">
                 </a>
             </div>
             <nav class="footer-nav" aria-label="Navigation du pied">
-                <a href="/cremeries">Découvrir les crémeries</a>
+                <a href="{{ base }}/">Découvrir les crémeries</a>
             </nav>
             <div class="footer-copyright">
                 <p>&copy; Retro Ice Cream</p>

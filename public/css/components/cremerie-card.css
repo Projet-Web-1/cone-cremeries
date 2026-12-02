@@ -1,0 +1,80 @@
+.card-container {
+    display: flex;
+    flex-direction: column;
+    width: min(100%, 20rem);
+    margin-inline: auto;
+}
+
+.card-container :is(p, h3) {
+    margin: 0;
+}
+
+.cremerie-card {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-secondary);
+    border-radius: 1rem;
+    box-shadow: 0 3px 10px rgb(0 0 0 / 15%);
+    overflow: hidden;
+}
+
+.cremerie-card .cremerie-img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+}
+
+.cremerie-card_title {
+    padding-bottom: var(--space-2);
+}
+
+.cremerie-card_location {
+    padding-top: var(--space-2);
+}
+
+.cremerie-card_review_status {
+    padding-bottom: var(--space-2);
+    padding-top: var(--space-4);
+}
+
+.cremerie-card_description {
+    background-color: var(--color-secondary);
+    border-radius: 1rem;
+    padding: var(--space-2);
+}
+
+.shop-card-container {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+    max-width: 20rem;
+    margin-inline: auto;
+}
+
+@media (width >= 40rem) {
+    .shop-card-container {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        max-width: calc(40rem + var(--space-4));
+    }
+}
+
+.shop-card-container > .card-container {
+    width: 100%;
+    min-width: 0;
+    margin-inline: 0;
+}
+
+.img-div {
+    background-color: var(--color-primary);
+}
+
+.cremerie-card_content {
+    padding: 0.75rem;
+}
+
+.cremerie-card_content .cremerie-card_link {
+    display: flex;
+    width: fit-content;
+    margin-block-start: var(--space-2);
+    margin-inline: auto;
+}
