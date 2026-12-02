@@ -6,16 +6,33 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ title }} | Cône</title>
     <link rel="stylesheet" href="{{ asset }}/css/style.css">
+    <script type="module" src="{{ asset }}/js/theme.js"></script>
+
 </head>
 
 <body>
     <header class="site-header">
         <div class="header-container">
             <!-- Logo à gauche -->
-            <a href="{{ base }}/" class="brand-logo" aria-label="Accueil Retro Ice Cream"> <img class="logo-img" src="/public/assets/images/logos/retro-entete-clair.svg" alt="Logo Principal"></a>
+            <a href="{{ base }}/" class="brand-logo" aria-label="Accueil Retro Ice Cream">
+                <img
+                    class="logo-img"
+                    src="/public/assets/images/logos/retro-entete-clair.svg"
+                    data-theme-src-light="{{ asset }}/assets/images/logos/retro-entete-clair.svg"
+                    data-theme-src-dark="{{ asset }}/assets/images/logos/retro-entete-sombre.svg"
+                    alt="Logo Principal"></a>
 
             <!-- Bouton thème + Hamburger (mobile only) -->
-            <button type="button" id="theme-toggle" class="btn-icon" aria-label="Changer le thème">
+            <button
+                type="button"
+                id="theme-toggle"
+                class="btn-icon"
+                aria-label="Passer au thème clair"
+                data-icon-light="{{ asset }}/assets/icons/header/Light-Sun.svg"
+                data-icon-dark="{{ asset }}/assets/icons/header/Dark-Moon.svg"
+                data-icon-system-light="{{ asset }}/assets/icons/header/Light-monitor.svg"
+                data-icon-system-dark="{{ asset }}/assets/icons/header/Dark-monitor.svg">
+
                 <img src="/public/assets/icons/header/Light-Sun.svg" alt="">
             </button>
 

@@ -107,6 +107,7 @@
     .header-container {
         justify-content: flex-start;
         padding-top: var(--space-4);
+        padding-bottom: var(--space-4);
     }
 
     .brand-logo {
@@ -175,6 +176,7 @@
 
     .header-container {
         padding-top: 20px;
+        padding-bottom: 20px;
         padding-inline: var(--space-1);
     }
 
