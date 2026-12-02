@@ -1,0 +1,58 @@
+/* === BOUTONS PILULES (Base commune) === */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-4);
+    border-radius: 9999px;
+    text-decoration: none;
+    font-family: var(--font-body);
+    font-size: var(--font-button-size);
+    font-weight: var(--font-button-weight);
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+        opacity 0.2s ease,
+        background-color 0.2s ease,
+        transform 0.15s ease;
+}
+
+@media (width >= 768px) {
+    .btn {
+        padding: 0.625rem var(--space-6);
+    }
+}
+
+/* Bouton Contour (ex: "Se connecter") */
+.btn-outline {
+    background-color: transparent;
+    color: var(--color-text);
+    border: 1.5px solid var(--color-primary);
+}
+
+.btn-outline:hover {
+    background-color: var(--color-secondary);
+}
+
+/* Bouton Principal (ex: "Créer un compte", "Appliquer", "Enregistrer") */
+.btn-primary {
+    background-color: var(--color-primary);
+    color: var(--color-on-primary);
+    border: 1.5px solid var(--color-primary);
+}
+
+.btn-primary:hover {
+    opacity: 0.9;
+}
+
+/* Bouton Destructif (ex: "Supprimer le compte") */
+.btn-danger {
+    background-color: var(--color-danger);
+    color: var(--color-on-danger);
+    border: 1.5px solid var(--color-danger);
+}
+
+.btn-danger:hover {
+    opacity: 0.9;
+}

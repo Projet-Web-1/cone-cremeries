@@ -1,11 +1,24 @@
+/* === IMPORTS DES COMPOSANTS === */
+@import url('./layouts/header.css');
+@import url('./layouts/footer.css');
+@import url('./components/buttons.css');
+
+/* === RESET GLOBAL === */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
 @font-face {
-    font-family: 'Fraunces';
+    font-family: Fraunces;
     src: url('../assets/fonts/Fraunces[SOFT\,WONK\,opsz\,wght].woff2')
         format('woff2');
     font-weight: 800;
     font-style: normal;
     font-display: swap;
 }
+
 @font-face {
     font-family: 'Bricolage Grotesque';
     src: url('../assets/fonts/BricolageGrotesque-VariableFont_opsz\,wdth\,wght.ttf')
@@ -14,8 +27,9 @@
     font-style: normal;
     font-display: swap;
 }
+
 @font-face {
-    font-family: 'Satoshi';
+    font-family: Satoshi;
     src: url('../assets/fonts/Satoshi-Variable.ttf') format('truetype');
     font-weight: 300 900;
     font-style: normal;
@@ -23,16 +37,17 @@
 }
 
 :root {
-    /*-------------------*/
-    /*====== Fonts ======*/
-    /*-------------------*/
+    /* ------------------- */
 
-    /*---> HEADINGS (Valeurs Mobile par défaut) <---*/
-    --font-h1: 'Fraunces', Arial, sans-serif;
+    /* ====== Fonts ====== */
+
+    /* ------------------- */
+
+    /* ---> HEADINGS (Valeurs Mobile par défaut) <--- */
+    --font-h1: 'Fraunces', arial, sans-serif;
     --font-h1-weight: 800;
     --font-h1-size: 2.25rem;
-
-    --font-heading: 'Bricolage Grotesque', Arial, sans-serif;
+    --font-heading: 'Bricolage Grotesque', arial, sans-serif;
     --font-heading-weight: 700;
     --font-heading-h2-size: 1.625rem;
     --font-heading-h3-size: 1.375rem;
@@ -40,8 +55,8 @@
     --font-heading-h5-size: 1.125rem;
     --font-heading-h6-size: 1rem;
 
-    /*---> BODY & UI (Mobile par défaut) <---*/
-    --font-body: 'Satoshi', Arial, sans-serif;
+    /* ---> BODY & UI (Mobile par défaut) <--- */
+    --font-body: 'Satoshi', arial, sans-serif;
 
     /* Large Text */
     --font-body-large-size: 1.125rem;
@@ -64,11 +79,13 @@
     --font-button-size: 1rem;
     --font-button-weight: 700;
 
-    /*---------------------------*/
-    /*====== Color Palette ======*/
-    /*---------------------------*/
+    /* --------------------------- */
 
-    /*---> Light Mode <---*/
+    /* ====== Color Palette ====== */
+
+    /* --------------------------- */
+
+    /* ---> Light Mode <--- */
     --light-primary-forest: #285744; /* 1. Couleur principale : Vert forêt */
     --light-secondary-sage: #dce6ce; /* 2. Couleur secondaire : Sauge */
     --light-bg-vanilla: #f5f2e8; /* 3. Fond de page : Vanille */
@@ -76,7 +93,7 @@
     --light-text-darkpine: #173127; /* 5. Couleur du texte : Pin foncé */
     --light-danger-brick: #a02c30; /* 6. Erreurs et suppression : Rouge brique */
 
-    /*---> Dark Mode <---*/
+    /* ---> Dark Mode <--- */
     --dark-primary-pistachio: #c6e5a7; /* 1. Couleur principale : Pistache */
     --dark-secondary-moss: #314c3c; /* 2. Couleur secondaire : Vert mousse */
     --dark-bg-pine: #17261f; /* 3. Fond de page : Vert pin */
@@ -84,10 +101,9 @@
     --dark-text-vanilla: #f5f2e8; /* 5. Couleur du texte : Vanille */
     --dark-danger-coral: #ffb4ab; /* 6. Erreurs et suppression : Corail doux */
 
-    /*---> Active Var <---*/
+    /* ---> Active Var <--- */
     --color-primary: var(--light-primary-forest);
     --color-on-primary: var(--light-surface-cream);
-
     --color-secondary: var(--light-secondary-sage);
     --color-bg: var(--light-bg-vanilla);
     --color-surface: var(--light-surface-cream);
@@ -95,9 +111,11 @@
     --color-danger: var(--light-danger-brick);
     --color-on-danger: var(--light-surface-cream);
 
-    /*---------------------------*/
-    /*====== Spacing (4px) ======*/
-    /*---------------------------*/
+    /* --------------------------- */
+
+    /* ====== Spacing (4px) ====== */
+
+    /* --------------------------- */
     --space-1: 0.25rem; /* 4px : Icône + texte, micro-ajustements */
     --space-2: 0.5rem; /* 8px : Label + input, gouttière mobile */
     --space-4: 1rem; /* 16px : Standard entre composants */
@@ -109,7 +127,7 @@
 }
 
 /* === VERSION DESKTOP === */
-@media (min-width: 768px) {
+@media (width >= 768px) {
     :root {
         --font-h1-size: 3.5rem;
         --font-heading-h2-size: 2rem;
@@ -117,6 +135,7 @@
         --font-body-large-size: 1.25rem;
     }
 }
+
 /* Bascule automatique en Mode Sombre */
 [data-theme='dark'] {
     --color-primary: var(--dark-primary-pistachio);
@@ -128,6 +147,7 @@
     --color-danger: var(--dark-danger-coral);
     --color-on-danger: var(--dark-bg-pine);
 }
+
 /* === BASE & CORPS DE TEXTE === */
 body {
     display: flex;
@@ -163,15 +183,19 @@ h6 {
 h2 {
     font-size: var(--font-heading-h2-size);
 }
+
 h3 {
     font-size: var(--font-heading-h3-size);
 }
+
 h4 {
     font-size: var(--font-heading-h4-size);
 }
+
 h5 {
     font-size: var(--font-heading-h5-size);
 }
+
 h6 {
     font-size: var(--font-heading-h6-size);
 }
@@ -201,19 +225,13 @@ nav a,
 }
 
 /* === BOUTONS === */
-button,
-.btn {
-    font-family: var(--font-body);
-    font-size: var(--font-button-size);
-    font-weight: var(--font-button-weight);
-}
-
-header,
-main,
-footer {
-    padding: var(--space-4);
-}
 
 main {
+    padding: var(--space-4);
     flex: 1;
+}
+
+img {
+    border: none;
+    display: block; /* Enlève aussi le gap vertical */
 }

@@ -1,6 +1,19 @@
     </main>
-    <footer>
-        <p>&copy; 2026 Cône</p>
+    <footer class="site-footer">
+        <div class="footer-wave" aria-hidden="true"></div>
+        <div class="footer-container">
+            <div class="footer-brand">
+                <a href="{{ base }}/" class="brand-logo" aria-label="Accueil Retro Ice Cream">
+                    <img class="logo-img" src="/public/assets/images/logos/retro-entete-clair.svg" alt="Logo Retro Ice Cream">
+                </a>
+            </div>
+            <nav class="footer-nav" aria-label="Navigation du pied">
+                <a href="/cremeries">Découvrir les crémeries</a>
+            </nav>
+            <div class="footer-copyright">
+                <p>&copy; Retro Ice Cream</p>
+            </div>
+        </div>
     </footer>
     </body>
 
