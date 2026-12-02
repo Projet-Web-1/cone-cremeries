@@ -78,3 +78,10 @@
     margin-block-start: var(--space-2);
     margin-inline: auto;
 }
+
+@media (width >= 84rem) {
+    .shop-card-container {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        max-width: calc(60rem + 2 * var(--space-4));
+    }
+}
