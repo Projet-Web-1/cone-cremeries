@@ -6,9 +6,8 @@ use PDO;
 
 class City extends CRUD
 {
-    protected $table = 'cities';
-    protected $primaryKey = 'id';
-    protected $fillable = [
+    protected  string $table = 'cities';
+    protected array $fillable = [
         'province_id',
         'name'
     ];
