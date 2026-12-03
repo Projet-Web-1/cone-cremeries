@@ -2,17 +2,47 @@
 
 namespace App\Controllers;
 
+use App\Models\Shop;
+use App\Models\Province;
+use App\Models\City;
+use App\Models\Category;
 use App\Providers\View;
+use InvalidArgumentException;
 
 class HomeController
 {
-    public function index(): void
+    public function index(array $data = []): void
     {
-        $shops = [
-            ['name' => 'Crèmerie meumeu', 'address' => '123 Test Street', 'city' => 'Laval', 'prov' => 'QC', 'zip' => 'H0H0H0', 'imageName' => 'meumeu-full-wide.webp', 'review_status' => '4,6/5 (248 avis)', 'description' => 'Crème glacée artisanale et saveurs de saison.'],
-            ['name' => 'chaebam', 'address' => '123 Test Street', 'city' => 'Montréal', 'prov' => 'QC', 'zip' => 'B1H3C0', 'imageName' => 'Chaeban.webp', 'review_status' => '4,7/5 (382 avis)', 'description' => 'Crème de quartier aux saveurs créatives.'],
-            ['name' => 'Glaces du Parc', 'address' => '123 Test Street', 'city' => 'Montréal', 'prov' => 'QC', 'zip' => 'B1H3C0', 'imageName' => 'Chaeban.webp', 'review_status' => '4,7/5 (382 avis)', 'description' => 'Crème de quartier aux saveurs créatives.'],
-        ];
-        View::render('home', ['shops' => $shops]);
+        $shop = new Shop();
+        $province = new Province();
+        $city = new City();
+        $category = new Category();
+        $error = null;
+
+        try {
+            $filters = Shop::normalizeFilters($data);
+            $shops = $shop->search($data);
+        } catch (InvalidArgumentException $e) {
+
+            http_response_code(400);
+            $error = $e->getMessage();
+            $filters = Shop::normalizeFilters();
+            $shops = [];
+        }
+
+        $provinces = $province->select('name');
+        $categories = $category->select('name');
+        $cities = $filters['province_id'] !== null
+            ? $city->selectByProvince($filters['province_id'])
+            : $city->select('name');
+
+        View::render('home', [
+            'shops' => $shops,
+            'provinces' => $provinces,
+            'cities' => $cities,
+            'categories' => $categories,
+            'filters' => $filters,
+            'error' => $error
+        ]);
     }
 }

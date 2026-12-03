@@ -4,11 +4,7 @@
     <form class="shop-filters__form" method="get" action="{{ base }}/">
         <div class="shop-filters__field">
             <label for="shop-search">Nom de la crèmerie</label>
-            <input
-                id="shop-search"
-                name="q"
-                type="search"
-                value="{{ filters.q|default('') }}">
+            <input id="shop-search" name="q" type="search" value="{{ filters.q|default('') }}">
         </div>
 
         <div class="shop-filters__field">
@@ -16,7 +12,8 @@
             <select id="shop-province" name="province_id">
                 <option value="">Toutes les provinces</option>
                 {% for province in provinces|default([]) %}
-                <option value="{{ province.id }}" {% if filters.province_id|default('') == province.id %} selected{% endif %}>
+                <option value="{{ province.id }}" {% if filters.province_id|default('') == province.id %}
+                    selected{% endif %}>
                     {{ province.name }}
                 </option>
                 {% endfor %}
@@ -34,7 +31,18 @@
                 {% endfor %}
             </select>
         </div>
-
+        <div class="shop-filters__field">
+            <label for="shop-category">Catégorie</label>
+            <select id="shop-category" name="category_id">
+                <option value="">Toutes les catégories</option>
+                {% for category in categories|default([]) %}
+                <option value="{{ category.id }}" {% if filters.category_id|default('') == category.id %} selected
+                    {% endif %}>
+                    {{ category.name }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
         <div class="shop-filters__field">
             <label for="shop-sort">Trier par</label>
             <select id="shop-sort" name="sort">
