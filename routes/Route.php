@@ -4,53 +4,97 @@ namespace App\Routes;
 
 class Route
 {
-
+    /**
+     * Routes enregistrées dans leur ordre de déclaration.
+     *
+     * @var list<array{url: string, controller: string, method: string}>
+     */
     private static $routes = [];
 
+    /**
+     * Compare le chemin demandé à une route et récupère ses paramètres.
+     *
+     * @param string $pattern Route déclarée, par exemple /shops/{id}.
+     * @param string $path Chemin demandé, par exemple /shops/42.
+     * @return list<string>|null Les valeurs capturées dans l’ordre du chemin.
+     *     Un tableau vide indique une route sans paramètres qui correspond.
+     *     Null indique que le chemin ne correspond pas à la route.
+     */
+    private static function matchPath(string $pattern, string $path): ?array
+    {
+        $expectedSegments = explode('/', $pattern);
+        $actualSegments = explode('/', $path);
+
+        if (count($expectedSegments) !== count($actualSegments)) {
+            return null;
+        }
+
+        $parameters = [];
+
+        foreach ($expectedSegments as $index => $expected) {
+            $actual = $actualSegments[$index];
+
+            if (preg_match('/^\{[a-zA-Z_][a-zA-Z0-9_]*\}$/', $expected)) {
+                if ($actual === '') {
+                    return null;
+                }
+
+                $parameters[] = $actual;
+            } elseif ($expected !== $actual) {
+                return null;
+            }
+        }
+
+        return $parameters;
+    }
+
+    /**
+     * Enregistre une route qui répond aux requêtes GET.
+     *
+     * @param string $url Chemin de la route, par exemple /shops/{id}.
+     * @param string $controller Action à appeler, au format Classe@méthode.
+     */
     static public function get(string $url, string $controller): void
     {
         self::$routes[] = ['url' => $url, 'controller' => $controller, 'method' => 'GET'];
     }
 
+    /**
+     * Enregistre une route qui répond aux requêtes POST.
+     *
+     * @param string $url Chemin de la route, par exemple /shops/{id}.
+     * @param string $controller Action à appeler, au format Classe@méthode.
+     */
     static public function post(string $url, string $controller): void
     {
         self::$routes[] = ['url' => $url, 'controller' => $controller, 'method' => 'POST'];
     }
 
+    /**
+     * Trouve la route qui correspond au chemin et à la méthode HTTP,
+     * puis appelle l’action du contrôleur.
+     *
+     * Transmet d’abord les paramètres du chemin dans leur ordre d’apparition,
+     * puis les données du formulaire pour un POST et enfin les paramètres de
+     * requête si l’URL en contient.
+     *
+     * Affiche la vue d’erreur avec un statut 404 si aucune route ne correspond
+     * ou si la méthode demandée est absente du contrôleur.
+     */
     static public function dispatch()
     {
-        // echo "<pre>";
-        // var_dump(self::$routes);
-        // echo "</pre>";
-        // echo "<pre>";
-        // var_dump($_SERVER);
-        // echo "</pre>";
-
         $url = $_SERVER['REQUEST_URI'];
         $urlSegments = explode('?', $url);
-        // print_r($urlSegments);
         $urlPath = $urlSegments[0];
         $method = $_SERVER['REQUEST_METHOD'];
 
-
-        // echo $url;
-        // echo "<br>";
-        // echo $method;
-        // echo "<br>";
-
         foreach (self::$routes as $route) {
-
-            //echo BASE.$route['url'] ."==". $urlPath."<br>";
-
-            if (BASE . $route['url'] == $urlPath && $route['method'] == $method) {
+            $routeParams = self::matchPath(BASE . $route['url'], $urlPath);
+            if ($routeParams !== null && $route['method'] === $method) {
                 $controllerSegments = explode('@', $route['controller']);
-                // print_r($controllerSegments);
                 $controllerName = 'App\\Controllers\\' . $controllerSegments[0];
                 $methodName = $controllerSegments[1];
-
-                // echo $controllerName;
                 $controllerInstance = new $controllerName();
-
 
                 if (!method_exists($controllerInstance, $methodName)) {
                     http_response_code(404);
@@ -58,23 +102,18 @@ class Route
                 }
 
 
-                if ($method == "GET") {
-                    if (isset($urlSegments[1])) {
-                        // echo $urlSegments[1];
-                        parse_str($urlSegments[1], $queryParams);
-                        // print_r($queryParams);
-                        $controllerInstance->$methodName($queryParams);
-                    } else {
-                        $controllerInstance->$methodName();
-                    }
-                } elseif ($method == "POST") {
-                    if (isset($urlSegments[1])) {
-                        parse_str($urlSegments[1], $queryParams);
-                        $controllerInstance->$methodName($_POST, $queryParams);
-                    } else {
-                        $controllerInstance->$methodName($_POST);
-                    }
+                $arguments = $routeParams;
+
+                if ($method === 'POST') {
+                    $arguments[] = $_POST;
                 }
+
+                if (isset($urlSegments[1])) {
+                    parse_str($urlSegments[1], $queryParams);
+                    $arguments[] = $queryParams;
+                }
+
+                $controllerInstance->$methodName(...$arguments);
                 return;
             }
         }
