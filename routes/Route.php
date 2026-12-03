@@ -71,6 +71,34 @@ class Route
     }
 
     /**
+     * Envoie une réponse d’erreur en JSON pour l’API ou en HTML pour le site.
+     *
+     * @param int $status Code HTTP à renvoyer, par exemple 404.
+     * @param string $message Message à afficher ou à renvoyer en JSON.
+     * @param string $urlPath Chemin demandé, sans les paramètres de requête.
+     */
+    private static function respondWithError(
+        int $status,
+        string $message,
+        string $urlPath
+    ): void {
+        http_response_code($status);
+
+        $apiPath = BASE . '/api';
+
+        if ($urlPath === $apiPath || str_starts_with($urlPath, $apiPath . '/')) {
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['error' => $message], JSON_UNESCAPED_UNICODE);
+            return;
+        }
+
+        \App\Providers\View::render('error', [
+            'status' => $status,
+            'message' => $message,
+        ]);
+    }
+
+    /**
      * Trouve la route qui correspond au chemin et à la méthode HTTP,
      * puis appelle l’action du contrôleur.
      *
@@ -97,8 +125,8 @@ class Route
                 $controllerInstance = new $controllerName();
 
                 if (!method_exists($controllerInstance, $methodName)) {
-                    http_response_code(404);
-                    return \App\Providers\View::render('error');
+                    self::respondWithError(404, 'Page introuvable.', $urlPath);
+                    return;
                 }
 
 
@@ -117,7 +145,7 @@ class Route
                 return;
             }
         }
-        http_response_code(404);
-        \App\Providers\View::render('error');
+        self::respondWithError(404, 'Page introuvable.', $urlPath);
+        return;
     }
 }

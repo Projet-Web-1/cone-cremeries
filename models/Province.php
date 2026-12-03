@@ -4,10 +4,9 @@ namespace App\Models;
 
 class Province extends CRUD
 {
-    protected $table = 'provinces';
-    protected $primaryKey = 'id';
-    protected $fillable = [
+    protected string $table = 'provinces';
+    protected array $fillable = [
         'name',
-        'code'
+        'code',
     ];
 }

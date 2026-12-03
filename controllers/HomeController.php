@@ -2,16 +2,64 @@
 
 namespace App\Controllers;
 
+use App\Models\Category;
+use App\Models\City;
+use App\Models\Province;
 use App\Models\Shop;
 use App\Providers\View;
+use InvalidArgumentException;
 
 class HomeController
 {
-    public function index(): void
+    public function index(array $data = []): void
     {
-        $shopModel = new Shop();
-        $shops = $shopModel->findActive();
+        $shop = new Shop();
+        $error = null;
 
-        View::render('home', ['shops' => $shops]);
+        try {
+            $filters = Shop::normalizeFilters($data);
+            $results = $shop->search($data);
+        } catch (InvalidArgumentException $exception) {
+            http_response_code(400);
+
+            $error = $exception->getMessage();
+            $filters = Shop::normalizeFilters();
+            $results = [];
+        }
+
+        $shops = array_map(
+            static function (array $result): array {
+                $address = $result['address'];
+
+                return [
+                    ...$result,
+                    'address' => $address['street'],
+                    'city' => $address['city'],
+                    'province_code' => $address['province_code'],
+                    'zip' => $address['postal_code'],
+                    'image_url' => $result['image']['url'] ?? null,
+                ];
+            },
+            $results
+        );
+
+        $province = new Province();
+        $city = new City();
+        $category = new Category();
+
+        $provinces = $province->select('name');
+        $categories = $category->select('name');
+        $cities = $filters['province_id'] !== null
+            ? $city->selectByProvince($filters['province_id'])
+            : $city->select('name');
+
+        View::render('home', [
+            'shops' => $shops,
+            'provinces' => $provinces,
+            'cities' => $cities,
+            'categories' => $categories,
+            'filters' => $filters,
+            'error' => $error,
+        ]);
     }
 }

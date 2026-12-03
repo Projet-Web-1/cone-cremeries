@@ -34,7 +34,18 @@
                 {% endfor %}
             </select>
         </div>
+        <div class="shop-filters__field">
+            <label for="shop-category">Catégorie</label>
+            <select id="shop-category" name="category_id">
+                <option value="">Toutes les catégories</option>
 
+                {% for category in categories|default([]) %}
+                <option value="{{ category.id }}" {% if filters.category_id|default('') == category.id %} selected{% endif %}>
+                    {{ category.name }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
         <div class="shop-filters__field">
             <label for="shop-sort">Trier par</label>
             <select id="shop-sort" name="sort">
