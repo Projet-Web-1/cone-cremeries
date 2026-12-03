@@ -3,6 +3,7 @@
 @import url('./layouts/footer.css');
 @import url('./components/buttons.css');
 @import url('./components/cremerie-card.css');
+@import url('./components/shop-filters.css');
 
 /* === RESET GLOBAL === */
 *,

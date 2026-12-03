@@ -1,0 +1,67 @@
+.shop-filters {
+    padding: var(--space-4);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-secondary);
+    border-radius: 1rem;
+}
+
+.shop-filters h2 {
+    margin: 0 0 var(--space-4);
+}
+
+.shop-filters__form {
+    display: grid;
+    gap: var(--space-4);
+}
+
+.shop-filters__field,
+.shop-filters__actions {
+    display: grid;
+    gap: var(--space-2);
+}
+
+.shop-filters__field :is(input, select) {
+    width: 100%;
+    min-width: 0;
+    padding: var(--space-2);
+    color: var(--color-text);
+    background-color: var(--color-bg);
+    border: 1px solid var(--color-secondary);
+    border-radius: 0.5rem;
+}
+
+.shop-filters__actions {
+    text-align: center;
+}
+
+.shop-filters__actions a {
+    color: var(--color-text);
+}
+
+/* Position de la sidebar et des cartes sur l’accueil */
+.shop-directory {
+    display: grid;
+    gap: var(--space-4);
+    max-width: 60rem;
+    margin-inline: auto;
+}
+
+@media (width >= 56rem) {
+    .shop-directory {
+        max-width: none;
+        margin-inline: 0;
+        grid-template-columns: 18rem minmax(0, 1fr);
+        align-items: start;
+        column-gap: var(--space-8);
+    }
+
+    .shop-filters {
+        position: sticky;
+        top: var(--space-4);
+    }
+
+    .shop-directory > .shop-card-container {
+        width: 100%;
+        margin-inline: 0;
+    }
+}

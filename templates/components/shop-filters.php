@@ -1,0 +1,53 @@
+<aside class="shop-filters" aria-labelledby="shop-filters-title">
+    <h2 id="shop-filters-title">Recherche et filtres</h2>
+
+    <form class="shop-filters__form" method="get" action="{{ base }}/">
+        <div class="shop-filters__field">
+            <label for="shop-search">Nom de la crèmerie</label>
+            <input
+                id="shop-search"
+                name="q"
+                type="search"
+                value="{{ filters.q|default('') }}">
+        </div>
+
+        <div class="shop-filters__field">
+            <label for="shop-province">Province</label>
+            <select id="shop-province" name="province_id">
+                <option value="">Toutes les provinces</option>
+                {% for province in provinces|default([]) %}
+                <option value="{{ province.id }}" {% if filters.province_id|default('') == province.id %} selected{% endif %}>
+                    {{ province.name }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="shop-filters__field">
+            <label for="shop-city">Ville</label>
+            <select id="shop-city" name="city_id">
+                <option value="">Toutes les villes</option>
+                {% for city in cities|default([]) %}
+                <option value="{{ city.id }}" {% if filters.city_id|default('') == city.id %} selected{% endif %}>
+                    {{ city.name }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="shop-filters__field">
+            <label for="shop-sort">Trier par</label>
+            <select id="shop-sort" name="sort">
+                <option value="name_asc">Nom (A à Z)</option>
+                <option value="name_desc" {% if filters.sort|default('') == 'name_desc' %} selected{% endif %}>
+                    Nom (Z à A)
+                </option>
+            </select>
+        </div>
+
+        <div class="shop-filters__actions">
+            <button class="btn btn-primary" type="submit">Appliquer</button>
+            <a href="{{ base }}/">Réinitialiser</a>
+        </div>
+    </form>
+</aside>
