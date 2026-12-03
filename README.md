@@ -73,3 +73,31 @@ php -S localhost:8000 router.php
 ```
 
 L'application est accessible à l'adresse http://localhost:8000.
+
+## API des villes
+
+`POST /api/cities`
+
+Retourne les villes associées à une province, triées par nom.
+
+**Paramètre POST :** `province_id` (entier positif).
+
+**Format d'envoi :** application/x-www-form-urlencoded.
+
+**Exemple de réponse :**
+
+```json
+[
+    {"id": 1, "name": "Montréal"},
+    {"id": 3, "name": "Laval"}
+]
+```
+
+**Codes HTTP :**
+
+- 200 : succès.
+- 400 : identifiant invalide ou manquant.
+- 404 : province inexistante.
+- 500 : erreur interne.
+
+Les données sont récupérées avec le modèle City et une requête SQL préparée. Le contrôleur CityController valide la demande et retourne une réponse JSON.
