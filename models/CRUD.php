@@ -8,6 +8,9 @@ use RuntimeException;
 
 abstract class CRUD extends PDO
 {
+    protected string $table;
+    protected string $primaryKey = 'id';
+    protected array $fillable = [];
     final public function __construct()
     {
         $configPath = __DIR__ . '/../config.local.php';

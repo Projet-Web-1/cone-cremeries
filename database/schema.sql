@@ -20,15 +20,15 @@
 -- Les clés étrangères simples ne garantissent pas cette règle à elles seules.
 -- Prototype sans calcul fiscal ni encaissement bancaire ; pas pour des ventes réelles sans validation.
 -- Aucun DROP, aucun TRUNCATE, aucun compte ni donnée de démonstration.
--- Exécuter sur un schéma neuf ; ne pas utiliser comme migration d’un schéma existant.
--- Sur WebDev : adapter le nom de base aux identifiants attribués par l’hébergeur.
+-- Exécuter sur un schéma neuf ; ne pas utiliser comme migration d'un schéma existant.
+-- Sur WebDev : adapter le nom de base aux identifiants attribués par l'hébergeur.
 -- Configurer la connexion PHP en UTC (+00:00), en mode SQL strict.
 -- ============================================================================
 
-CREATE DATABASE IF NOT EXISTS cone
+CREATE DATABASE IF NOT EXISTS pw1_cone
     DEFAULT CHARACTER SET utf8mb4
     DEFAULT COLLATE utf8mb4_unicode_ci;
-USE cone;
+USE pw1_cone;
 
 -- 01 | A — Comptes et identité | users
 CREATE TABLE users (
@@ -77,7 +77,7 @@ CREATE TABLE customer_profiles (
     user_id          INT UNSIGNED                    NOT NULL COMMENT 'Compte client auquel appartient ce profil ; unique.',
     phone            VARCHAR(25)                     NULL COMMENT 'Téléphone personnel facultatif.',
     address          VARCHAR(255)                    NULL COMMENT 'Adresse postale facultative du client.',
-    birth_date       DATE                            NULL COMMENT 'Date de naissance facultative ; l’âge est calculé, jamais enregistré.',
+    birth_date       DATE                            NULL COMMENT "Date de naissance facultative ; l'âge est calculé, jamais enregistré.",
     city_id          INT UNSIGNED                    NULL COMMENT 'Ville de résidence facultative.',
     postal_code      VARCHAR(10)                     NULL COMMENT 'Code postal facultatif ; format canadien validé en PHP.',
     PRIMARY KEY (id),
@@ -92,9 +92,9 @@ CREATE TABLE customer_profiles (
 CREATE TABLE shops (
     id               INT UNSIGNED                    NOT NULL AUTO_INCREMENT COMMENT 'Identifiant technique unique.',
     owner_id         INT UNSIGNED                    NOT NULL COMMENT 'Compte propriétaire responsable de la crèmerie ; rôle owner attendu.',
-    city_id          INT UNSIGNED                    NOT NULL COMMENT 'Ville de l’établissement ; la province est obtenue par jointure.',
+    city_id          INT UNSIGNED                    NOT NULL COMMENT "Ville de l'établissement ; la province est obtenue par jointure.",
     name             VARCHAR(150)                    NOT NULL COMMENT 'Nom public de la crèmerie.',
-    description      TEXT                            NOT NULL COMMENT 'Présentation publique de l’établissement.',
+    description      TEXT                            NOT NULL COMMENT "Présentation publique de l'établissement.",
     address          VARCHAR(255)                    NOT NULL COMMENT 'Adresse physique.',
     postal_code      VARCHAR(10)                     NOT NULL COMMENT 'Code postal canadien.',
     phone            VARCHAR(25)                     NULL COMMENT 'Téléphone commercial public, facultatif.',
@@ -104,7 +104,7 @@ CREATE TABLE shops (
     timezone         VARCHAR(64)                     NULL COMMENT 'Fuseau IANA local, par exemple America/Toronto ; utile pour une future indication ouvert maintenant.',
     created_at       DATETIME                        NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT 'Date et heure de création, en UTC selon la configuration de la connexion.',
     updated_at       DATETIME                        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT 'Date et heure de la dernière modification, en UTC selon la configuration de la connexion.',
-    deleted_at       DATETIME                        NULL DEFAULT NULL COMMENT 'Date d’archivage logique ; NULL signifie établissement actif.',
+    deleted_at       DATETIME                        NULL DEFAULT NULL COMMENT "Date d'archivage logique ; NULL signifie établissement actif.",
     PRIMARY KEY (id),
     KEY ix_shops_owner_active (owner_id, deleted_at),
     KEY ix_shops_city_active (city_id, deleted_at),
@@ -114,7 +114,7 @@ CREATE TABLE shops (
     CONSTRAINT fk_shops_city FOREIGN KEY (city_id) REFERENCES cities (id) ON DELETE RESTRICT ON UPDATE RESTRICT,
     CONSTRAINT chk_shops_coordinates CHECK ((latitude IS NULL AND longitude IS NULL) OR (latitude IS NOT NULL AND longitude IS NOT NULL AND latitude BETWEEN -90 AND 90 AND longitude BETWEEN -180 AND 180))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
-  COMMENT='Fiche centrale d’une crèmerie : propriétaire, localisation, présentation et informations publiques.';
+  COMMENT="Fiche centrale d'une crèmerie : propriétaire, localisation, présentation et informations publiques.";
 
 -- 06 | C — Établissements | categories
 CREATE TABLE categories (
@@ -141,21 +141,21 @@ CREATE TABLE shop_categories (
 -- 08 | C — Établissements | shop_images
 CREATE TABLE shop_images (
     id               INT UNSIGNED                    NOT NULL AUTO_INCREMENT COMMENT 'Identifiant technique unique.',
-    shop_id          INT UNSIGNED                    NOT NULL COMMENT 'Crèmerie à laquelle appartient l’image.',
-    image_url        VARCHAR(2048)                   NOT NULL COMMENT 'Adresse HTTP(S) de l’image.',
-    position         TINYINT UNSIGNED                NOT NULL COMMENT 'Ordre de 1 à 3 ; la position 1 correspond à l’image principale.',
+    shop_id          INT UNSIGNED                    NOT NULL COMMENT "Crèmerie à laquelle appartient l'image.",
+    image_url        VARCHAR(2048)                   NOT NULL COMMENT "Adresse HTTP(S) de l'image.",
+    position         TINYINT UNSIGNED                NOT NULL COMMENT "Ordre de 1 à 3 ; la position 1 correspond à l'image principale.",
     PRIMARY KEY (id),
     UNIQUE KEY uq_shop_images_position (shop_id, position),
     CONSTRAINT fk_shop_images_shop FOREIGN KEY (shop_id) REFERENCES shops (id) ON DELETE CASCADE ON UPDATE RESTRICT,
     CONSTRAINT chk_shop_images_position CHECK (position BETWEEN 1 AND 3)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
-  COMMENT='Galerie d’une crèmerie, avec un ordre d’affichage.';
+  COMMENT="Galerie d'une crèmerie, avec un ordre d'affichage.";
 
 -- 09 | C — Établissements | shop_hours
 CREATE TABLE shop_hours (
     shop_id          INT UNSIGNED                    NOT NULL COMMENT 'Crèmerie concernée.',
     day_of_week      TINYINT UNSIGNED                NOT NULL COMMENT 'Jour ISO : 1 = lundi, 7 = dimanche.',
-    opens_at         TIME                            NOT NULL COMMENT 'Heure locale d’ouverture du créneau.',
+    opens_at         TIME                            NOT NULL COMMENT "Heure locale d'ouverture du créneau.",
     closes_at        TIME                            NOT NULL COMMENT 'Heure locale de fermeture ; 24:00:00 représente la fin du jour.',
     PRIMARY KEY (shop_id, day_of_week, opens_at),
     CONSTRAINT fk_shop_hours_shop FOREIGN KEY (shop_id) REFERENCES shops (id) ON DELETE CASCADE ON UPDATE RESTRICT,
@@ -179,7 +179,7 @@ CREATE TABLE favorites (
 -- 11 | D — Interactions | reviews
 CREATE TABLE reviews (
     id               INT UNSIGNED                    NOT NULL AUTO_INCREMENT COMMENT 'Identifiant technique unique.',
-    user_id          INT UNSIGNED                    NOT NULL COMMENT 'Client auteur de l’avis.',
+    user_id          INT UNSIGNED                    NOT NULL COMMENT "Client auteur de l'avis.",
     shop_id          INT UNSIGNED                    NOT NULL COMMENT 'Crèmerie évaluée.',
     rating           TINYINT UNSIGNED                NOT NULL COMMENT 'Note entière de 1 à 5.',
     comment          VARCHAR(1000)                   NOT NULL COMMENT 'Commentaire public obligatoire, non vide ; maximum 1 000 caractères.',
@@ -200,7 +200,7 @@ CREATE TABLE product_categories (
     shop_id INT UNSIGNED NOT NULL COMMENT 'Établissement propriétaire de cette catégorie.',
     name VARCHAR(100) NOT NULL COMMENT 'Nom personnalisé par le propriétaire.',
     description TEXT NULL COMMENT 'Description facultative.',
-    position INT UNSIGNED NOT NULL DEFAULT 0 COMMENT 'Ordre d’affichage.',
+    position INT UNSIGNED NOT NULL DEFAULT 0 COMMENT "Ordre d'affichage.",
     is_active BOOLEAN NOT NULL DEFAULT TRUE COMMENT 'Visibilité dans le catalogue.',
     PRIMARY KEY (id),
     UNIQUE KEY uq_product_categories_shop_name (shop_id, name),
@@ -285,7 +285,7 @@ CREATE TABLE order_items (
     CONSTRAINT chk_order_items_quantity CHECK (quantity > 0),
     CONSTRAINT chk_order_items_price CHECK (unit_price >= 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
-  COMMENT='Lignes historiques d’une commande, avec prix et nom au moment de la commande.';
+  COMMENT="Lignes historiques d'une commande, avec prix et nom au moment de la commande.";
 
 -- 17 | E — Commandes | order_item_options
 CREATE TABLE order_item_options (
