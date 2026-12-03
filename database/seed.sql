@@ -5,9 +5,20 @@
 -- Ne jamais utiliser ces comptes et leur mot de passe de test sur un service réel.
 -- Les images sont des espaces réservés distants, à remplacer par vos photos autorisées.
 -- Ne contient ni DROP, ni DELETE, ni désactivation des clés étrangères.
--- En cas d’erreur, arrêter l’exécution et exécuter ROLLBACK avant de corriger.
+-- Activer l’arrêt sur erreur dans Workbench AVANT de lancer le script.
+-- En cas d’erreur : ne pas exécuter COMMIT ; exécuter ROLLBACK puis
+-- SET SESSION sql_mode = @seed_previous_sql_mode; dans la même connexion.
+-- Correction : les références manquantes provoquent une erreur (mode strict).
+-- Chaque ID de crèmerie est récupéré uniquement après une insertion d’une ligne.
 
 SET NAMES utf8mb4;
+-- Imposer le mode strict uniquement pour cette session, sans perdre les autres modes.
+SET @seed_previous_sql_mode = @@SESSION.sql_mode;
+SET SESSION sql_mode = IF(
+    FIND_IN_SET('STRICT_ALL_TABLES', @seed_previous_sql_mode) > 0,
+    @seed_previous_sql_mode,
+    CONCAT_WS(',', NULLIF(@seed_previous_sql_mode, ''), 'STRICT_ALL_TABLES')
+);
 START TRANSACTION;
 
 -- PW1-5 : provinces et territoires (référentiel complet), villes (échantillon).
@@ -27,27 +38,69 @@ INSERT INTO provinces (name, code) VALUES
     ('Yukon', 'YT')
 ON DUPLICATE KEY UPDATE id = id;
 
-INSERT INTO cities (province_id, name) SELECT p.id, 'Montréal' FROM provinces p WHERE p.code = 'QC' AND NOT EXISTS (SELECT 1 FROM cities c WHERE c.province_id = p.id AND c.name = 'Montréal');
-INSERT INTO cities (province_id, name) SELECT p.id, 'Québec' FROM provinces p WHERE p.code = 'QC' AND NOT EXISTS (SELECT 1 FROM cities c WHERE c.province_id = p.id AND c.name = 'Québec');
-INSERT INTO cities (province_id, name) SELECT p.id, 'Laval' FROM provinces p WHERE p.code = 'QC' AND NOT EXISTS (SELECT 1 FROM cities c WHERE c.province_id = p.id AND c.name = 'Laval');
-INSERT INTO cities (province_id, name) SELECT p.id, 'Longueuil' FROM provinces p WHERE p.code = 'QC' AND NOT EXISTS (SELECT 1 FROM cities c WHERE c.province_id = p.id AND c.name = 'Longueuil');
-INSERT INTO cities (province_id, name) SELECT p.id, 'Sherbrooke' FROM provinces p WHERE p.code = 'QC' AND NOT EXISTS (SELECT 1 FROM cities c WHERE c.province_id = p.id AND c.name = 'Sherbrooke');
-INSERT INTO cities (province_id, name) SELECT p.id, 'Gatineau' FROM provinces p WHERE p.code = 'QC' AND NOT EXISTS (SELECT 1 FROM cities c WHERE c.province_id = p.id AND c.name = 'Gatineau');
-INSERT INTO cities (province_id, name) SELECT p.id, 'Toronto' FROM provinces p WHERE p.code = 'ON' AND NOT EXISTS (SELECT 1 FROM cities c WHERE c.province_id = p.id AND c.name = 'Toronto');
-INSERT INTO cities (province_id, name) SELECT p.id, 'Ottawa' FROM provinces p WHERE p.code = 'ON' AND NOT EXISTS (SELECT 1 FROM cities c WHERE c.province_id = p.id AND c.name = 'Ottawa');
-INSERT INTO cities (province_id, name) SELECT p.id, 'Winnipeg' FROM provinces p WHERE p.code = 'MB' AND NOT EXISTS (SELECT 1 FROM cities c WHERE c.province_id = p.id AND c.name = 'Winnipeg');
-INSERT INTO cities (province_id, name) SELECT p.id, 'Regina' FROM provinces p WHERE p.code = 'SK' AND NOT EXISTS (SELECT 1 FROM cities c WHERE c.province_id = p.id AND c.name = 'Regina');
-INSERT INTO cities (province_id, name) SELECT p.id, 'Calgary' FROM provinces p WHERE p.code = 'AB' AND NOT EXISTS (SELECT 1 FROM cities c WHERE c.province_id = p.id AND c.name = 'Calgary');
-INSERT INTO cities (province_id, name) SELECT p.id, 'Edmonton' FROM provinces p WHERE p.code = 'AB' AND NOT EXISTS (SELECT 1 FROM cities c WHERE c.province_id = p.id AND c.name = 'Edmonton');
-INSERT INTO cities (province_id, name) SELECT p.id, 'Vancouver' FROM provinces p WHERE p.code = 'BC' AND NOT EXISTS (SELECT 1 FROM cities c WHERE c.province_id = p.id AND c.name = 'Vancouver');
-INSERT INTO cities (province_id, name) SELECT p.id, 'Victoria' FROM provinces p WHERE p.code = 'BC' AND NOT EXISTS (SELECT 1 FROM cities c WHERE c.province_id = p.id AND c.name = 'Victoria');
-INSERT INTO cities (province_id, name) SELECT p.id, 'Moncton' FROM provinces p WHERE p.code = 'NB' AND NOT EXISTS (SELECT 1 FROM cities c WHERE c.province_id = p.id AND c.name = 'Moncton');
-INSERT INTO cities (province_id, name) SELECT p.id, 'Halifax' FROM provinces p WHERE p.code = 'NS' AND NOT EXISTS (SELECT 1 FROM cities c WHERE c.province_id = p.id AND c.name = 'Halifax');
-INSERT INTO cities (province_id, name) SELECT p.id, 'Charlottetown' FROM provinces p WHERE p.code = 'PE' AND NOT EXISTS (SELECT 1 FROM cities c WHERE c.province_id = p.id AND c.name = 'Charlottetown');
-INSERT INTO cities (province_id, name) SELECT p.id, 'St. John’s' FROM provinces p WHERE p.code = 'NL' AND NOT EXISTS (SELECT 1 FROM cities c WHERE c.province_id = p.id AND c.name = 'St. John’s');
-INSERT INTO cities (province_id, name) SELECT p.id, 'Yellowknife' FROM provinces p WHERE p.code = 'NT' AND NOT EXISTS (SELECT 1 FROM cities c WHERE c.province_id = p.id AND c.name = 'Yellowknife');
-INSERT INTO cities (province_id, name) SELECT p.id, 'Iqaluit' FROM provinces p WHERE p.code = 'NU' AND NOT EXISTS (SELECT 1 FROM cities c WHERE c.province_id = p.id AND c.name = 'Iqaluit');
-INSERT INTO cities (province_id, name) SELECT p.id, 'Whitehorse' FROM provinces p WHERE p.code = 'YT' AND NOT EXISTS (SELECT 1 FROM cities c WHERE c.province_id = p.id AND c.name = 'Whitehorse');
+INSERT INTO cities (province_id, name)
+VALUES ((SELECT id FROM provinces WHERE code = 'QC'), 'Montréal')
+ON DUPLICATE KEY UPDATE id = id;
+INSERT INTO cities (province_id, name)
+VALUES ((SELECT id FROM provinces WHERE code = 'QC'), 'Québec')
+ON DUPLICATE KEY UPDATE id = id;
+INSERT INTO cities (province_id, name)
+VALUES ((SELECT id FROM provinces WHERE code = 'QC'), 'Laval')
+ON DUPLICATE KEY UPDATE id = id;
+INSERT INTO cities (province_id, name)
+VALUES ((SELECT id FROM provinces WHERE code = 'QC'), 'Longueuil')
+ON DUPLICATE KEY UPDATE id = id;
+INSERT INTO cities (province_id, name)
+VALUES ((SELECT id FROM provinces WHERE code = 'QC'), 'Sherbrooke')
+ON DUPLICATE KEY UPDATE id = id;
+INSERT INTO cities (province_id, name)
+VALUES ((SELECT id FROM provinces WHERE code = 'QC'), 'Gatineau')
+ON DUPLICATE KEY UPDATE id = id;
+INSERT INTO cities (province_id, name)
+VALUES ((SELECT id FROM provinces WHERE code = 'ON'), 'Toronto')
+ON DUPLICATE KEY UPDATE id = id;
+INSERT INTO cities (province_id, name)
+VALUES ((SELECT id FROM provinces WHERE code = 'ON'), 'Ottawa')
+ON DUPLICATE KEY UPDATE id = id;
+INSERT INTO cities (province_id, name)
+VALUES ((SELECT id FROM provinces WHERE code = 'MB'), 'Winnipeg')
+ON DUPLICATE KEY UPDATE id = id;
+INSERT INTO cities (province_id, name)
+VALUES ((SELECT id FROM provinces WHERE code = 'SK'), 'Regina')
+ON DUPLICATE KEY UPDATE id = id;
+INSERT INTO cities (province_id, name)
+VALUES ((SELECT id FROM provinces WHERE code = 'AB'), 'Calgary')
+ON DUPLICATE KEY UPDATE id = id;
+INSERT INTO cities (province_id, name)
+VALUES ((SELECT id FROM provinces WHERE code = 'AB'), 'Edmonton')
+ON DUPLICATE KEY UPDATE id = id;
+INSERT INTO cities (province_id, name)
+VALUES ((SELECT id FROM provinces WHERE code = 'BC'), 'Vancouver')
+ON DUPLICATE KEY UPDATE id = id;
+INSERT INTO cities (province_id, name)
+VALUES ((SELECT id FROM provinces WHERE code = 'BC'), 'Victoria')
+ON DUPLICATE KEY UPDATE id = id;
+INSERT INTO cities (province_id, name)
+VALUES ((SELECT id FROM provinces WHERE code = 'NB'), 'Moncton')
+ON DUPLICATE KEY UPDATE id = id;
+INSERT INTO cities (province_id, name)
+VALUES ((SELECT id FROM provinces WHERE code = 'NS'), 'Halifax')
+ON DUPLICATE KEY UPDATE id = id;
+INSERT INTO cities (province_id, name)
+VALUES ((SELECT id FROM provinces WHERE code = 'PE'), 'Charlottetown')
+ON DUPLICATE KEY UPDATE id = id;
+INSERT INTO cities (province_id, name)
+VALUES ((SELECT id FROM provinces WHERE code = 'NL'), 'St. John’s')
+ON DUPLICATE KEY UPDATE id = id;
+INSERT INTO cities (province_id, name)
+VALUES ((SELECT id FROM provinces WHERE code = 'NT'), 'Yellowknife')
+ON DUPLICATE KEY UPDATE id = id;
+INSERT INTO cities (province_id, name)
+VALUES ((SELECT id FROM provinces WHERE code = 'NU'), 'Iqaluit')
+ON DUPLICATE KEY UPDATE id = id;
+INSERT INTO cities (province_id, name)
+VALUES ((SELECT id FROM provinces WHERE code = 'YT'), 'Whitehorse')
+ON DUPLICATE KEY UPDATE id = id;
 
 -- PW1-105 : catégories de recherche.
 INSERT INTO categories (name, slug) VALUES
@@ -72,12 +125,21 @@ SET @client2 = (SELECT id FROM users WHERE email = 'client2@cone.example');
 INSERT INTO customer_profiles (user_id) VALUES (@client1), (@client2);
 
 -- Crèmerie fictive 1 : Atelier du Cône.
+-- Une sous-requête sans résultat donne NULL : city_id NOT NULL bloque l'insertion.
+SET @shop = NULL;
 INSERT INTO shops (owner_id, city_id, name, description, address, postal_code, timezone)
-SELECT @owner1, c.id, 'Atelier du Cône', 'Glaces artisanales, sorbets fruités et recettes véganes.', '1 rue Démonstration (adresse fictive)', 'H2X 1A1', 'America/Toronto'
-FROM cities c JOIN provinces p ON p.id = c.province_id WHERE p.code = 'QC' AND c.name = 'Montréal';
-SET @shop = LAST_INSERT_ID();
-INSERT INTO shop_categories (shop_id, category_id)
-SELECT @shop, id FROM categories WHERE slug IN ('creme-glacee', 'sorbet', 'vegane');
+VALUES (
+    @owner1,
+    (SELECT c.id FROM cities c JOIN provinces p ON p.id = c.province_id
+     WHERE p.code = 'QC' AND c.name = 'Montréal'),
+    'Atelier du Cône', 'Glaces artisanales, sorbets fruités et recettes véganes.', '1 rue Démonstration (adresse fictive)', 'H2X 1A1', 'America/Toronto'
+);
+-- Vérifier immédiatement le nombre de lignes insérées avant de récupérer l'ID.
+SET @shop = IF(ROW_COUNT() = 1, LAST_INSERT_ID(), NULL);
+INSERT INTO shop_categories (shop_id, category_id) VALUES
+    (@shop, (SELECT id FROM categories WHERE slug = 'creme-glacee')),
+    (@shop, (SELECT id FROM categories WHERE slug = 'sorbet')),
+    (@shop, (SELECT id FROM categories WHERE slug = 'vegane'));
 INSERT INTO shop_images (shop_id, image_url, position) VALUES
     (@shop, 'https://placehold.co/900x600/png?text=Atelier%20du%20C%C3%B4ne%20-%201', 1),
     (@shop, 'https://placehold.co/900x600/png?text=Atelier%20du%20C%C3%B4ne%20-%202', 2),
@@ -87,12 +149,20 @@ INSERT INTO reviews (user_id, shop_id, rating, comment) VALUES
     (@client2, @shop, 4, 'Très bonnes saveurs et accueil agréable.');
 
 -- Crèmerie fictive 2 : Nuage Vanille.
+-- Une sous-requête sans résultat donne NULL : city_id NOT NULL bloque l'insertion.
+SET @shop = NULL;
 INSERT INTO shops (owner_id, city_id, name, description, address, postal_code, timezone)
-SELECT @owner1, c.id, 'Nuage Vanille', 'Crème molle et classiques à partager.', '2 rue Démonstration (adresse fictive)', 'H2Y 1A1', 'America/Toronto'
-FROM cities c JOIN provinces p ON p.id = c.province_id WHERE p.code = 'QC' AND c.name = 'Montréal';
-SET @shop = LAST_INSERT_ID();
-INSERT INTO shop_categories (shop_id, category_id)
-SELECT @shop, id FROM categories WHERE slug IN ('creme-glacee', 'creme-molle');
+VALUES (
+    @owner1,
+    (SELECT c.id FROM cities c JOIN provinces p ON p.id = c.province_id
+     WHERE p.code = 'QC' AND c.name = 'Montréal'),
+    'Nuage Vanille', 'Crème molle et classiques à partager.', '2 rue Démonstration (adresse fictive)', 'H2Y 1A1', 'America/Toronto'
+);
+-- Vérifier immédiatement le nombre de lignes insérées avant de récupérer l'ID.
+SET @shop = IF(ROW_COUNT() = 1, LAST_INSERT_ID(), NULL);
+INSERT INTO shop_categories (shop_id, category_id) VALUES
+    (@shop, (SELECT id FROM categories WHERE slug = 'creme-glacee')),
+    (@shop, (SELECT id FROM categories WHERE slug = 'creme-molle'));
 INSERT INTO shop_images (shop_id, image_url, position) VALUES
     (@shop, 'https://placehold.co/900x600/png?text=Nuage%20Vanille%20-%201', 1),
     (@shop, 'https://placehold.co/900x600/png?text=Nuage%20Vanille%20-%202', 2);
@@ -101,34 +171,58 @@ INSERT INTO reviews (user_id, shop_id, rating, comment) VALUES
     (@client2, @shop, 3, 'Une expérience correcte.');
 
 -- Crèmerie fictive 3 : Gelato des Rives.
+-- Une sous-requête sans résultat donne NULL : city_id NOT NULL bloque l'insertion.
+SET @shop = NULL;
 INSERT INTO shops (owner_id, city_id, name, description, address, postal_code, timezone)
-SELECT @owner1, c.id, 'Gelato des Rives', 'Gelatos et sorbets de saison.', '3 rue Démonstration (adresse fictive)', 'H7N 1A1', 'America/Toronto'
-FROM cities c JOIN provinces p ON p.id = c.province_id WHERE p.code = 'QC' AND c.name = 'Laval';
-SET @shop = LAST_INSERT_ID();
-INSERT INTO shop_categories (shop_id, category_id)
-SELECT @shop, id FROM categories WHERE slug IN ('gelato', 'sorbet');
+VALUES (
+    @owner1,
+    (SELECT c.id FROM cities c JOIN provinces p ON p.id = c.province_id
+     WHERE p.code = 'QC' AND c.name = 'Laval'),
+    'Gelato des Rives', 'Gelatos et sorbets de saison.', '3 rue Démonstration (adresse fictive)', 'H7N 1A1', 'America/Toronto'
+);
+-- Vérifier immédiatement le nombre de lignes insérées avant de récupérer l'ID.
+SET @shop = IF(ROW_COUNT() = 1, LAST_INSERT_ID(), NULL);
+INSERT INTO shop_categories (shop_id, category_id) VALUES
+    (@shop, (SELECT id FROM categories WHERE slug = 'gelato')),
+    (@shop, (SELECT id FROM categories WHERE slug = 'sorbet'));
 INSERT INTO shop_images (shop_id, image_url, position) VALUES
     (@shop, 'https://placehold.co/900x600/png?text=Gelato%20des%20Rives%20-%201', 1);
 INSERT INTO reviews (user_id, shop_id, rating, comment) VALUES
     (@client1, @shop, 5, 'Excellente expérience, je recommande !');
 
 -- Crèmerie fictive 4 : Le Petit Frisson.
+-- Une sous-requête sans résultat donne NULL : city_id NOT NULL bloque l'insertion.
+SET @shop = NULL;
 INSERT INTO shops (owner_id, city_id, name, description, address, postal_code, timezone)
-SELECT @owner2, c.id, 'Le Petit Frisson', 'Des saveurs classiques et des créations originales.', '4 rue Démonstration (adresse fictive)', 'G1K 1A1', 'America/Toronto'
-FROM cities c JOIN provinces p ON p.id = c.province_id WHERE p.code = 'QC' AND c.name = 'Québec';
-SET @shop = LAST_INSERT_ID();
-INSERT INTO shop_categories (shop_id, category_id)
-SELECT @shop, id FROM categories WHERE slug IN ('creme-glacee', 'gelato');
+VALUES (
+    @owner2,
+    (SELECT c.id FROM cities c JOIN provinces p ON p.id = c.province_id
+     WHERE p.code = 'QC' AND c.name = 'Québec'),
+    'Le Petit Frisson', 'Des saveurs classiques et des créations originales.', '4 rue Démonstration (adresse fictive)', 'G1K 1A1', 'America/Toronto'
+);
+-- Vérifier immédiatement le nombre de lignes insérées avant de récupérer l'ID.
+SET @shop = IF(ROW_COUNT() = 1, LAST_INSERT_ID(), NULL);
+INSERT INTO shop_categories (shop_id, category_id) VALUES
+    (@shop, (SELECT id FROM categories WHERE slug = 'creme-glacee')),
+    (@shop, (SELECT id FROM categories WHERE slug = 'gelato'));
 INSERT INTO shop_images (shop_id, image_url, position) VALUES
     (@shop, 'https://placehold.co/900x600/png?text=Le%20Petit%20Frisson%20-%201', 1);
 
 -- Crèmerie fictive 5 : Cône Boréal.
+-- Une sous-requête sans résultat donne NULL : city_id NOT NULL bloque l'insertion.
+SET @shop = NULL;
 INSERT INTO shops (owner_id, city_id, name, description, address, postal_code, timezone)
-SELECT @owner2, c.id, 'Cône Boréal', 'Desserts glacés et options végétales.', '5 rue Démonstration (adresse fictive)', 'K1P 1A1', 'America/Toronto'
-FROM cities c JOIN provinces p ON p.id = c.province_id WHERE p.code = 'ON' AND c.name = 'Ottawa';
-SET @shop = LAST_INSERT_ID();
-INSERT INTO shop_categories (shop_id, category_id)
-SELECT @shop, id FROM categories WHERE slug IN ('vegane', 'sorbet');
+VALUES (
+    @owner2,
+    (SELECT c.id FROM cities c JOIN provinces p ON p.id = c.province_id
+     WHERE p.code = 'ON' AND c.name = 'Ottawa'),
+    'Cône Boréal', 'Desserts glacés et options végétales.', '5 rue Démonstration (adresse fictive)', 'K1P 1A1', 'America/Toronto'
+);
+-- Vérifier immédiatement le nombre de lignes insérées avant de récupérer l'ID.
+SET @shop = IF(ROW_COUNT() = 1, LAST_INSERT_ID(), NULL);
+INSERT INTO shop_categories (shop_id, category_id) VALUES
+    (@shop, (SELECT id FROM categories WHERE slug = 'vegane')),
+    (@shop, (SELECT id FROM categories WHERE slug = 'sorbet'));
 INSERT INTO shop_images (shop_id, image_url, position) VALUES
     (@shop, 'https://placehold.co/900x600/png?text=C%C3%B4ne%20Bor%C3%A9al%20-%201', 1),
     (@shop, 'https://placehold.co/900x600/png?text=C%C3%B4ne%20Bor%C3%A9al%20-%202', 2);
@@ -137,18 +231,27 @@ INSERT INTO reviews (user_id, shop_id, rating, comment) VALUES
     (@client2, @shop, 5, 'Excellente expérience, je recommande !');
 
 -- Crèmerie fictive 6 : Douceur Prairie.
+-- Une sous-requête sans résultat donne NULL : city_id NOT NULL bloque l'insertion.
+SET @shop = NULL;
 INSERT INTO shops (owner_id, city_id, name, description, address, postal_code, timezone)
-SELECT @owner2, c.id, 'Douceur Prairie', 'Une pause gourmande avec gelatos et crème molle.', '6 rue Démonstration (adresse fictive)', 'R3B 1A1', 'America/Winnipeg'
-FROM cities c JOIN provinces p ON p.id = c.province_id WHERE p.code = 'MB' AND c.name = 'Winnipeg';
-SET @shop = LAST_INSERT_ID();
-INSERT INTO shop_categories (shop_id, category_id)
-SELECT @shop, id FROM categories WHERE slug IN ('gelato', 'creme-molle');
+VALUES (
+    @owner2,
+    (SELECT c.id FROM cities c JOIN provinces p ON p.id = c.province_id
+     WHERE p.code = 'MB' AND c.name = 'Winnipeg'),
+    'Douceur Prairie', 'Une pause gourmande avec gelatos et crème molle.', '6 rue Démonstration (adresse fictive)', 'R3B 1A1', 'America/Winnipeg'
+);
+-- Vérifier immédiatement le nombre de lignes insérées avant de récupérer l'ID.
+SET @shop = IF(ROW_COUNT() = 1, LAST_INSERT_ID(), NULL);
+INSERT INTO shop_categories (shop_id, category_id) VALUES
+    (@shop, (SELECT id FROM categories WHERE slug = 'gelato')),
+    (@shop, (SELECT id FROM categories WHERE slug = 'creme-molle'));
 INSERT INTO shop_images (shop_id, image_url, position) VALUES
     (@shop, 'https://placehold.co/900x600/png?text=Douceur%20Prairie%20-%201', 1);
 INSERT INTO reviews (user_id, shop_id, rating, comment) VALUES
     (@client1, @shop, 3, 'Une expérience correcte.');
 
 COMMIT;
+SET SESSION sql_mode = @seed_previous_sql_mode;
 
 -- Contrôle : six crèmeries de démo, avec nombre d’avis et moyenne (NULL sans avis).
 SELECT s.name, c.name AS city, p.code AS province,
