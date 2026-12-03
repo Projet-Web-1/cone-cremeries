@@ -85,3 +85,15 @@
         max-width: calc(60rem + 2 * var(--space-4));
     }
 }
+.cremerie-card_description > span {
+    display: -webkit-box;
+    block-size: 2lh;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+}
+.cremerie-card_description > span[data-measuring] {
+    -webkit-line-clamp: none;
+    line-clamp: none;
+}
