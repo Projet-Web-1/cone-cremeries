@@ -4,6 +4,7 @@ namespace App\Controllers;
 
 use App\Models\City;
 use App\Models\Province;
+use App\Providers\Validator;
 use Throwable;
 
 class CityController
@@ -13,13 +14,9 @@ class CityController
         header('Content-Type: application/json; charset=utf-8');
 
         // Valider l'identifiant reçu.
-        $provinceId = filter_var(
-            $data['province_id'] ?? null,
-            FILTER_VALIDATE_INT,
-            ['options' => ['min_range' => 1]]
-        );
+        $provinceId = Validator::positiveInt($data['province_id'] ?? null);
 
-        if ($provinceId === false) {
+        if ($provinceId === null) {
             http_response_code(400);
 
             echo json_encode([

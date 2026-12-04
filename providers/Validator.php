@@ -4,6 +4,9 @@ namespace App\Providers;
 
 use App\Models;
 
+/**
+ * Valide les champs d’un formulaire et recueille les erreurs par champ.
+ */
 class Validator
 {
 
@@ -12,6 +15,14 @@ class Validator
     private string $value;
     private string $name;
 
+    /**
+     * Sélectionne le champ auquel les prochaines règles seront appliquées.
+     *
+     * @param string $key Clé du champ dans les données du formulaire.
+     * @param string $value Valeur du champ à vérifier.
+     * @param string|null $name Libellé utilisé dans les messages d’erreur. 
+     * @return $this Le validateur pour enchaîner les règles.
+     */
     public function field(string $key, string $value, $name = null)
     {
         $this->key = $key;
@@ -24,7 +35,11 @@ class Validator
         return $this;
     }
 
-    //regles
+    /**
+     * Ajoute une erreur si PHP considère la valeur comme vide (inclut chaîne vide chaîne '0').
+     *
+     * @return $this Le validateur pour enchaîner les règles.
+     */
     public function required()
     {
         if (empty($this->value)) {
@@ -33,6 +48,12 @@ class Validator
         return $this;
     }
 
+    /**
+     * Vérifie la longueur minimale de la valeur avec strlen().
+     *
+     * @param int $length Longueur minimale en octets.
+     * @return $this Le validateur pour enchaîner les règles.
+     */
     public function min(int $length)
     {
         if (strlen($this->value) < $length) {
@@ -41,6 +62,12 @@ class Validator
         return $this;
     }
 
+    /**
+     * Vérifie la longueur maximale de la valeur avec strlen().
+     *
+     * @param int $length Longueur maximale en octets.
+     * @return $this Le validateur pour enchaîner les règles.
+     */
     public function max(int $length)
     {
         if (strlen($this->value) > $length) {
@@ -49,6 +76,32 @@ class Validator
         return $this;
     }
 
+    /**
+     * Convertit une valeur en entier strictement positif.
+     *
+     * @param mixed $value Valeur à vérifier, généralement issue d’un formulaire.
+     * @return int|null L’entier s’il est supérieur ou égal à 1, sinon null.
+     */
+    public static function positiveInt(mixed $value): ?int
+    {
+        if (!is_int($value) && !is_string($value)) {
+            return null;
+        }
+
+        $id = filter_var(
+            $value,
+            FILTER_VALIDATE_INT,
+            ['options' => ['min_range' => 1]]
+        );
+
+        return $id === false ? null : $id;
+    }
+
+    /**
+     * Vérifie que le champ contient un entier différent de zéro.
+     *
+     * @return void
+     */
     public function int()
     {
         if (!filter_var($this->value, FILTER_VALIDATE_INT)) {
@@ -56,6 +109,11 @@ class Validator
         }
     }
 
+    /**
+     * Vérifie le format du courriel si PHP considère la valeur comme non vide.
+     *
+     * @return $this Le validateur pour enchaîner les règles.
+     */
     public function email()
     {
         if (!empty($this->value) && !filter_var($this->value, FILTER_VALIDATE_EMAIL)) {
@@ -64,6 +122,12 @@ class Validator
         return $this;
     }
 
+    /**
+     * Ajoute une erreur si la valeur existe déjà pour ce champ dans le modèle.
+     *
+     * @param string $model Nom court du modèle dans App\Models.
+     * @return $this Le validateur pour enchaîner les règles.
+     */
     public function unique(string $model)
     {
         $model = 'App\\Models\\' . $model;
@@ -75,12 +139,21 @@ class Validator
         return $this;
     }
 
-    //-- regles fin
+    /**
+     * Indique si la validation s’est terminée sans erreur.
+     *
+     * @return true|null True si aucune erreur n’a été ajoutée, sinon null.
+     */
     public function isSuccess()
     {
         if (empty($this->errors)) return true;
     }
 
+    /**
+     * Récupère les messages d’erreur associés aux champs.
+     *
+     * @return array<string, string>|null Les erreurs par clé de champ, ou null si la validation a réussi.
+     */
     public function getErrors()
     {
         if (!$this->isSuccess()) return $this->errors;
