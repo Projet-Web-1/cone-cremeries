@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use InvalidArgumentException;
+use App\Providers\Validator;
 use PDO;
 
 class Shop extends CRUD
@@ -86,13 +87,9 @@ class Shop extends CRUD
                 continue;
             }
 
-            $id = filter_var(
-                $value,
-                FILTER_VALIDATE_INT,
-                ['options' => ['min_range' => 1]]
-            );
+            $id = Validator::positiveInt($value);
 
-            if ($id === false) {
+            if ($id === null) {
                 throw new InvalidArgumentException('Filtre invalide : ' . $field);
             }
 
