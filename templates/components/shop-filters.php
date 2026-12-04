@@ -1,7 +1,7 @@
 <aside class="shop-filters" aria-labelledby="shop-filters-title">
     <h2 id="shop-filters-title">Recherche et filtres</h2>
 
-    <form class="shop-filters__form" method="get" action="{{ base }}/">
+    <form class="shop-filters__form" data-cities-url="{{ base }}/api/cities" method="get" action="{{ base }}/">
         <div class="shop-filters__field">
             <label for="shop-search">Nom de la crèmerie</label>
             <input
@@ -33,6 +33,13 @@
                 </option>
                 {% endfor %}
             </select>
+            <template id="all-city-options">
+                {% for city in allCities|default([]) %}
+                <option value="{{ city.id }}">{{ city.name }}</option>
+                {% endfor %}
+            </template>
+            <p id="city-status" role="status" hidden></p>
+            <button id="city-retry" type="button" hidden>Réessayer</button>
         </div>
         <div class="shop-filters__field">
             <label for="shop-category">Catégorie</label>

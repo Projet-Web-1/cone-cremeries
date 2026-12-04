@@ -49,14 +49,16 @@ class HomeController
 
         $provinces = $province->select('name');
         $categories = $category->select('name');
+        $allCities = $city->select('name');
         $cities = $filters['province_id'] !== null
             ? $city->selectByProvince($filters['province_id'])
-            : $city->select('name');
+            : $allCities;
 
         View::render('home', [
             'shops' => $shops,
             'provinces' => $provinces,
             'cities' => $cities,
+            'allCities' => $allCities,
             'categories' => $categories,
             'filters' => $filters,
             'error' => $error,
