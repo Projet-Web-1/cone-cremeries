@@ -1,0 +1,129 @@
+// PW1-28 et PW1-29 : recherche asynchrone et historique du navigateur.
+import { updateCities } from './cities.js';
+
+const form = document.querySelector('.shop-filters__form');
+const results = document.querySelector('.shop-card-container');
+const status = document.querySelector('#shop-status');
+const province = document.querySelector('#shop-province');
+const city = document.querySelector('#shop-city');
+let request;
+let timer;
+let navigation = 0;
+
+// textContent protège le contenu contre l'injection de HTML.
+function element(tag, className = '', text = '') {
+    const node = document.createElement(tag);
+    node.className = className;
+    node.textContent = text ?? '';
+    return node;
+}
+
+function card(shop) {
+    const article = element('article', 'cremerie-card card-container');
+    const href = form.dataset.shopUrl + encodeURIComponent(shop.id);
+    const imageLink = element('a');
+    imageLink.href = href;
+    imageLink.setAttribute('aria-label', `Voir la fiche de ${shop.name}`);
+    if (shop.image) {
+        const image = element('img', 'cremerie-img');
+        const url = new URL(shop.image.url, location.href);
+        if (['https:', 'http:'].includes(url.protocol)) image.src = url.href;
+        image.alt = `Photo de ${shop.name}`;
+        image.loading = 'lazy';
+        imageLink.append(image);
+    }
+    const content = element('div', 'cremerie-card_content');
+    const address = element('p', 'cremerie-card_location', shop.address.street);
+    address.append(document.createElement('br'),
+        document.createTextNode([shop.address.city, shop.address.province_code,
+            shop.address.postal_code].filter(Boolean).join(' ')));
+    const rating = shop.review_count > 0
+        ? `${Number(shop.average_rating).toFixed(1).replace('.', ',')}/5 (${shop.review_count} avis)`
+        : 'Aucun avis';
+    const description = element('p', 'cremerie-card_description');
+    description.append(element('span', '', shop.description));
+    const link = element('a', 'btn btn-outline cremerie-card_link', 'Voir la fiche');
+    link.href = href;
+    link.setAttribute('aria-label', `Voir la fiche de ${shop.name}`);
+    content.append(element('h3', 'cremerie-card_title', shop.name), address,
+        element('p', 'cremerie-card_review_status', rating), description, link);
+    article.append(imageLink, content);
+    return article;
+}
+
+// Annule une recherche obsolète avant de lancer la suivante.
+function cancelSearch() {
+    clearTimeout(timer);
+    request?.abort();
+    request = null;
+    results.setAttribute('aria-busy', 'false');
+}
+
+async function search(push = true) {
+    cancelSearch();
+    if (city.disabled) return;
+    const current = new AbortController();
+    request = current;
+    const params = new URLSearchParams(new FormData(form));
+    const api = new URL(form.dataset.storesUrl, location.href);
+    api.search = params.toString();
+    const page = new URL(form.action);
+    page.search = params.toString();
+    results.setAttribute('aria-busy', 'true');
+    status.textContent = 'Recherche en cours…';
+    try {
+        const response = await fetch(api, { signal: current.signal });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const data = await response.json();
+        if (!Array.isArray(data.shops)) throw new Error('Réponse invalide');
+        if (request !== current) return;
+        const fragment = document.createDocumentFragment();
+        for (const shop of data.shops) fragment.append(card(shop));
+        if (!data.shops.length) fragment.append(element('p', '', 'Aucune crèmerie trouvée.'));
+        results.replaceChildren(fragment);
+        status.textContent = `${data.shops.length} résultat${data.shops.length > 1 ? 's' : ''}`;
+        if (push && page.href !== location.href) history.pushState(null, '', page);
+    } catch (error) {
+        if (request !== current || error.name === 'AbortError') return;
+        status.textContent = 'Recherche impossible. Réessaie avec le bouton Appliquer.';
+        if (!push) results.replaceChildren();
+        console.error(error);
+    } finally {
+        if (request === current) results.setAttribute('aria-busy', 'false');
+    }
+}
+
+if (form && results && status && province && city) {
+    form.addEventListener('submit', event => {
+        event.preventDefault();
+        search();
+    });
+    form.addEventListener('input', event => {
+        if (event.target.name !== 'q') return;
+        cancelSearch();
+        timer = setTimeout(() => search(), 350);
+    });
+    form.addEventListener('change', event => {
+        if (event.target === province) {
+            cancelSearch();
+            status.textContent = 'Sélection de la province…';
+        } else if (event.target.name !== 'q') search();
+    });
+    form.addEventListener('cities:ready', () => search());
+
+    // Restaurer les champs et les villes AVANT de relancer la recherche.
+    window.addEventListener('popstate', async () => {
+        const currentNavigation = ++navigation;
+        cancelSearch();
+        const params = new URLSearchParams(location.search);
+        for (const name of ['q', 'province_id', 'category_id', 'sort']) {
+            const field = form.elements.namedItem(name);
+            field.value = params.get(name) ?? (name === 'sort' ? 'name_asc' : '');
+            if (name === 'sort' && field.value === '') field.value = 'name_asc';
+        }
+        const loaded = await updateCities(params.get('city_id') ?? '');
+        if (currentNavigation !== navigation) return;
+        if (loaded) search(false);
+        else if (city.disabled) status.textContent = 'Impossible de restaurer les villes. Réessaie ou recharge la page.';
+    });
+}
