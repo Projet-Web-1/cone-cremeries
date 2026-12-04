@@ -1,7 +1,7 @@
 <aside class="shop-filters" aria-labelledby="shop-filters-title">
     <h2 id="shop-filters-title">Recherche et filtres</h2>
 
-    <form class="shop-filters__form" data-cities-url="{{ base }}/api/cities" method="get" action="{{ base }}/">
+    <form class="shop-filters__form" data-cities-url="{{ base }}/api/cities" data-stores-url="{{ base }}/api/stores" data-shop-url="{{ base }}/shops/" method="get" action="{{ base }}/">
         <div class="shop-filters__field">
             <label for="shop-search">Nom de la crèmerie</label>
             <input
