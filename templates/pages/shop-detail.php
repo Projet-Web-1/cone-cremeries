@@ -1,0 +1,82 @@
+<section class="shop-detail" aria-labelledby="shop-detail-title">
+    <a href="{{ base }}/" class="btn btn-outline padelem">← Retour aux crèmeries</a>
+
+    <div class="shop-detail-heading">
+        <h1 id="shop-detail-title">{{ shop.name }}</h1>
+        <a class="btn btn-outline shop-favorite-button" role="link" aria-disabled="true">
+            <img
+                src="{{ asset }}/assets/icons/fiche-cremerie/heart_clair.svg"
+                data-theme-src-light="{{ asset }}/assets/icons/fiche-cremerie/heart_clair.svg"
+                data-theme-src-dark="{{ asset }}/assets/icons/fiche-cremerie/heart_sombre.svg"
+                width="16"
+                height="16"
+                alt="">
+            Ajouter aux favoris
+        </a>
+
+
+    </div>
+    <p class="shop-detail-location">
+        <span>
+            <img
+                class="side-icon"
+                src="{{ asset }}/assets/icons/fiche-cremerie/pin_clair.svg"
+                data-theme-src-light="{{ asset }}/assets/icons/fiche-cremerie/pin_clair.svg"
+                data-theme-src-dark="{{ asset }}/assets/icons/fiche-cremerie/pin_sombre.svg"
+                alt="">
+            {{ shop.city }}
+        </span>
+    </p>
+
+    {% if images is not empty %}
+    <div class="shop-gallery">
+        {% for image in images %}
+        <img
+            class="shop-gallery-image{% if loop.first %} shop-gallery-image-main{% endif %}"
+            src="{{ image.image_url }}"
+            alt="Photo {{ loop.index }} de {{ shop.name }}">
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <section class="shop-about" aria-labelledby="shop-about-title">
+        <div class="shop-about-content">
+            <h2 id="shop-about-title">À propos</h2>
+
+            {% if shop.description %}
+            <p>{{ shop.description }}</p>
+            {% endif %}
+        </div>
+
+        <a href="{{ base }}/shops/{{ shop.id }}/menu" class="btn btn-primary">
+            Voir le menu
+        </a>
+    </section>
+    <div class="shop-reviews-layout">
+        <section class="shop-reviews" aria-labelledby="shop-reviews-title">
+            <h2 id="shop-reviews-title">Avis</h2>
+
+            {% if reviewAverage is not null %}
+            <p>Note moyenne {{ reviewAverage|number_format(1, ',', ' ') }}/5</p>
+            {% endif %}
+
+            {% for review in reviews %}
+            <article class="shop-review">
+                <h3>{{ review.author_name }}</h3>
+                <p class="shop-review-rating">
+                    <span class="shop-review-stars" aria-hidden="true">
+                        {%- for star in 1..5 -%}
+                        {{ star <= review.rating ? '★' : '☆' }}
+                        {%- endfor -%}
+                    </span>
+                    <span>{{ review.rating }}/5</span>
+                </p>
+                <p>{{ review.comment }}</p>
+            </article>
+            {% else %}
+            <p>Aucun avis pour cette crèmerie.</p>
+            {% endfor %}
+        </section>
+        {% include 'components/shop-review-form.php' with { shopId: shop.id } %}
+    </div>
+</section>

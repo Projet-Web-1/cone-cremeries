@@ -1,0 +1,110 @@
+.shop-review-form {
+    --review-star-empty: url('../../../assets/icons/shop-review-form/star_clair.svg');
+    --review-star-filled: url('../../../assets/icons/shop-review-form/star_filled_clair.svg');
+
+    display: grid;
+    align-self: start;
+    gap: var(--space-2);
+    padding: var(--space-4);
+    border: 1px solid var(--color-secondary);
+    border-radius: 0.75rem;
+    background-color: var(--color-surface);
+}
+
+[data-theme='dark'] .shop-review-form {
+    --review-star-empty: url('../../../assets/icons/shop-review-form/star_sombre.svg');
+    --review-star-filled: url('../../../assets/icons/shop-review-form/star_filled_sombre.svg');
+}
+
+.shop-review-form h2 {
+    margin: 0 0 var(--space-2);
+}
+
+.shop-review-form-rating {
+    display: flex;
+    align-items: center;
+}
+
+.shop-review-form-rating-label {
+    margin-inline-end: 0.5rem;
+}
+
+.shop-review-form-star {
+    position: relative;
+    cursor: pointer;
+}
+
+.shop-review-form-star:nth-of-type(even) {
+    margin-inline-end: 0.2rem;
+}
+
+.shop-review-form-star input {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
+.shop-review-form-star span {
+    display: block;
+    inline-size: 0.6em;
+    block-size: 1.2em;
+    overflow: hidden;
+    font-size: 1.5rem;
+}
+
+.shop-review-form-star input:focus-visible + span {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+.shop-review-form-star span::before {
+    content: '';
+    display: block;
+    inline-size: 1.2em;
+    block-size: 100%;
+    background: var(--review-star-empty) center / contain no-repeat;
+}
+
+.shop-review-form-star:nth-of-type(even) span::before {
+    transform: translateX(-50%);
+}
+
+.shop-review-form-star:has(input:checked) span::before,
+.shop-review-form-star:has(~ .shop-review-form-star input:checked) span::before {
+    background-image: var(--review-star-filled);
+}
+
+.shop-review-form textarea {
+    box-sizing: border-box;
+    inline-size: 100%;
+    padding: var(--space-2);
+    resize: vertical;
+    border: 1px solid var(--color-secondary);
+    border-radius: 0.5rem;
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font: inherit;
+}
+
+.shop-review-form .btn {
+    margin-block-start: var(--space-2);
+}
+
+.shop-review-form .btn:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+@media (hover: hover) {
+    .shop-review-form-rating:has(.shop-review-form-star:hover)
+        .shop-review-form-star span::before {
+        background-image: var(--review-star-empty);
+    }
+
+    .shop-review-form-rating:has(.shop-review-form-star:hover)
+        .shop-review-form-star:is(:hover, :has(~ .shop-review-form-star:hover))
+        span::before {
+        background-image: var(--review-star-filled);
+    }
+}

@@ -1,9 +1,14 @@
 /* === IMPORTS DES COMPOSANTS === */
-@import url('./layouts/header.css');
-@import url('./layouts/footer.css');
-@import url('./components/buttons.css');
-@import url('./components/cremerie-card.css');
-@import url('./components/shop-filters.css');
+@import url('./templates/layouts/header.css');
+@import url('./templates/layouts/footer.css');
+@import url('./templates/components/buttons.css');
+@import url('./templates/components/cremerie-card.css');
+@import url('./templates/components/shop-filters.css');
+@import url('./templates/components/shop-review-form.css');
+@import url('./templates/pages/shop-menu.css');
+@import url('./templates/pages/shop-detail.css');
+
+
 
 /* === RESET GLOBAL === */
 *,

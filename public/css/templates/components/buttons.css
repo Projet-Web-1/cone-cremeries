@@ -56,3 +56,6 @@
 .btn-danger:hover {
     opacity: 0.9;
 }
+.padelem {
+    margin-bottom: var(--space-4);
+}
