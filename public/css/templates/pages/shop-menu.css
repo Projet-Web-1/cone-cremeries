@@ -1,0 +1,182 @@
+.shop-menu {
+    max-width: 72rem;
+    margin-inline: auto;
+    padding: var(--space-4);
+}
+
+.shop-menu .menu-back-link {
+    margin-block-end: var(--space-4);
+    padding: 0.4rem 0.85rem;
+}
+
+/* En-tête de la crèmerie */
+.shop-menu-hero {
+    display: grid;
+    align-items: center;
+    gap: var(--space-4);
+    margin-block-end: var(--space-4);
+    padding: var(--space-4);
+    border-radius: 1rem;
+    background-color: var(--color-secondary);
+}
+
+.shop-menu-hero-image {
+    display: block;
+    width: 100%;
+    max-height: 15rem;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    border-radius: 0.75rem;
+}
+
+.shop-menu-hero h1 {
+    margin: 0;
+    font-size: clamp(1.5rem, 4vw, 2.5rem);
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+}
+
+.shop-menu-location {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-block: var(--space-2) 0;
+}
+
+.shop-menu-location img {
+    flex: none;
+}
+
+.shop-menu-description {
+    max-width: 48ch;
+    margin-block: var(--space-2) 0;
+}
+
+.shop-menu-thumbnails {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-block-start: var(--space-2);
+}
+
+.shop-menu-thumbnails img {
+    display: block;
+    width: 5rem;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: 0.5rem;
+}
+
+/* Filtres par catégorie */
+.menu-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-block: var(--space-2) var(--space-4);
+}
+
+.menu-filters .filtre-bouton {
+    display: inline-block;
+    padding: 0.35rem 0.75rem;
+    border: 1px solid var(--color-text);
+    border-radius: 999px;
+    color: var(--color-text);
+    text-decoration: none;
+}
+
+.menu-filters .filtre-bouton:hover,
+.menu-filters .filtre-bouton[aria-current="page"] {
+    background-color: var(--color-secondary);
+}
+
+/* Grille et cartes de produits */
+.menu-product-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2);
+}
+
+.menu-product-grid > p {
+    grid-column: 1 / -1;
+}
+
+.menu-product-card {
+    display: grid;
+    grid-template-rows: auto auto auto 1fr;
+    gap: 0.5rem;
+    padding: var(--space-2);
+    border: 1px solid var(--color-secondary);
+    border-radius: 0.75rem;
+    background-color: var(--color-surface);
+    overflow-wrap: anywhere;
+}
+
+.menu-product-card:has(.menu-product-image) {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+}
+
+.menu-product-image {
+    grid-row: 1 / -1;
+    align-self: stretch;
+    width: 100%;
+    block-size: 100%;
+    min-block-size: 0;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: 0.5rem;
+}
+
+.menu-product-image ~ * {
+    grid-column: 2;
+}
+
+.menu-product-card h3 {
+    grid-row: 1;
+    margin: 0;
+    font-size: 1rem;
+}
+
+.menu-product-card p {
+    margin: 0;
+}
+
+.menu-product-price {
+    grid-row: 3;
+    justify-self: start;
+    padding: 0.25rem 0.5rem;
+    border-radius: 999px;
+    background-color: var(--color-secondary);
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.menu-product-customize {
+    grid-row: 4;
+    align-self: start;
+    justify-self: start;
+    max-inline-size: 100%;
+    padding: 0.35rem 0.6rem;
+    font-size: 0.75rem;
+    white-space: normal;
+}
+
+.menu-product-customize:disabled {
+    opacity: 0.75;
+    cursor: not-allowed;
+}
+
+@media (width >= 40rem) {
+    .menu-product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+    .shop-menu-hero:has(.shop-menu-hero-image) {
+        grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
+    }
+}
+
+@media (width >= 56rem) {
+    .menu-product-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: var(--space-4);
+    }
+}

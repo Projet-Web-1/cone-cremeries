@@ -164,8 +164,8 @@
 .header-wave {
     height: 60px;
     background-color: var(--color-secondary);
-    mask: url('../../assets/formes/Header-Footer/vague-entete.svg') center /
-        100% 100% no-repeat;
+mask: url('../../../assets/formes/Header-Footer/vague-entete.svg')
+    center / 100% 100% no-repeat;
     transform: scaleY(-1);
 }
 

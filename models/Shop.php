@@ -69,6 +69,14 @@ class Shop extends CRUD
 
         return $result->fetchAll();
     }
+
+    /**
+     * Valide les filtres reçus et prépare leurs valeurs pour la recherche.
+     *
+     * @param array<string, mixed> $data Filtres reçus du formulaire ou de l’API.
+     * @return array{q: string, province_id: int|null, city_id: int|null, category_id: int|null, sort: string}
+     * @throws InvalidArgumentException Si le texte, un identifiant ou le tri est invalide.
+     */
     public static function normalizeFilters(array $data = []): array
     {
         $query = $data['q'] ?? '';
@@ -111,6 +119,13 @@ class Shop extends CRUD
         return $filters;
     }
 
+    /**
+     * Recherche les crèmeries actives selon les filtres et le tri demandés.
+     *
+     * @param array<string, mixed> $data Filtres facultatifs de recherche.
+     * @return list<array<string, mixed>> Les crèmeries correspondant aux filtres.
+     * @throws InvalidArgumentException Si un filtre ou le tri est invalide.
+     */
     public function search(array $data = []): array
     {
         $filters = self::normalizeFilters($data);
@@ -228,5 +243,108 @@ class Shop extends CRUD
         }
 
         return $shops;
+    }
+
+    /**
+     * Récupère une crèmerie active pour l’en-tête de son menu.
+     *
+     * @param int $id Identifiant de la crèmerie.
+     * @return array{id: int|string, name: string, city: string, image_url: string|null}|null
+     * Les données de la crèmerie, ou null si elle est introuvable ou inactive.
+     */
+    public function findActiveById(int $id): ?array
+    {
+        $sql = '
+        SELECT
+            shop.id,
+            shop.name,
+            shop.description,
+            city.name AS city,
+            image.image_url
+        FROM shops AS shop
+        JOIN cities AS city ON city.id = shop.city_id
+        LEFT JOIN shop_images AS image
+            ON image.shop_id = shop.id AND image.position = 1
+        WHERE shop.id = :id AND shop.deleted_at IS NULL
+    ';
+
+        $statement = $this->prepare($sql);
+        $statement->bindValue(':id', $id, PDO::PARAM_INT);
+        $statement->execute();
+
+        $shop = $statement->fetch();
+
+        return $shop === false ? null : $shop;
+    }
+    public function findImages(int $shopId): array
+    {
+        $statement = $this->prepare('
+        SELECT image_url
+        FROM shop_images
+        WHERE shop_id = :shop_id
+        ORDER BY position
+    ');
+
+        $statement->bindValue(':shop_id', $shopId, PDO::PARAM_INT);
+        $statement->execute();
+
+        return $statement->fetchAll();
+    }
+    public function findReviews(int $shopId): array
+    {
+        $statement = $this->prepare('
+        SELECT
+            author.first_name AS author_name,
+            review.rating,
+            review.comment
+        FROM reviews AS review
+        JOIN users AS author ON author.id = review.user_id
+        WHERE review.shop_id = :shop_id
+        ORDER BY review.created_at DESC, review.id DESC
+    ');
+
+        $statement->bindValue(':shop_id', $shopId, PDO::PARAM_INT);
+        $statement->execute();
+
+        return $statement->fetchAll();
+    }
+
+    public function findMenuCategories(int $shopId): array
+    {
+        $statement = $this->prepare('
+        SELECT id, name
+        FROM product_categories
+        WHERE shop_id = :shop_id AND is_active = 1
+        ORDER BY position, name, id
+    ');
+
+        $statement->bindValue(':shop_id', $shopId, PDO::PARAM_INT);
+        $statement->execute();
+
+        return $statement->fetchAll();
+    }
+
+    public function findMenuProducts(int $shopId, ?int $categoryId = null): array
+    {
+        $sql = '
+        SELECT id, name, price, description, image_url
+        FROM products
+        WHERE shop_id = :shop_id AND is_active = 1
+    ';
+
+        if ($categoryId !== null) {
+            $sql .= ' AND category_id = :category_id';
+        }
+
+        $statement = $this->prepare($sql . ' ORDER BY name, id');
+        $statement->bindValue(':shop_id', $shopId, PDO::PARAM_INT);
+
+        if ($categoryId !== null) {
+            $statement->bindValue(':category_id', $categoryId, PDO::PARAM_INT);
+        }
+
+        $statement->execute();
+
+        return $statement->fetchAll();
     }
 }
