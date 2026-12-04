@@ -1,14 +1,34 @@
 <?php
-//replace .htaccess(apache) into vs code
-// execute  mvc> php -S localhost:8000 router.php
+// Serveur local : php -S localhost:8002 router.php
+$path = rawurldecode(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?? '/');
+$root = realpath(__DIR__);
+$public = realpath(__DIR__ . '/public');
+$file = str_contains($path, "\0") ? false : realpath(__DIR__ . $path);
 
-$path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+if (
+    str_contains($path, "\0") || str_contains($path, '\\') ||
+    preg_match('~(?:^|/)\.~', $path) ||
+    preg_match('~^/(?:database|vendor|node_modules|controllers|models|providers|routes|views|templates|Doc|tests)(?:/|$)~i', $path)
+) {
+    http_response_code(403);
+    exit('Accès interdit.');
+}
 
-$file = __DIR__ . $path;
+if (str_starts_with($path, '/public/')) {
+    if (
+        $file !== false && $public !== false &&
+        str_starts_with($file, $public . DIRECTORY_SEPARATOR) && is_file($file) &&
+        preg_match('/\.(?:css|js|mjs|svg|webp|png|jpe?g|gif|ico|woff2?|ttf|otf)$/i', $file)
+    ) {
+        return false;
+    }
+    http_response_code(403);
+    exit('Accès interdit.');
+}
 
-if($path !== '/' && is_file($file)){
-    return false;
+if ($file !== false && $file !== $root && $path !== '/index.php') {
+    http_response_code(403);
+    exit('Accès interdit.');
 }
 
 require __DIR__ . '/index.php';
-// end .htaccess replacement

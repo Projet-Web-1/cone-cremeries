@@ -135,3 +135,11 @@ La propriété shops contient les crèmeries correspondant aux critères. Un tab
 - 500 : erreur interne du serveur.
 
 Cette API réutilise la méthode search() du modèle Shop, également utilisée par HomeController pour la recherche GET classique.
+
+## Déploiement de démonstration (WebDev)
+
+- Installer les dépendances PHP (`composer install --no-dev --optimize-autoloader`).
+- Utiliser la base MySQL attribuée par l'hébergeur : adapter uniquement la copie d'import de schema.sql (CREATE DATABASE et USE selon les droits), puis importer seed.sql une seule fois sur une base vide.
+- Créer config.local.php hors Git, avec le DSN et les identifiants attribués. Ajouter la clé facultative `base` (par exemple `/cone` si le site est accessible à `/cone/`, ou `''` si le site est à la racine du domaine).
+- Ne pas publier les données de démonstration sur un service réel. Les comptes fictifs doivent rester non utilisables pour une authentification publique.
+- Vérifier les accès HTTP : `/database/schema.sql`, `/database/seed.sql`, `/config.local.php`, `/.git/config` et `/vendor/` doivent être refusés. Ne pas considérer le déploiement comme validé si ces fichiers sont accessibles.

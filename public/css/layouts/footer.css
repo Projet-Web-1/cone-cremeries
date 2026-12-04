@@ -14,7 +14,7 @@
     background-color: var(--color-secondary);
     display: block;
     margin-bottom: -4px;
-    mask-image: url('/public/assets/formes/Header-Footer/Vague_Footer_clair.svg');
+    mask-image: url('../../assets/formes/Header-Footer/Vague_Footer_clair.svg');
     mask-size: 100% 100%;
     mask-repeat: no-repeat;
     mask-position: center;

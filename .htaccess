@@ -1,6 +1,18 @@
-# apache server
-
+# Apache : seuls le point d'entrée et les ressources publiques sont accessibles.
+Options -Indexes
 RewriteEngine On
-RewriteCond %{REQUEST_FILENAME} !-d
-RewriteCond %{REQUEST_FILENAME} !-f
-RewriteRule ^(.*)$ index.php [QSA,L]
+
+# Interdire les dossiers internes et les fichiers cachés (y compris .git).
+RewriteRule (^|/)\. - [F,L]
+RewriteRule ^(?:database|vendor|node_modules|controllers|models|providers|routes|views|templates|Doc|tests)(?:/|$) - [F,L,NC]
+
+# Autoriser uniquement les ressources statiques publiques existantes.
+RewriteCond %{REQUEST_FILENAME} -f
+RewriteRule ^public/.+\.(?:css|js|mjs|svg|webp|png|jpe?g|gif|ico|woff2?|ttf|otf)$ - [L,NC]
+RewriteRule ^public(?:/|$) - [F,L,NC]
+
+RewriteRule ^index\.php$ - [L]
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule . - [F,L]
+RewriteRule ^ index.php [QSA,L]
