@@ -25,10 +25,10 @@
 -- Configurer la connexion PHP en UTC (+00:00), en mode SQL strict.
 -- ============================================================================
 
-CREATE DATABASE IF NOT EXISTS pw1_cone
+CREATE DATABASE IF NOT EXISTS cone
     DEFAULT CHARACTER SET utf8mb4
     DEFAULT COLLATE utf8mb4_unicode_ci;
-USE pw1_cone;
+USE cone;
 
 -- 01 | A — Comptes et identité | users
 CREATE TABLE users (
