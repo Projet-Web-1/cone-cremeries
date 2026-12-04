@@ -17,7 +17,7 @@
             <a href="{{ base }}/" class="brand-logo" aria-label="Accueil Retro Ice Cream">
                 <img
                     class="logo-img"
-                    src="/public/assets/images/logos/retro-entete-clair.svg"
+                    src="{{ asset }}/assets/images/logos/retro-entete-clair.svg"
                     data-theme-src-light="{{ asset }}/assets/images/logos/retro-entete-clair.svg"
                     data-theme-src-dark="{{ asset }}/assets/images/logos/retro-entete-sombre.svg"
                     alt="Logo Principal"></a>
@@ -33,7 +33,7 @@
                 data-icon-system-light="{{ asset }}/assets/icons/header/Light-monitor.svg"
                 data-icon-system-dark="{{ asset }}/assets/icons/header/Dark-monitor.svg">
 
-                <img src="/public/assets/icons/header/Light-Sun.svg" alt="">
+                <img src="{{ asset }}/assets/icons/header/Light-Sun.svg" alt="">
             </button>
 
             <!-- Toggle hamburger menu (mobile only) -->
@@ -46,8 +46,8 @@
 
             <!-- Navigation -->
             <nav class="header-actions" aria-label="Navigation principale">
-                <a href="/login" class="btn btn-outline">Se connecter</a>
-                <a href="/register" class="btn btn-primary">Créer un compte</a>
+                <a href="{{ base }}/login" class="btn btn-outline">Se connecter</a>
+                <a href="{{ base }}/register" class="btn btn-primary">Créer un compte</a>
             </nav>
         </div>
         <div class="header-wave" aria-hidden="true"></div>
