@@ -101,3 +101,37 @@ Retourne les villes associées à une province, triées par nom.
 - 500 : erreur interne.
 
 Les données sont récupérées avec le modèle City et une requête SQL préparée. Le contrôleur CityController valide la demande et retourne une réponse JSON.
+
+## API de recherche des crèmeries
+
+`GET /api/stores`
+
+Retourne les crèmeries correspondant aux critères de recherche.
+
+### Paramètres facultatifs
+
+| Paramètre | Description |
+|---|---|
+| q | Recherche par nom |
+| province_id | Identifiant de la province |
+| city_id | Identifiant de la ville |
+| category_id | Identifiant de la catégorie |
+| sort | name_asc, name ou name_desc |
+
+### Format de réponse
+
+```json
+{
+    "shops": []
+}
+```
+
+La propriété shops contient les crèmeries correspondant aux critères. Un tableau vide indique qu'aucune crèmerie n'a été trouvée.
+
+### Codes HTTP
+
+- 200 : recherche réussie.
+- 400 : paramètres invalides.
+- 500 : erreur interne du serveur.
+
+Cette API réutilise la méthode search() du modèle Shop, également utilisée par HomeController pour la recherche GET classique.
