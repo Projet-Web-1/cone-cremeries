@@ -5,10 +5,9 @@
 @import url('./templates/components/cremerie-card.css');
 @import url('./templates/components/shop-filters.css');
 @import url('./templates/components/shop-review-form.css');
+@import url('./templates/components/erreur.css');
 @import url('./templates/pages/shop-menu.css');
 @import url('./templates/pages/shop-detail.css');
-
-
 
 /* === RESET GLOBAL === */
 *,
@@ -93,20 +92,32 @@
     /* --------------------------- */
 
     /* ---> Light Mode <--- */
-    --light-primary-forest: #285744; /* 1. Couleur principale : Vert forêt */
-    --light-secondary-sage: #dce6ce; /* 2. Couleur secondaire : Sauge */
-    --light-bg-vanilla: #f5f2e8; /* 3. Fond de page : Vanille */
-    --light-surface-cream: #fffdf7; /* 4. Cartes & formulaires : Crème */
-    --light-text-darkpine: #173127; /* 5. Couleur du texte : Pin foncé */
-    --light-danger-brick: #a02c30; /* 6. Erreurs et suppression : Rouge brique */
+    --light-primary-forest: #285744;
+    /* 1. Couleur principale : Vert forêt */
+    --light-secondary-sage: #dce6ce;
+    /* 2. Couleur secondaire : Sauge */
+    --light-bg-vanilla: #f5f2e8;
+    /* 3. Fond de page : Vanille */
+    --light-surface-cream: #fffdf7;
+    /* 4. Cartes & formulaires : Crème */
+    --light-text-darkpine: #173127;
+    /* 5. Couleur du texte : Pin foncé */
+    --light-danger-brick: #a02c30;
+    /* 6. Erreurs et suppression : Rouge brique */
 
     /* ---> Dark Mode <--- */
-    --dark-primary-pistachio: #c6e5a7; /* 1. Couleur principale : Pistache */
-    --dark-secondary-moss: #314c3c; /* 2. Couleur secondaire : Vert mousse */
-    --dark-bg-pine: #17261f; /* 3. Fond de page : Vert pin */
-    --dark-surface-darkmoss: #25382e; /* 4. Cartes & formulaires : Mousse foncée */
-    --dark-text-vanilla: #f5f2e8; /* 5. Couleur du texte : Vanille */
-    --dark-danger-coral: #ffb4ab; /* 6. Erreurs et suppression : Corail doux */
+    --dark-primary-pistachio: #c6e5a7;
+    /* 1. Couleur principale : Pistache */
+    --dark-secondary-moss: #314c3c;
+    /* 2. Couleur secondaire : Vert mousse */
+    --dark-bg-pine: #17261f;
+    /* 3. Fond de page : Vert pin */
+    --dark-surface-darkmoss: #25382e;
+    /* 4. Cartes & formulaires : Mousse foncée */
+    --dark-text-vanilla: #f5f2e8;
+    /* 5. Couleur du texte : Vanille */
+    --dark-danger-coral: #ffb4ab;
+    /* 6. Erreurs et suppression : Corail doux */
 
     /* ---> Active Var <--- */
     --color-primary: var(--light-primary-forest);
@@ -123,18 +134,26 @@
     /* ====== Spacing (4px) ====== */
 
     /* --------------------------- */
-    --space-1: 0.25rem; /* 4px : Icône + texte, micro-ajustements */
-    --space-2: 0.5rem; /* 8px : Label + input, gouttière mobile */
-    --space-4: 1rem; /* 16px : Standard entre composants */
-    --space-6: 1.5rem; /* 24px : Sous-sections, marge après titres */
-    --space-8: 2rem; /* 32px : Entre blocs et contenu, gouttière desktop 1280px */
-    --space-12: 3rem; /* 48px : Séparation sections principales */
-    --space-16: 4rem; /* 64px : Marges de page, gouttière desktop 1024px */
-    --space-24: 6rem; /* 96px : Espace héro / intro */
+    --space-1: 0.25rem;
+    /* 4px : Icône + texte, micro-ajustements */
+    --space-2: 0.5rem;
+    /* 8px : Label + input, gouttière mobile */
+    --space-4: 1rem;
+    /* 16px : Standard entre composants */
+    --space-6: 1.5rem;
+    /* 24px : Sous-sections, marge après titres */
+    --space-8: 2rem;
+    /* 32px : Entre blocs et contenu, gouttière desktop 1280px */
+    --space-12: 3rem;
+    /* 48px : Séparation sections principales */
+    --space-16: 4rem;
+    /* 64px : Marges de page, gouttière desktop 1024px */
+    --space-24: 6rem;
+    /* 96px : Espace héro / intro */
 }
 
 /* === VERSION DESKTOP === */
-@media (width >= 768px) {
+@media (width >=768px) {
     :root {
         --font-h1-size: 3.5rem;
         --font-heading-h2-size: 2rem;
@@ -240,5 +259,6 @@ main {
 
 img {
     border: none;
-    display: block; /* Enlève aussi le gap vertical */
+    display: block;
+    /* Enlève aussi le gap vertical */
 }

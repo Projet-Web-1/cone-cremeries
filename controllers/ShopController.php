@@ -34,7 +34,7 @@ class ShopController
         }
 
         http_response_code(404);
-        View::render('error');
+        View::render('error', ['status' => 404]);
     }
     /**
      * Affiche le menu de la crèmerie demandée.
@@ -77,6 +77,6 @@ class ShopController
         }
 
         http_response_code(404);
-        View::render('error');
+        View::render('error', ['status' => 404]);
     }
 }

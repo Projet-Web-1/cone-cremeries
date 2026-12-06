@@ -72,7 +72,8 @@
 }
 
 .shop-review-form-star:has(input:checked) span::before,
-.shop-review-form-star:has(~ .shop-review-form-star input:checked) span::before {
+.shop-review-form-star:has(~ .shop-review-form-star input:checked)
+    span::before {
     background-image: var(--review-star-filled);
 }
 
@@ -98,7 +99,8 @@
 }
 @media (hover: hover) {
     .shop-review-form-rating:has(.shop-review-form-star:hover)
-        .shop-review-form-star span::before {
+        .shop-review-form-star
+        span::before {
         background-image: var(--review-star-empty);
     }
 
