@@ -1,0 +1,39 @@
+.error-page {
+    display: grid;
+    justify-items: center;
+    gap: 0.75rem;
+    max-inline-size: 40rem;
+    margin-inline: auto;
+    padding: clamp(1.5rem, 4vw, 3rem) 1rem clamp(3rem, 8vw, 6rem);
+    color: var(--color-text);
+    text-align: center;
+}
+
+.error-page .error-page-code {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: clamp(3rem, 10vw, 5rem);
+    font-weight: 800;
+    line-height: 1;
+}
+
+.error-page-image {
+    display: block;
+    inline-size: min(100%, 17rem);
+    block-size: auto;
+}
+
+.error-page h2 {
+    margin: 0;
+    font-size: clamp(1.25rem, 1rem + 1.5vw, 1.75rem);
+    line-height: 1.2;
+}
+
+.error-page p {
+    margin: 0;
+}
+
+.error-page .error-page-link {
+    inline-size: min(100%, 17rem);
+    white-space: normal;
+}

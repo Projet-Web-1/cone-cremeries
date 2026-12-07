@@ -115,35 +115,46 @@ class Route
         $urlSegments = explode('?', $url);
         $urlPath = $urlSegments[0];
         $method = $_SERVER['REQUEST_METHOD'];
+        try {
+            foreach (self::$routes as $route) {
+                $routeParams = self::matchPath(BASE . $route['url'], $urlPath);
+                if ($routeParams !== null && $route['method'] === $method) {
+                    $controllerSegments = explode('@', $route['controller']);
+                    $controllerName = 'App\\Controllers\\' . $controllerSegments[0];
+                    $methodName = $controllerSegments[1];
+                    $controllerInstance = new $controllerName();
 
-        foreach (self::$routes as $route) {
-            $routeParams = self::matchPath(BASE . $route['url'], $urlPath);
-            if ($routeParams !== null && $route['method'] === $method) {
-                $controllerSegments = explode('@', $route['controller']);
-                $controllerName = 'App\\Controllers\\' . $controllerSegments[0];
-                $methodName = $controllerSegments[1];
-                $controllerInstance = new $controllerName();
+                    if (!method_exists($controllerInstance, $methodName)) {
+                        self::respondWithError(404, 'Page introuvable.', $urlPath);
+                        return;
+                    }
 
-                if (!method_exists($controllerInstance, $methodName)) {
-                    self::respondWithError(404, 'Page introuvable.', $urlPath);
+
+                    $arguments = $routeParams;
+
+                    if ($method === 'POST') {
+                        $arguments[] = $_POST;
+                    }
+
+                    if (isset($urlSegments[1])) {
+                        parse_str($urlSegments[1], $queryParams);
+                        $arguments[] = $queryParams;
+                    }
+
+                    $controllerInstance->$methodName(...$arguments);
                     return;
                 }
-
-
-                $arguments = $routeParams;
-
-                if ($method === 'POST') {
-                    $arguments[] = $_POST;
-                }
-
-                if (isset($urlSegments[1])) {
-                    parse_str($urlSegments[1], $queryParams);
-                    $arguments[] = $queryParams;
-                }
-
-                $controllerInstance->$methodName(...$arguments);
-                return;
             }
+        } catch (\Throwable $exception) {
+            error_log($exception->getMessage());
+
+            self::respondWithError(
+                500,
+                'Une erreur est survenue. Réessayez dans quelques instants.',
+                $urlPath
+            );
+
+            return;
         }
         self::respondWithError(404, 'Page introuvable.', $urlPath);
         return;
