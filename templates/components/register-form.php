@@ -1,4 +1,5 @@
 <form method="post" class="register-form">
+    <input type="hidden" name="csrf_token" value="{{ csrfToken }}">
     <div class="register-form__names">
         <div class="register-form__field">
             <label for="first_name">Prénom</label>
@@ -55,7 +56,9 @@
         </div>
         <p id="password-match-status" class="register-form__match" role="status"></p>
     </div>
-
+    {% if registerError is defined %}
+    <p role="alert">{{ registerError }}</p>
+    {% endif %}
     <button type="submit" class="btn btn-primary register-form__submit">
         Créer un compte
     </button>

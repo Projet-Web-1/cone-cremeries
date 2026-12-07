@@ -46,8 +46,15 @@
 
             <!-- Navigation -->
             <nav class="header-actions" aria-label="Navigation principale">
+                {% if isAuthenticated %}
+                <form method="post" action="{{ base }}/se-deconnecter">
+                    <input type="hidden" name="csrf_token" value="{{ logoutCsrfToken }}">
+                    <button type="submit" class="btn btn-outline">Se déconnecter</button>
+                </form>
+                {% else %}
                 <a href="{{ base }}/se-connecter" class="btn btn-outline">Se connecter</a>
                 <a href="{{ base }}/creer-un-compte" class="btn btn-primary">Créer un compte</a>
+                {% endif %}
             </nav>
         </div>
         <div class="header-wave" aria-hidden="true"></div>
