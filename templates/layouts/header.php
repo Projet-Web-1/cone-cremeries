@@ -46,8 +46,8 @@
 
             <!-- Navigation -->
             <nav class="header-actions" aria-label="Navigation principale">
-                <a href="{{ base }}/login" class="btn btn-outline">Se connecter</a>
-                <a href="{{ base }}/register" class="btn btn-primary">Créer un compte</a>
+                <a href="{{ base }}/se-connecter" class="btn btn-outline">Se connecter</a>
+                <a href="{{ base }}/creer-un-compte" class="btn btn-primary">Créer un compte</a>
             </nav>
         </div>
         <div class="header-wave" aria-hidden="true"></div>
