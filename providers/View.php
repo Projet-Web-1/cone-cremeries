@@ -16,6 +16,13 @@ class View
         $twig = new Environment($loader);
         $twig->addGlobal('asset', ASSET);
         $twig->addGlobal('base', BASE);
+        $isAuthenticated = isset($_SESSION['user_id']);
+
+        $twig->addGlobal('isAuthenticated', $isAuthenticated);
+
+        if ($isAuthenticated) {
+            $twig->addGlobal('logoutCsrfToken', Csrf::token());
+        }
         echo $twig->render($template . ".php", $data);
     }
 

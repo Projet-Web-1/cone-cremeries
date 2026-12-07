@@ -1,4 +1,4 @@
-{{ include('layouts/header.php', { title: 'Page introuvable' }) }}
+{{ include('layouts/header.php', { title: 'Se Connecter' }) }}
 
 
 {% include 'pages/login.php' %}
