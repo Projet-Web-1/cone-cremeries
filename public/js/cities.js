@@ -30,8 +30,15 @@ export async function updateCities(keep = '') {
             if (!response.ok) throw new Error(`HTTP ${response.status}`);
             const cities = await response.json();
             if (request !== current) return false;
-            if (!Array.isArray(cities) || !cities.every(item =>
-                item && /^\d+$/.test(String(item.id)) && typeof item.name === 'string')) {
+            if (
+                !Array.isArray(cities) ||
+                !cities.every(
+                    (item) =>
+                        item &&
+                        /^\d+$/.test(String(item.id)) &&
+                        typeof item.name === 'string',
+                )
+            ) {
                 throw new Error('Réponse des villes invalide');
             }
             for (const item of cities) {
