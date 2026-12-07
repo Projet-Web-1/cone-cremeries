@@ -1,0 +1,168 @@
+/* Mise en page de l’inscription */
+body > main:has(.register-page) {
+    max-inline-size: none;
+    padding-inline: 0;
+}
+
+.register-page {
+    padding-block: clamp(1rem, 2vw, 1.5rem);
+    color: var(--color-text);
+}
+
+.register-page h1 {
+    margin: 0 0 0.75rem;
+    padding-inline: 1rem;
+    text-align: center;
+    font-family: inherit;
+    font-size: clamp(1.75rem, 5vw, 3.25rem);
+    font-weight: 800;
+    line-height: 1.1;
+}
+
+.register-page__form-area {
+    display: grid;
+    justify-items: center;
+    box-sizing: border-box;
+    inline-size: 100%;
+    padding: 1rem 1rem 2rem;
+}
+
+.register-page__content {
+    display: grid;
+    justify-items: center;
+    align-items: center;
+    gap: clamp(1.25rem, 4vw, 3rem);
+    inline-size: 100%;
+    max-inline-size: 55rem;
+}
+
+.register-page__pistachio {
+    display: none;
+}
+
+@media (min-width: 48rem) {
+    .register-page__content {
+        grid-template-columns: minmax(0, 30fr) minmax(0, 22fr);
+    }
+    .register-page__pistachio {
+        display: block;
+        inline-size: min(100%, 22rem);
+        aspect-ratio: 1;
+        object-fit: cover;
+        border-radius: 1.25rem;
+    }
+}
+
+/* Formulaire */
+.register-form {
+    display: grid;
+    gap: 0.9rem;
+    box-sizing: border-box;
+    inline-size: min(100%, 30rem);
+    padding: clamp(1rem, 4vw, 1.75rem);
+    border: 1px solid var(--color-secondary);
+    border-radius: 1.25rem;
+    background-color: var(--color-surface);
+}
+
+.register-form__names {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+}
+
+.register-form__field {
+    display: grid;
+    gap: 0.3rem;
+    min-inline-size: 0;
+}
+
+.register-form label {
+    font-weight: 700;
+}
+
+.register-form input {
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-inline-size: 0;
+    min-block-size: 2.625rem;
+    margin: 0;
+    padding: 0.45rem 0.7rem;
+    border: 1px solid currentColor;
+    border-radius: 0.625rem;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+}
+
+.register-form :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}
+
+/* Bouton de visibilité du mot de passe */
+.register-form__password {
+    position: relative;
+}
+
+.register-form__password input {
+    padding-inline-end: 3rem;
+}
+
+.register-form__toggle {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0.125rem;
+    display: grid;
+    inline-size: 2.625rem;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 0.625rem;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+}
+
+.register-form__toggle[hidden] {
+    display: none;
+}
+
+.register-form__toggle span {
+    display: grid;
+    inline-size: 1rem;
+    block-size: 1rem;
+    place-items: center;
+    transform: rotate(45deg);
+    border: 1.5px solid currentColor;
+    border-radius: 75% 0;
+}
+
+.register-form__toggle span::after {
+    content: '';
+    inline-size: 0.35rem;
+    block-size: 0.35rem;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.register-form__toggle[data-visible='true'] span {
+    opacity: 0.65;
+}
+
+.register-form__submit {
+    inline-size: 100%;
+    margin-block-start: 0.25rem;
+}
+
+.register-form__login {
+    margin: 0;
+    text-align: center;
+    font-size: 0.875rem;
+}
+
+.register-form__login a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+}
