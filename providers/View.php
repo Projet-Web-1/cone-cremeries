@@ -16,7 +16,10 @@ class View
         $twig = new Environment($loader);
         $twig->addGlobal('asset', ASSET);
         $twig->addGlobal('base', BASE);
-        $isAuthenticated = isset($_SESSION['user_id']);
+        $currentUser = $template === 'error' && ($data['status'] ?? null) === 500
+            ? null : Auth::user();
+        $isAuthenticated = $currentUser !== null;
+        $twig->addGlobal('currentUser', $currentUser);
 
         $twig->addGlobal('isAuthenticated', $isAuthenticated);
 

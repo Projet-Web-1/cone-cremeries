@@ -5,6 +5,9 @@ namespace App\Controllers;
 use App\Models\User;
 
 use App\Providers\Csrf;
+use App\Providers\Auth;
+use App\Providers\PasswordPolicy;
+use App\Providers\SecureTransport;
 
 use App\Providers\View;
 
@@ -46,13 +49,18 @@ class AuthController
      */
     public function login(array $data = []): void
     {
+        if (!SecureTransport::allowed()) {
+            http_response_code(403);
+            View::render('error', ['status' => 403, 'message' => 'HTTPS requis pour les identifiants.']);
+            return;
+        }
         if (!Csrf::verify($data['csrf_token'] ?? null)) {
             http_response_code(403);
             View::render('error', ['status' => 403]);
             return;
         }
 
-        if (isset($_SESSION['user_id'])) {
+        if (Auth::user() !== null) {
             View::redirect('');
             return;
         }
@@ -78,7 +86,7 @@ class AuthController
             return;
         }
 
-        if (!session_regenerate_id()) {
+        if (!session_regenerate_id(true)) {
             throw new \RuntimeException('Impossible de renouveler la session.');
         }
 
@@ -135,6 +143,11 @@ class AuthController
      */
     public function register(array $data = []): void
     {
+        if (!SecureTransport::allowed()) {
+            http_response_code(403);
+            View::render('error', ['status' => 403, 'message' => 'HTTPS requis pour les identifiants.']);
+            return;
+        }
         if (!Csrf::verify($data['csrf_token'] ?? null)) {
             http_response_code(403);
             View::render('error', ['status' => 403]);
@@ -163,16 +176,11 @@ class AuthController
             return;
         }
 
-        if (
-            !is_string($password) || mb_strlen($password) < 8
-            || strlen($password) > 72 || str_contains($password, "\0")
-            || !preg_match('/[a-z]/', $password)
-            || !preg_match('/[A-Z]/', $password)
-            || !preg_match('/[0-9]/', $password)
-            || !preg_match('/[!@#$%?&*()]/', $password)
-        ) {
+        if (!PasswordPolicy::valid($password)) {
             $this->showRegistrationError(
-                'Respecte les critères du mot de passe et la limite de 72 octets.'
+                !PasswordPolicy::criteria($password)['maxBytes']
+                    ? 'Mot de passe trop long ou invalide. Choisis un mot de passe plus court.'
+                    : 'Respecte les critères du mot de passe.'
             );
             return;
         }

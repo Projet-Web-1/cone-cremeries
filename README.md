@@ -143,3 +143,9 @@ Cette API réutilise la méthode search() du modèle Shop, également utilisée 
 - Créer config.local.php hors Git, avec le DSN et les identifiants attribués. Ajouter la clé facultative `base` (par exemple `/cone` si le site est accessible à `/cone/`, ou `''` si le site est à la racine du domaine).
 - Ne pas publier les données de démonstration sur un service réel. Les comptes fictifs doivent rester non utilisables pour une authentification publique.
 - Vérifier les accès HTTP : `/database/schema.sql`, `/database/seed.sql`, `/config.local.php`, `/.git/config` et `/vendor/` doivent être refusés. Ne pas considérer le déploiement comme validé si ces fichiers sont accessibles.
+
+## Sprint 2 : autorisations et validation du mot de passe
+
+`Auth::requireUser(['customer'])` vérifie l'état actif et le rôle en BDD. Si le retour est null, le contrôleur doit s'arrêter. Pour une API, passer `true` en deuxième argument (401/403 JSON). `Auth::canManageShop($user, $ownerId)` vérifie la propriété (owner de la ressource ou admin). Utiliser l'identifiant du compte de session, jamais un identifiant de client fourni par le formulaire. L'autorisation de création reste à définir selon le devis et la convention d'équipe ; ces helpers ne publient aucune route de gestion.
+
+`POST /api/account/password/validate` reçoit `password` et `csrf_token` (formulaire URL-encodé). Réponse 200 si valide, 422 si les critères ne sont pas satisfaits, 400 si le paramètre est invalide, 403 si CSRF ou transport non sécurisé. Les critères sont partagés avec l'inscription. Ne jamais journaliser les mots de passe. En production, HTTPS est obligatoire ; l'exception locale est réservée au loopback. Si un proxy TLS est utilisé, configurer HTTPS côté serveur, sans faire confiance à un en-tête client.
