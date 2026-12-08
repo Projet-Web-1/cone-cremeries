@@ -18,4 +18,7 @@ Route::post('/mon-profil/modifier', 'ProfileController@update');
 Route::post('/mon-profil/mot-de-passe', 'ProfileController@updatePassword');
 Route::post('/mon-profil/supprimer', 'ProfileController@delete');
 Route::post('/mon-profil/photo', 'ProfileController@updateAvatar');
+
+Route::post('/api/account/password/validate', 'PasswordApiController@validate');
+
 Route::dispatch();
