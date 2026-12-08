@@ -1,3 +1,4 @@
+{# Affiche les champs de note et de commentaire pour laisser un avis sur une crèmerie. #}
 <section class="shop-review-form" aria-labelledby="review-title-{{ shopId }}">
     <h2 id="review-title-{{ shopId }}">Laisser un avis</h2>
 

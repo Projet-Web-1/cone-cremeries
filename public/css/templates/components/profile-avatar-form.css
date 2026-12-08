@@ -1,0 +1,56 @@
+.profile-avatar-form {
+    display: grid;
+    gap: 0.875rem;
+    inline-size: min(100%, 27rem);
+    padding: clamp(1rem, 3vw, 1.25rem);
+    border: 1px solid var(--color-secondary);
+    border-radius: 1rem;
+    background-color: var(--color-surface);
+    color: var(--color-text);
+}
+
+.profile-avatar-form label {
+    font-weight: 700;
+}
+
+.profile-avatar-form input[type='file'] {
+    inline-size: 100%;
+    min-inline-size: 0;
+    padding: 0.25rem;
+    border: 1px solid var(--color-secondary);
+    border-radius: 0.75rem;
+    background-color: var(--color-bg);
+    color: inherit;
+    font: inherit;
+    font-size: 0.875rem;
+}
+
+.profile-avatar-form input[type='file']::file-selector-button {
+    margin-inline-end: 0.625rem;
+    padding: 0.5rem 0.75rem;
+    border: 0;
+    border-radius: 0.5rem;
+    background-color: var(--color-secondary);
+    color: var(--color-text);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.profile-avatar-form :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+.profile-avatar-form > .btn {
+    justify-self: center;
+    max-inline-size: 100%;
+    white-space: normal;
+    text-align: center;
+}
+
+.profile-avatar-form [role='alert'] {
+    margin: 0;
+    color: var(--color-danger);
+    font-size: 0.875rem;
+}
