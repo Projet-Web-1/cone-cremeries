@@ -13,4 +13,6 @@ Route::get('/shops/{id}', 'ShopController@show');
 Route::post('/api/cities', 'CityController@index');
 Route::get('/api/stores', 'StoreApiController@index');
 
+Route::post('/api/account/password/validate', 'PasswordApiController@validate');
+
 Route::dispatch();

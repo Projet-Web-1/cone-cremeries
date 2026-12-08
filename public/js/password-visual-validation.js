@@ -54,25 +54,19 @@ function getPasswordValidationElements() {
 }
 
 /**
- * Affiche les critères quand le champ reçoit le focus, les masque quand
- * il le perd et les met à jour quand la valeur du champ change.
+ * Les critères restent visibles ; leurs indicateurs sont mis à jour au focus et à la saisie.
  *
  * @param {PasswordValidationFields} elements - Les éléments du formulaire.
  * @returns {void}
  */
 function bindPasswordValidationEvents(elements) {
     const passwordInput = elements.passwordInput;
-    const requirementsPanel = elements.requirementsPanel;
     const confirmationInput = elements.confirmationInput;
 
     passwordInput.addEventListener('focus', () => {
         updatePasswordRequirements(elements);
-        requirementsPanel.hidden = false;
     });
 
-    passwordInput.addEventListener('blur', () => {
-        requirementsPanel.hidden = true;
-    });
 
     passwordInput.addEventListener('input', () => {
         updatePasswordRequirements(elements);
