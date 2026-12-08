@@ -1,0 +1,26 @@
+.profile-settings {
+    display: grid;
+    gap: 1rem;
+    inline-size: min(100%, 42rem);
+}
+
+.profile-settings__section {
+    display: grid;
+    gap: 0.75rem;
+    padding: clamp(0.75rem, 3vw, 1.25rem);
+    border: 1px solid var(--color-secondary);
+    border-radius: 1.25rem;
+    background-color: var(--color-secondary);
+}
+
+.profile-settings :is(h2, h3) {
+    margin: 0;
+}
+
+.profile-settings__panel {
+    inline-size: 100%;
+    padding: clamp(0.875rem, 3vw, 1.25rem);
+    border: 1px solid var(--color-secondary);
+    border-radius: 1rem;
+    background-color: var(--color-surface);
+}

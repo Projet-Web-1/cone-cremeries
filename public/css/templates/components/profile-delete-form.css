@@ -1,0 +1,74 @@
+.profile-settings__delete {
+    display: grid;
+    justify-items: center;
+}
+
+.profile-settings__delete > details {
+    inline-size: min(100%, 30rem);
+}
+
+.profile-settings__delete-toggle {
+    display: flex;
+    inline-size: fit-content;
+    max-inline-size: 100%;
+    margin-inline: auto;
+    text-align: center;
+    white-space: normal;
+}
+
+.profile-settings__delete-toggle::-webkit-details-marker {
+    display: none;
+}
+
+.profile-settings__close-label,
+.profile-settings__delete details[open] .profile-settings__delete-label {
+    display: none;
+}
+
+.profile-settings__delete details[open] .profile-settings__close-label {
+    display: inline;
+}
+
+.profile-settings__delete details[open] > summary {
+    border-color: var(--color-primary);
+    background-color: transparent;
+    color: var(--color-text);
+}
+
+.profile-settings__delete-toggle:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+.profile-settings__confirmation {
+    inline-size: 100%;
+    gap: 0.75rem;
+    margin-block-start: 1rem;
+    padding: 0;
+    border: 0;
+    background-color: transparent;
+}
+
+.profile-settings__confirmation p {
+    margin: 0;
+}
+
+.profile-settings__confirmation [role='alert'] {
+    padding: 0.5rem 0.75rem;
+    border-inline-start: 3px solid var(--color-danger);
+    color: var(--color-danger);
+}
+
+.profile-settings__delete-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+}
+
+.profile-settings__delete-actions .btn {
+    flex: 1 1 10rem;
+    min-inline-size: 0;
+    white-space: normal;
+    text-align: center;
+}

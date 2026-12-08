@@ -1,3 +1,4 @@
+{# Affiche le formulaire de création d'un compte client. #}
 <form method="post" class="register-form">
     <input type="hidden" name="csrf_token" value="{{ csrfToken }}">
     <div class="register-form__names">

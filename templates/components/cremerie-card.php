@@ -1,3 +1,4 @@
+{# Affiche le résumé d'une crèmerie et le lien vers sa fiche. #}
 <article class="cremerie-card card-container">
     {% if shop.image_url %}
     <a href="{{ base }}/shops/{{ shop.id }}" aria-label="Voir la fiche de {{ shop.name }}">
