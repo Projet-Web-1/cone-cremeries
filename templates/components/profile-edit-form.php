@@ -1,0 +1,82 @@
+{# Affiche et envoie le formulaire des informations personnelles. #}
+<form method="post"
+    action="{{ base }}/mon-profil/modifier"
+    class="profile-edit-form"
+    aria-labelledby="profile-edit-form-title">
+    <h2 id="profile-edit-form-title">Informations personnelles</h2>
+    <input type="hidden" name="csrf_token" value="{{ csrfToken }}">
+
+    <div class="profile-edit-form__fields">
+        <div class="profile-edit-form__field">
+            <label for="profile-first-name">Prénom</label>
+            <input type="text" id="profile-first-name" name="first_name"
+                value="{{ profile.first_name }}" autocomplete="given-name"
+                maxlength="100" required>
+        </div>
+
+        <div class="profile-edit-form__field">
+            <label for="profile-last-name">Nom</label>
+            <input type="text" id="profile-last-name" name="last_name"
+                value="{{ profile.last_name }}" autocomplete="family-name"
+                maxlength="100" required>
+        </div>
+
+        <div class="profile-edit-form__field">
+            <label for="profile-email">Courriel</label>
+            <input type="email" id="profile-email" name="email"
+                value="{{ profile.email }}" autocomplete="email"
+                maxlength="255" required>
+        </div>
+        <div class="profile-edit-form__field">
+            <label for="profile-phone">Téléphone</label>
+            <input type="tel" id="profile-phone" name="phone"
+                value="{{ profile.phone|default('') }}" autocomplete="tel"
+                maxlength="25">
+        </div>
+
+        <div class="profile-edit-form__field">
+            <label for="profile-address">Adresse</label>
+            <input type="text" id="profile-address" name="address"
+                value="{{ profile.address|default('') }}"
+                autocomplete="street-address" maxlength="255">
+        </div>
+
+        <div class="profile-edit-form__field">
+            <label for="profile-province">Province</label>
+            <select id="profile-province" name="province_id" autocomplete="address-level1">
+                <option value="">Choisir une province</option>
+                {% for province in provinces %}
+                <option value="{{ province.id }}"
+                    {% if profile.province_id == province.id %}selected{% endif %}>
+                    {{ province.name }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="profile-edit-form__field">
+            <label for="profile-city">Ville</label>
+            <select id="profile-city" name="city_id" autocomplete="address-level2">
+                <option value="">Choisir une ville</option>
+                {% for city in cities %}
+                <option value="{{ city.id }}"
+                    {% if profile.city_id == city.id %}selected{% endif %}>
+                    {{ city.name }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="profile-edit-form__field">
+            <label for="profile-postal-code">Code postal</label>
+            <input type="text" id="profile-postal-code" name="postal_code"
+                value="{{ profile.postal_code|default('') }}"
+                autocomplete="postal-code" maxlength="10">
+        </div>
+    </div>
+
+    {% if profileError is defined %}
+    <p role="alert">{{ profileError }}</p>
+    {% endif %}
+    <button type="submit" class="btn btn-primary">Enregistrer le profil</button>
+</form>

@@ -1,3 +1,4 @@
+{# Affiche le formulaire de connexion par courriel et mot de passe. #}
 <form method="post" class="login-form">
     <input type="hidden" name="csrf_token" value="{{ csrfToken }}">
 

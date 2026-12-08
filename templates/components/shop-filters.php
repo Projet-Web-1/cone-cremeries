@@ -1,3 +1,4 @@
+{# Affiche le formulaire de recherche et de filtrage des crèmeries. #}
 <aside class="shop-filters" aria-labelledby="shop-filters-title">
     <h2 id="shop-filters-title">Recherche et filtres</h2>
 
