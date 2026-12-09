@@ -1,0 +1,26 @@
+/* Pages de commandes : palette et typographie communes de Cône. */
+.account-orders { max-width: 72rem; margin-inline: auto; padding: var(--space-4); }
+.account-orders__heading { margin-block: var(--space-6); }
+.account-orders__heading h1 { margin: 0; overflow-wrap: anywhere; }
+.account-orders__heading p { margin-block: var(--space-2); }
+.account-orders__count { font-weight: 700; }
+.account-orders__grid, .account-orders__detail { display: grid; gap: var(--space-4); grid-template-columns: minmax(0, 1fr); align-items: start; }
+.account-orders__card, .account-orders__empty { background: var(--color-surface); border: 1px solid var(--color-secondary); border-radius: 1rem; padding: var(--space-6); min-width: 0; }
+.account-orders__card h2, .account-orders__card h3 { margin: 0; overflow-wrap: anywhere; }
+.account-orders__card p { margin-block: var(--space-2); }
+.account-orders__row { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-4); flex-wrap: wrap; }
+.account-orders__price { color: var(--color-primary); font-size: 1.3rem; font-weight: 700; white-space: nowrap; }
+.account-orders__statuses { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block: var(--space-4); }
+.order-status { background: var(--color-secondary); color: var(--color-text); border-radius: 999px; padding: .3rem .8rem; font-size: .9rem; font-weight: 600; }
+.order-status--paid { background: var(--color-primary); color: var(--color-on-primary); }
+.order-status--cancelled { color: var(--color-danger); border: 1px solid currentColor; background: transparent; }
+.account-orders__item { padding-block: var(--space-4); border-block-end: 1px solid var(--color-secondary); }
+.account-orders__item:last-child { border: 0; }
+.account-orders__options { padding-inline-start: var(--space-6); font-size: .95rem; margin-block: var(--space-2); }
+.account-orders__summary { display: grid; gap: var(--space-2); }
+.account-orders__empty { grid-column: 1 / -1; text-align: center; padding-block: var(--space-12); }
+@media (min-width: 768px) {
+    .account-orders { padding: var(--space-8); }
+    .account-orders__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .account-orders__detail { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+}
