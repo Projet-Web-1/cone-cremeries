@@ -14,16 +14,18 @@
                     <th scope="col">Courriel</th>
                     <th scope="col">Rôle</th>
                     <th scope="col">Statut</th>
+                    <th scope="col">Mot de passe</th>
                     <th scope="col">Actions</th>
                 </tr>
             </thead>
             <tbody>
                 {% for user in users %}
+                {% set formId = 'admin-user-' ~ user.id %}
+                {% set isOwnAccount = user.id == adminId %}
+
                 <tr>
                     <td>{{ user.first_name }} {{ user.last_name }}</td>
                     <td>{{ user.email }}</td>
-                    {% set formId = 'admin-user-' ~ user.id %}
-                    {% set isOwnAccount = user.id == adminId %}
 
                     <td>
                         <select name="role" form="{{ formId }}"
@@ -49,9 +51,63 @@
                         </select>
                     </td>
 
+
+                    <td>
+                        {% set dialogId = 'password-reset-' ~ user.id %}
+
+                        <button type="button"
+                            class="btn btn-outline"
+                            commandfor="{{ dialogId }}"
+                            command="show-modal"
+                            aria-label="Réinitialiser le mot de passe de {{ user.first_name }} {{ user.last_name }}">
+                            Réinitialiser
+                        </button>
+
+                        <dialog id="{{ dialogId }}"
+                            class="admin-password-dialog"
+                            aria-labelledby="{{ dialogId }}-title">
+                            <h2 id="{{ dialogId }}-title">Réinitialiser le mot de passe</h2>
+                            <p>{{ user.first_name }} {{ user.last_name }} · {{ user.email }}</p>
+
+                            <form method="post"
+                                action="{{ base }}/admin/utilisateurs/{{ user.id }}/mot-de-passe">
+                                <input type="hidden" name="csrf_token" value="{{ csrfToken }}">
+
+                                <label>
+                                    Ton mot de passe administrateur
+                                    <input type="password" name="admin_password"
+                                        autocomplete="current-password" required>
+                                </label>
+
+                                <label>
+                                    Nouveau mot de passe du compte
+                                    <input type="password" name="new_password"
+                                        autocomplete="new-password" required>
+                                </label>
+
+                                <label>
+                                    Confirmer le nouveau mot de passe
+                                    <input type="password" name="password_confirmation"
+                                        autocomplete="new-password" required>
+                                </label>
+
+                                <div class="admin-password-dialog__actions">
+                                    <button type="button" class="btn btn-outline"
+                                        commandfor="{{ dialogId }}" command="close">
+                                        Annuler
+                                    </button>
+                                    <button type="submit" class="btn btn-primary">
+                                        Réinitialiser le mot de passe
+                                    </button>
+                                </div>
+                            </form>
+                        </dialog>
+                    </td>
+
+
                     <td>
                         {% if isOwnAccount %}
-                        Ton compte
+                        <span>Ton compte</span>
                         {% else %}
                         <form id="{{ formId }}" method="post"
                             action="{{ base }}/admin/utilisateurs/{{ user.id }}">
@@ -63,7 +119,7 @@
                 </tr>
                 {% else %}
                 <tr>
-                    <td colspan="5">Aucun utilisateur.</td>
+                    <td colspan="6">Aucun utilisateur.</td>
                 </tr>
                 {% endfor %}
             </tbody>

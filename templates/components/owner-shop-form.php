@@ -116,7 +116,7 @@
     {% if shopError %}
     <p role="alert">{{ shopError }}</p>
     {% endif %}
-    <a href="{{ base }}/mes-cremeries" class="btn btn-outline">Annuler</a>
+    <a href="{{ base }}{{ currentUser.role|default('') == 'admin' ? '/admin/cremeries' : '/mes-cremeries' }}" class="btn btn-outline">Annuler</a>
     <button type="submit" class="btn btn-primary">
         {{ formShop is defined ? 'Enregistrer les modifications' : 'Ajouter la crèmerie' }}
     </button>

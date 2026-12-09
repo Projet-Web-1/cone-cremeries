@@ -611,4 +611,19 @@ class Shop extends CRUD
 
         return $statement->rowCount() === 1;
     }
+    public function listForAdmin(): array
+    {
+        $statement = $this->query(
+            'SELECT shop.id, shop.name, shop.deleted_at,
+                city.name AS city,
+                owner.first_name AS owner_first_name,
+                owner.last_name AS owner_last_name
+         FROM shops AS shop
+         LEFT JOIN cities AS city ON city.id = shop.city_id
+         LEFT JOIN users AS owner ON owner.id = shop.owner_id
+         ORDER BY shop.deleted_at IS NOT NULL, shop.name, shop.id'
+        );
+
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
 }

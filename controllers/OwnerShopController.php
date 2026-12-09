@@ -244,7 +244,7 @@ class OwnerShopController
         }
 
         $role = \App\Providers\Auth::user()['role'] ?? null;
-        View::redirect($role === 'admin' ? '' : 'mes-cremeries');
+        View::redirect($role === 'admin' ? 'admin/cremeries' : 'mes-cremeries');
     }
 
     /**

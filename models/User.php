@@ -359,4 +359,40 @@ class User extends CRUD
 
         return $user === false ? null : $user;
     }
+    public function resetPasswordForAdmin(
+        int $adminId,
+        int $userId,
+        string $adminPassword,
+        string $newPassword
+    ): bool {
+        $admin = $this->prepare(
+            "SELECT password_hash
+         FROM users
+         WHERE id = :admin_id AND role = 'admin' AND status = 'active'"
+        );
+        $admin->execute(['admin_id' => $adminId]);
+        $adminHash = $admin->fetchColumn();
+
+        if (!is_string($adminHash) || !password_verify($adminPassword, $adminHash)) {
+            return false;
+        }
+
+        $statement = $this->prepare(
+            "UPDATE users AS managed
+         JOIN users AS actor ON actor.id = :admin_id
+         SET managed.password_hash = :new_hash
+         WHERE managed.id = :user_id
+           AND actor.role = 'admin'
+           AND actor.status = 'active'
+           AND CAST(actor.password_hash AS BINARY) = :admin_hash"
+        );
+        $statement->execute([
+            'admin_id' => $adminId,
+            'user_id' => $userId,
+            'admin_hash' => $adminHash,
+            'new_hash' => password_hash($newPassword, PASSWORD_BCRYPT),
+        ]);
+
+        return $statement->rowCount() === 1;
+    }
 }

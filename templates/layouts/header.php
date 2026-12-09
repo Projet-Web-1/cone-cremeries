@@ -55,6 +55,9 @@
                 <a href="{{ base }}/admin/utilisateurs" class="btn btn-outline">
                     Gérer les utilisateurs
                 </a>
+                <a href="{{ base }}/admin/cremeries" class="btn btn-outline">
+                    Gérer les crèmeries
+                </a>
                 {% endif %}
                 {% if isAuthenticated %}
                 <a href="{{ base }}/mes-favoris" class="btn btn-outline">Mes favoris</a>
