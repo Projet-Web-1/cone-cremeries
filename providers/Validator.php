@@ -5,7 +5,7 @@ namespace App\Providers;
 use App\Models;
 
 /**
- * Valide les champs d’un formulaire et recueille les erreurs par champ.
+ * Valide les champs d'un formulaire et recueille les erreurs par champ.
  */
 class Validator
 {
@@ -20,7 +20,7 @@ class Validator
      *
      * @param string $key Clé du champ dans les données du formulaire.
      * @param string $value Valeur du champ à vérifier.
-     * @param string|null $name Libellé utilisé dans les messages d’erreur. 
+     * @param string|null $name Libellé utilisé dans les messages d'erreur.
      * @return $this Le validateur pour enchaîner les règles.
      */
     public function field(string $key, string $value, $name = null)
@@ -79,8 +79,8 @@ class Validator
     /**
      * Convertit une valeur en entier strictement positif.
      *
-     * @param mixed $value Valeur à vérifier, généralement issue d’un formulaire.
-     * @return int|null L’entier s’il est supérieur ou égal à 1, sinon null.
+     * @param mixed $value Valeur à vérifier, généralement issue d'un formulaire.
+     * @return int|null L'entier s'il est supérieur ou égal à 1, sinon null.
      */
     public static function positiveInt(mixed $value): ?int
     {
@@ -140,9 +140,9 @@ class Validator
     }
 
     /**
-     * Indique si la validation s’est terminée sans erreur.
+     * Indique si la validation s'est terminée sans erreur.
      *
-     * @return true|null True si aucune erreur n’a été ajoutée, sinon null.
+     * @return true|null True si aucune erreur n'a été ajoutée, sinon null.
      */
     public function isSuccess()
     {
@@ -150,7 +150,7 @@ class Validator
     }
 
     /**
-     * Récupère les messages d’erreur associés aux champs.
+     * Récupère les messages d'erreur associés aux champs.
      *
      * @return array<string, string>|null Les erreurs par clé de champ, ou null si la validation a réussi.
      */

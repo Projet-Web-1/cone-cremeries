@@ -27,10 +27,10 @@ class Shop extends CRUD
 
 
     /**
-     * Récupère les crèmeries actives pour les cartes de l’accueil.
+     * Récupère les crèmeries actives pour les cartes de l'accueil.
      *
-     * Chaque ligne contient les coordonnées, l’image principale et les
-     * statistiques d’avis. La note moyenne vaut null sans avis.
+     * Chaque ligne contient les coordonnées, l'image principale et les
+     * statistiques d'avis. La note moyenne vaut null sans avis.
      *
      * @return list<array<string, mixed>> Une ligne par crèmerie, triée par nom.
      */
@@ -73,7 +73,7 @@ class Shop extends CRUD
     /**
      * Valide les filtres reçus et prépare leurs valeurs pour la recherche.
      *
-     * @param array<string, mixed> $data Filtres reçus du formulaire ou de l’API.
+     * @param array<string, mixed> $data Filtres reçus du formulaire ou de l'API.
      * @return array{q: string, province_id: int|null, city_id: int|null, category_id: int|null, sort: string}
      * @throws InvalidArgumentException Si le texte, un identifiant ou le tri est invalide.
      */
@@ -246,7 +246,7 @@ class Shop extends CRUD
     }
 
     /**
-     * Récupère une crèmerie active pour l’en-tête de son menu.
+     * Récupère une crèmerie active pour l'en-tête de son menu.
      *
      * @param int $id Identifiant de la crèmerie.
      * @return array{id: int|string, name: string, city: string, image_url: string|null}|null
@@ -257,6 +257,7 @@ class Shop extends CRUD
         $sql = '
         SELECT
             shop.id,
+            shop.owner_id,
             shop.name,
             shop.description,
             city.name AS city,
@@ -346,5 +347,240 @@ class Shop extends CRUD
         $statement->execute();
 
         return $statement->fetchAll();
+    }
+    /**
+     * Liste les crèmeries actives d'un propriétaire avec leur photo principale.
+     *
+     * @param int $ownerId Identifiant du propriétaire.
+     * @return list<array{id: int|string, name: string, city: string, image_url: string|null}>
+     */
+    public function findActiveByOwnerId(int $ownerId): array
+    {
+        $sql = "
+        SELECT
+            shop.id,
+            shop.name,
+            city.name AS city,
+            image.image_url
+        FROM shops AS shop
+        JOIN cities AS city ON city.id = shop.city_id
+        LEFT JOIN shop_images AS image
+            ON image.shop_id = shop.id AND image.position = 1
+        WHERE shop.owner_id = :owner_id
+          AND shop.deleted_at IS NULL
+        ORDER BY shop.name, shop.id
+    ";
+
+        $statement = $this->prepare($sql);
+        $statement->bindValue(':owner_id', $ownerId, PDO::PARAM_INT);
+        $statement->execute();
+
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /**
+     * Crée une crèmerie pour un propriétaire actif et enregistre ses images.
+     *
+     * @param int $ownerId Identifiant du propriétaire connecté.
+     * @param array{city_id: int, name: string, description: string, address: string, postal_code: string} $data
+     * @param list<string> $imageUrls URL validées.
+     * @return int Identifiant de la crèmerie créée.
+     * @throws \DomainException Si le compte n'est plus un propriétaire actif.
+     * @throws \PDOException Si une écriture échoue.
+     */
+    public function createOwnedShop(int $ownerId, array $data, array $imageUrls, array $imageAltTexts): int
+    {
+        $this->beginTransaction();
+
+        try {
+            $shop = $this->prepare(
+                "INSERT INTO shops (owner_id, city_id, name, description, address, postal_code)
+             SELECT id, :city_id, :name, :description, :address, :postal_code
+             FROM users
+             WHERE id = :owner_id AND role = 'owner' AND status = 'active'"
+            );
+
+            $shop->execute([
+                'owner_id' => $ownerId,
+                'city_id' => $data['city_id'],
+                'name' => $data['name'],
+                'description' => $data['description'],
+                'address' => $data['address'],
+                'postal_code' => $data['postal_code'],
+            ]);
+
+            if ($shop->rowCount() !== 1) {
+                throw new \DomainException('Le compte doit être un propriétaire actif.');
+            }
+
+            $shopId = (int) $this->lastInsertId();
+            $image = $this->prepare(
+                'INSERT INTO shop_images (shop_id, image_url, alt_text, position)
+                VALUES (:shop_id, :image_url, :alt_text, :position)'
+            );
+
+            foreach ($imageUrls as $index => $url) {
+                $image->execute([
+                    'shop_id' => $shopId,
+                    'image_url' => $url,
+                    'position' => $index + 1,
+                    'alt_text' => $imageAltTexts[$index],
+                ]);
+            }
+
+            $this->commit();
+
+            return $shopId;
+        } catch (\Throwable $exception) {
+            if ($this->inTransaction()) {
+                $this->rollBack();
+            }
+
+            throw $exception;
+        }
+    }
+    public function findActiveOwnedById(int $shopId, int $ownerId): ?array
+    {
+        $statement = $this->prepare(
+            'SELECT
+            shop.id,
+            shop.name,
+            shop.description,
+            shop.address,
+            shop.postal_code,
+            shop.city_id,
+            city.province_id,
+            city.name AS city
+            FROM shops AS shop
+            JOIN cities AS city ON city.id = shop.city_id
+            WHERE shop.id = :shop_id AND shop.owner_id = :owner_id AND shop.deleted_at IS NULL'
+        );
+
+        $statement->execute([
+            'shop_id' => $shopId,
+            'owner_id' => $ownerId,
+        ]);
+
+        $shop = $statement->fetch(PDO::FETCH_ASSOC);
+
+        return $shop === false ? null : $shop;
+    }
+    /**
+     * Enregistre les renseignements et les images d’une crèmerie active du propriétaire.
+     *
+     * @param array $data Champs validés de la crèmerie.
+     * @param list<string> $imageUrls URL validées, en commençant par l’image principale.
+     * @throws \DomainException Si le propriétaire ne peut pas modifier cette crèmerie.
+     */
+    public function updateOwnedShop(int $shopId, int $ownerId, array $data, array $imageUrls, array $imageAltTexts): void
+    {
+        $this->beginTransaction();
+
+        try {
+            $ownedShop = $this->prepare(
+                "SELECT shop.id
+             FROM shops AS shop
+             JOIN users AS owner ON owner.id = shop.owner_id
+             WHERE shop.id = :shop_id
+               AND shop.owner_id = :owner_id
+               AND shop.deleted_at IS NULL
+               AND owner.role = 'owner'
+               AND owner.status = 'active'
+             FOR UPDATE"
+            );
+            $ownedShop->execute(['shop_id' => $shopId, 'owner_id' => $ownerId]);
+
+            if ($ownedShop->fetchColumn() === false) {
+                throw new \DomainException('Cette crèmerie ne peut pas être modifiée.');
+            }
+
+            $shop = $this->prepare(
+                'UPDATE shops
+             SET city_id = :city_id, name = :name, description = :description,
+                 address = :address, postal_code = :postal_code
+             WHERE id = :shop_id'
+            );
+            $shop->execute([
+                'shop_id' => $shopId,
+                'city_id' => $data['city_id'],
+                'name' => $data['name'],
+                'description' => $data['description'],
+                'address' => $data['address'],
+                'postal_code' => $data['postal_code'],
+            ]);
+
+            $images = $this->prepare(
+                'SELECT position FROM shop_images WHERE shop_id = :shop_id'
+            );
+            $images->execute(['shop_id' => $shopId]);
+            $existingPositions = $images->fetchAll(PDO::FETCH_COLUMN);
+
+            $updateImage = $this->prepare(
+                'UPDATE shop_images
+                SET image_url = :image_url, alt_text = :alt_text
+                WHERE shop_id = :shop_id AND position = :position'
+            );
+            $insertImage = $this->prepare(
+                'INSERT INTO shop_images (shop_id, image_url, alt_text, position)
+                VALUES (:shop_id, :image_url, :alt_text, :position)'
+            );
+
+            $existingPositions = array_map('intval', $existingPositions);
+
+            foreach ($imageUrls as $index => $url) {
+                $position = $index + 1;
+                $statement = in_array($position, $existingPositions, true)
+                    ? $updateImage
+                    : $insertImage;
+
+                $statement->execute([
+                    'shop_id' => $shopId,
+                    'image_url' => $url,
+                    'position' => $position,
+                    'alt_text' => $imageAltTexts[$index],
+                ]);
+            }
+
+            $removeImages = $this->prepare(
+                'DELETE FROM shop_images WHERE shop_id = :shop_id AND position > :last_position'
+            );
+            $removeImages->execute([
+                'shop_id' => $shopId,
+                'last_position' => count($imageUrls),
+            ]);
+
+            $this->commit();
+        } catch (\Throwable $exception) {
+            if ($this->inTransaction()) {
+                $this->rollBack();
+            }
+
+            throw $exception;
+        }
+    }
+    /**
+     * Archive une crèmerie active appartenant au propriétaire indiqué.
+     *
+     * @return bool Vrai si la crèmerie a été archivée.
+     */
+    public function archiveOwnedShop(int $shopId, int $ownerId): bool
+    {
+        $statement = $this->prepare(
+            "UPDATE shops AS shop
+         INNER JOIN users AS owner ON owner.id = shop.owner_id
+         SET shop.deleted_at = CURRENT_TIMESTAMP
+         WHERE shop.id = :shop_id
+           AND shop.owner_id = :owner_id
+           AND shop.deleted_at IS NULL
+           AND owner.role = 'owner'
+           AND owner.status = 'active'"
+        );
+
+        $statement->execute([
+            'shop_id' => $shopId,
+            'owner_id' => $ownerId,
+        ]);
+
+        return $statement->rowCount() === 1;
     }
 }

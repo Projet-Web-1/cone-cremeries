@@ -19,9 +19,15 @@ class ShopController
             if ($shop !== null) {
                 $reviews = $shopModel->findReviews($shopId);
                 $reviewCount = count($reviews);
+                $userId = $_SESSION['user_id'] ?? null;
 
+                $canManageShop = is_int($userId)
+                    && ($_SESSION['user_role'] ?? null) === 'owner'
+                    && $userId === (int) $shop['owner_id'];
                 View::render('shop-detail', [
                     'shop' => $shop,
+                    'archiveCsrfToken' => $canManageShop ? \App\Providers\Csrf::token() : null,
+                    'canManageShop' => $canManageShop,
                     'images' => $shopModel->findImages($shopId),
                     'reviews' => $reviews,
                     'reviewAverage' => $reviewCount > 0
@@ -39,10 +45,10 @@ class ShopController
     /**
      * Affiche le menu de la crèmerie demandée.
      *
-     * Renvoie la page d’erreur 404 si l’identifiant est invalide
+     * Renvoie la page d'erreur 404 si l'identifiant est invalide
      * ou si la crèmerie est introuvable ou inactive.
      *
-     * @param string $id Identifiant de la crèmerie extrait de l’URL.
+     * @param string $id Identifiant de la crèmerie extrait de l'URL.
      * @param array<string, mixed> $data Paramètres de requête transmis par le routeur.
      *     Ce tableau servira à appliquer le filtre de catégorie.
      * @return void

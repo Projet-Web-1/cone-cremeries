@@ -5,11 +5,11 @@
 -- Ne jamais utiliser ces comptes et leur mot de passe de test sur un service réel.
 -- Les images sont des espaces réservés distants, à remplacer par vos photos autorisées.
 -- Ne contient ni DROP, ni DELETE, ni désactivation des clés étrangères.
--- Activer l’arrêt sur erreur dans Workbench AVANT de lancer le script.
--- En cas d’erreur : ne pas exécuter COMMIT ; exécuter ROLLBACK puis
+-- Activer l'arrêt sur erreur dans Workbench AVANT de lancer le script.
+-- En cas d'erreur : ne pas exécuter COMMIT ; exécuter ROLLBACK puis
 -- SET SESSION sql_mode = @seed_previous_sql_mode; dans la même connexion.
 -- Correction : les références manquantes provoquent une erreur (mode strict).
--- Chaque ID de crèmerie est récupéré uniquement après une insertion d’une ligne.
+-- Chaque ID de crèmerie est récupéré uniquement après une insertion d'une ligne.
 
 SET NAMES utf8mb4;
 -- Imposer le mode strict uniquement pour cette session, sans perdre les autres modes.
@@ -90,7 +90,7 @@ INSERT INTO cities (province_id, name)
 VALUES ((SELECT id FROM provinces WHERE code = 'PE'), 'Charlottetown')
 ON DUPLICATE KEY UPDATE id = id;
 INSERT INTO cities (province_id, name)
-VALUES ((SELECT id FROM provinces WHERE code = 'NL'), 'St. John’s')
+VALUES ((SELECT id FROM provinces WHERE code = 'NL'), "St. John's")
 ON DUPLICATE KEY UPDATE id = id;
 INSERT INTO cities (province_id, name)
 VALUES ((SELECT id FROM provinces WHERE code = 'NT'), 'Yellowknife')
@@ -140,7 +140,7 @@ INSERT INTO shop_categories (shop_id, category_id) VALUES
     (@shop, (SELECT id FROM categories WHERE slug = 'creme-glacee')),
     (@shop, (SELECT id FROM categories WHERE slug = 'sorbet')),
     (@shop, (SELECT id FROM categories WHERE slug = 'vegane'));
-INSERT INTO shop_images (shop_id, image_url, position) VALUES
+INSERT INTO shop_images (shop_id, image_url, alt_text VARCHAR(255) NULL, position) VALUES
     (@shop, 'https://placehold.co/900x600/png?text=Atelier%20du%20C%C3%B4ne%20-%201', 1),
     (@shop, 'https://placehold.co/900x600/png?text=Atelier%20du%20C%C3%B4ne%20-%202', 2),
     (@shop, 'https://placehold.co/900x600/png?text=Atelier%20du%20C%C3%B4ne%20-%203', 3);
@@ -253,7 +253,7 @@ INSERT INTO reviews (user_id, shop_id, rating, comment) VALUES
 COMMIT;
 SET SESSION sql_mode = @seed_previous_sql_mode;
 
--- Contrôle : six crèmeries de démo, avec nombre d’avis et moyenne (NULL sans avis).
+-- Contrôle : six crèmeries de démo, avec nombre d'avis et moyenne (NULL sans avis).
 SELECT s.name, c.name AS city, p.code AS province,
        COUNT(r.id) AS review_count, ROUND(AVG(r.rating), 2) AS average_rating
 FROM shops s JOIN cities c ON c.id = s.city_id

@@ -12,13 +12,17 @@ Route::get('/shops/{id}/menu', 'ShopController@menu');
 Route::get('/shops/{id}', 'ShopController@show');
 Route::post('/api/cities', 'CityController@index');
 Route::get('/api/stores', 'StoreApiController@index');
+Route::post('/api/account/password/validate', 'PasswordApiController@validate');
 Route::get('/mon-profil', 'ProfileController@show');
 Route::get('/mon-profil/modifier', 'ProfileController@edit');
 Route::post('/mon-profil/modifier', 'ProfileController@update');
 Route::post('/mon-profil/mot-de-passe', 'ProfileController@updatePassword');
 Route::post('/mon-profil/supprimer', 'ProfileController@delete');
 Route::post('/mon-profil/photo', 'ProfileController@updateAvatar');
-
-Route::post('/api/account/password/validate', 'PasswordApiController@validate');
-
+Route::get('/mes-cremeries', 'OwnerShopController@index');
+Route::get('/mes-cremeries/ajouter', 'OwnerShopController@create');
+Route::post('/mes-cremeries/ajouter', 'OwnerShopController@store');
+Route::get('/mes-cremeries/{id}/modifier', 'OwnerShopController@edit');
+Route::post('/mes-cremeries/{id}/modifier', 'OwnerShopController@update');
+Route::post('/mes-cremeries/{id}/archiver', 'OwnerShopController@archive');
 Route::dispatch();

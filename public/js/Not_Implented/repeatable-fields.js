@@ -40,7 +40,7 @@ class RepeatableFields extends HTMLElement {
 
     /**
      * Actualise le libellé du bouton lorsque sa configuration change.
-     * @param {string} name Nom de l’attribut modifié.
+     * @param {string} name Nom de l'attribut modifié.
      * @param {string|null} oldValue Ancienne valeur.
      * @param {string|null} newValue Nouvelle valeur.
      * @returns {void}
@@ -67,7 +67,7 @@ class RepeatableFields extends HTMLElement {
     }
 
     /**
-     * Copie les valeurs d’un groupe d’image vers un autre.
+     * Copie les valeurs d'un groupe d'image vers un autre.
      * @param {HTMLDivElement} sourceGroup Groupe source.
      * @param {HTMLDivElement} destinationGroup Groupe de destination.
      * @returns {void}
@@ -88,9 +88,9 @@ class RepeatableFields extends HTMLElement {
     }
 
     /**
-     * Met à jour la visibilité du bouton d’ajout.
-     * @param {NodeListOf<HTMLDivElement>} imageGroups Groupes d’images.
-     * @param {HTMLButtonElement} addButton Bouton d’ajout.
+     * Met à jour la visibilité du bouton d'ajout.
+     * @param {NodeListOf<HTMLDivElement>} imageGroups Groupes d'images.
+     * @param {HTMLButtonElement} addButton Bouton d'ajout.
      * @returns {void}
      */
     updateAddButtonVisibility(imageGroups, addButton) {
@@ -103,8 +103,8 @@ class RepeatableFields extends HTMLElement {
     }
 
     /**
-     * Affiche le premier groupe d’image masqué.
-     * @param {NodeListOf<HTMLDivElement>} imageGroups Groupes d’images.
+     * Affiche le premier groupe d'image masqué.
+     * @param {NodeListOf<HTMLDivElement>} imageGroups Groupes d'images.
      * @returns {void}
      */
     showNextImageGroup(imageGroups) {
@@ -143,10 +143,10 @@ class RepeatableFields extends HTMLElement {
     }
 
     /**
-     * Crée un bouton d’action pour les groupes d’images.
+     * Crée un bouton d'action pour les groupes d'images.
      * @param {string} buttonLabel Texte affiché dans le bouton.
-     * @param {string} actionName Nom de l’action du bouton.
-     * @returns {HTMLButtonElement} Bouton d’action créé.
+     * @param {string} actionName Nom de l'action du bouton.
+     * @returns {HTMLButtonElement} Bouton d'action créé.
      */
     createImageButton(buttonLabel, actionName) {
         const imageButton = document.createElement('button');
@@ -162,7 +162,7 @@ class RepeatableFields extends HTMLElement {
      * Ajoute un bouton de suppression aux groupes facultatifs.
      * @param {NodeListOf<HTMLElement>} groups Groupes de champs.
      * @param {string} buttonLabel Texte des boutons.
-     * @param {HTMLButtonElement} addButton Bouton d’ajout.
+     * @param {HTMLButtonElement} addButton Bouton d'ajout.
      * @returns {void}
      */
     addRemoveButtons(groups, buttonLabel, addButton) {
@@ -180,7 +180,7 @@ class RepeatableFields extends HTMLElement {
     }
 
     /**
-     * Retire les valeurs d’un groupe et décale les groupes facultatifs suivants.
+     * Retire les valeurs d'un groupe et décale les groupes facultatifs suivants.
      * @param {HTMLElement} group Groupe à supprimer.
      * @param {NodeListOf<HTMLElement>} groups Groupes de champs.
      * @returns {void}

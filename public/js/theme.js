@@ -1,7 +1,7 @@
 main();
 
 /**
- * Prépare le sélecteur de thème pour que l’utilisateur puisse suivre l’apparence de son système ou choisir le mode clair ou sombre.
+ * Prépare le sélecteur de thème pour que l'utilisateur puisse suivre l'apparence de son système ou choisir le mode clair ou sombre.
  *
  * @returns {void}
  */
@@ -39,7 +39,7 @@ function main() {
 }
 
 /**
- * Détermine le mode de thème à utiliser à l’ouverture de la page.
+ * Détermine le mode de thème à utiliser à l'ouverture de la page.
  *
  * @param {string} storageKey - Clé utilisée pour enregistrer la préférence.
  * @returns {'system'|'light'|'dark'} Le mode de thème à utiliser.
@@ -62,7 +62,7 @@ function readSavedMode(storageKey) {
  * Mémorise le mode de thème choisi pour les prochaines visites, si le stockage local est disponible.
  *
  * @param {string} storageKey - Clé de la préférence de thème.
- * @param {'system'|'light'|'dark'} mode - Mode choisi par l’utilisateur.
+ * @param {'system'|'light'|'dark'} mode - Mode choisi par l'utilisateur.
  * @returns {void}
  */
 function saveMode(storageKey, mode) {
@@ -116,7 +116,7 @@ function applyTheme(mode, systemPrefersDark, button, icon) {
 
 /**
  * Affiche la variante correspondant au thème actif pour les images
- * qui disposent d’une version claire et d’une version sombre.
+ * qui disposent d'une version claire et d'une version sombre.
  *
  * @param {'light'|'dark'} theme - Thème réellement affiché.
  * @returns {void}

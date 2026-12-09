@@ -6,7 +6,7 @@ class ImagePreview extends HTMLElement {
     }
 
     /**
-     * Installe l’écouteur et affiche l’aperçu à la première connexion.
+     * Installe l'écouteur et affiche l'aperçu à la première connexion.
      * @returns {void}
      */
     connectedCallback() {
@@ -25,7 +25,7 @@ class ImagePreview extends HTMLElement {
     }
 
     /**
-     * Affiche un message d’erreur sous un champ URL.
+     * Affiche un message d'erreur sous un champ URL.
      *
      * @param {HTMLInputElement} imageUrlInput Champ URL concerné.
      * @param {string} errorText Message à afficher.
@@ -45,9 +45,9 @@ class ImagePreview extends HTMLElement {
     }
 
     /**
-     * Valide une adresse d’image et met à jour son aperçu.
+     * Valide une adresse d'image et met à jour son aperçu.
      *
-     * @param {HTMLInputElement} imageUrlInput Champ contenant l’adresse.
+     * @param {HTMLInputElement} imageUrlInput Champ contenant l'adresse.
      * @returns {Promise<void>}
      */
     async updateImagePreview(imageUrlInput) {
@@ -97,7 +97,7 @@ class ImagePreview extends HTMLElement {
         const previewImage = document.createElement('img');
 
         previewImage.src = parsedUrl.href;
-        previewImage.alt = this.dataset.previewAlt ?? 'Aperçu de l’image';
+        previewImage.alt = this.dataset.previewAlt ?? "Aperçu de l'image";
         previewImage.dataset.imagePreview = '';
 
         try {
@@ -124,17 +124,17 @@ class ImagePreview extends HTMLElement {
             if (!isLatestRequest || !isCurrentUrl) {
                 return;
             }
-            console.error('Impossible de charger l’aperçu.', error);
+            console.error("Impossible de charger l'aperçu.", error);
 
             this.showImageUrlError(
                 imageUrlInput,
-                'Impossible de charger l’image. Vérifiez l’adresse et réessayez.',
+                "Impossible de charger l'image. Vérifiez l'adresse et réessayez.",
             );
         }
     }
 
     /**
-     * Retire l’aperçu présent dans un groupe d’image.
+     * Retire l'aperçu présent dans un groupe d'image.
      *
      * @returns {void}
      */
@@ -147,7 +147,7 @@ class ImagePreview extends HTMLElement {
     }
 
     /**
-     * Retire le message d’erreur d’un groupe d’image.
+     * Retire le message d'erreur d'un groupe d'image.
      *
      * @returns {void}
      */

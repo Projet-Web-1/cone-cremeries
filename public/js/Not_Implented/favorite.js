@@ -27,7 +27,7 @@ function showFavoriteMessage(messageText, favoriteForm, isError = false) {
     }, 4000);
 }
 /**
- * Point d’entrée.
+ * Point d'entrée.
  *
  * @returns {void}
  */
