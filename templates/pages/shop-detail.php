@@ -3,16 +3,32 @@
 
     <div class="shop-detail-heading">
         <h1 id="shop-detail-title">{{ shop.name }}</h1>
-        <a class="btn btn-outline shop-favorite-button" role="link" aria-disabled="true">
-            <img
-                src="{{ asset }}/assets/icons/fiche-cremerie/heart_clair.svg"
-                data-theme-src-light="{{ asset }}/assets/icons/fiche-cremerie/heart_clair.svg"
-                data-theme-src-dark="{{ asset }}/assets/icons/fiche-cremerie/heart_sombre.svg"
-                width="16"
-                height="16"
-                alt="">
-            Ajouter aux favoris
+        {% if isAuthenticated %}
+        <form
+            class="shop-favorite-button"
+            method="post"
+            action="{{ base }}/shops/{{ shop.id }}/favoris/{{ isFavorite ? 'retirer' : 'ajouter' }}">
+            <input type="hidden" name="csrf_token" value="{{ favoriteCsrfToken }}">
+
+            <button type="submit" class="btn btn-outline">
+                {% set heartLight = isFavorite ? 'heart_actif.svg' : 'heart_clair.svg' %}
+                {% set heartDark = isFavorite ? 'heart_actif.svg' : 'heart_sombre.svg' %}
+
+                <img
+                    src="{{ asset }}/assets/icons/fiche-cremerie/{{ heartLight }}"
+                    data-theme-src-light="{{ asset }}/assets/icons/fiche-cremerie/{{ heartLight }}"
+                    data-theme-src-dark="{{ asset }}/assets/icons/fiche-cremerie/{{ heartDark }}"
+                    width="16"
+                    height="16"
+                    alt="">
+                {{ isFavorite ? 'Retirer des favoris' : 'Ajouter aux favoris' }}
+            </button>
+        </form>
+        {% else %}
+        <a href="{{ base }}/se-connecter" class="btn btn-outline shop-favorite-button">
+            Se connecter pour ajouter aux favoris
         </a>
+        {% endif %}
 
 
     </div>
