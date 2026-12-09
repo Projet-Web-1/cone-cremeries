@@ -51,6 +51,11 @@
                     Mes crèmeries
                 </a>
                 {% endif %}
+                {% if currentUser.role == 'admin' %}
+                <a href="{{ base }}/admin/utilisateurs" class="btn btn-outline">
+                    Gérer les utilisateurs
+                </a>
+                {% endif %}
                 {% if isAuthenticated %}
                 <a href="{{ base }}/mes-favoris" class="btn btn-outline">Mes favoris</a>
                 <a href="{{ base }}/mon-profil" class="btn btn-primary">

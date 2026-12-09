@@ -280,7 +280,7 @@ class Shop extends CRUD
     public function findImages(int $shopId): array
     {
         $statement = $this->prepare('
-        SELECT image_url
+        SELECT image_url, alt_text
         FROM shop_images
         WHERE shop_id = :shop_id
         ORDER BY position
@@ -439,26 +439,30 @@ class Shop extends CRUD
             throw $exception;
         }
     }
-    public function findActiveOwnedById(int $shopId, int $ownerId): ?array
+    public function findManageableById(int $shopId, int $actorId): ?array
     {
         $statement = $this->prepare(
-            'SELECT
-            shop.id,
-            shop.name,
-            shop.description,
-            shop.address,
-            shop.postal_code,
-            shop.city_id,
-            city.province_id,
-            city.name AS city
-            FROM shops AS shop
-            JOIN cities AS city ON city.id = shop.city_id
-            WHERE shop.id = :shop_id AND shop.owner_id = :owner_id AND shop.deleted_at IS NULL'
+            "SELECT shop.id, shop.name, shop.description, shop.address,
+                shop.postal_code, shop.city_id, shop.deleted_at,
+                city.province_id, city.name AS city
+         FROM shops AS shop
+         JOIN cities AS city ON city.id = shop.city_id
+         JOIN users AS actor ON actor.id = :actor_id
+         WHERE shop.id = :shop_id
+           AND actor.status = 'active'
+           AND (
+               actor.role = 'admin'
+               OR (
+                   actor.role = 'owner'
+                   AND shop.owner_id = actor.id
+                   AND shop.deleted_at IS NULL
+               )
+           )"
         );
 
         $statement->execute([
             'shop_id' => $shopId,
-            'owner_id' => $ownerId,
+            'actor_id' => $actorId,
         ]);
 
         $shop = $statement->fetch(PDO::FETCH_ASSOC);
@@ -466,40 +470,59 @@ class Shop extends CRUD
         return $shop === false ? null : $shop;
     }
     /**
-     * Enregistre les renseignements et les images d’une crèmerie active du propriétaire.
+     * Enregistre les renseignements et les images d'une crèmerie.
      *
      * @param array $data Champs validés de la crèmerie.
-     * @param list<string> $imageUrls URL validées, en commençant par l’image principale.
-     * @throws \DomainException Si le propriétaire ne peut pas modifier cette crèmerie.
+     * @param list<string> $imageUrls URL validées, en commençant par l'image principale.
+     * @param list<string> $imageAltTexts Textes alternatifs dans le même ordre que les URL.
+     * @throws \DomainException Si le compte connecté ne peut pas modifier la crèmerie.
      */
-    public function updateOwnedShop(int $shopId, int $ownerId, array $data, array $imageUrls, array $imageAltTexts): void
-    {
+    public function updateManagedShop(
+        int $shopId,
+        int $actorId,
+        array $data,
+        array $imageUrls,
+        array $imageAltTexts
+    ): void {
         $this->beginTransaction();
 
         try {
-            $ownedShop = $this->prepare(
+            $managedShop = $this->prepare(
                 "SELECT shop.id
              FROM shops AS shop
-             JOIN users AS owner ON owner.id = shop.owner_id
+             JOIN users AS actor ON actor.id = :actor_id
              WHERE shop.id = :shop_id
-               AND shop.owner_id = :owner_id
-               AND shop.deleted_at IS NULL
-               AND owner.role = 'owner'
-               AND owner.status = 'active'
+               AND actor.status = 'active'
+               AND (
+                   actor.role = 'admin'
+                   OR (
+                       actor.role = 'owner'
+                       AND shop.owner_id = actor.id
+                       AND shop.deleted_at IS NULL
+                   )
+               )
              FOR UPDATE"
             );
-            $ownedShop->execute(['shop_id' => $shopId, 'owner_id' => $ownerId]);
 
-            if ($ownedShop->fetchColumn() === false) {
+            $managedShop->execute([
+                'shop_id' => $shopId,
+                'actor_id' => $actorId,
+            ]);
+
+            if ($managedShop->fetchColumn() === false) {
                 throw new \DomainException('Cette crèmerie ne peut pas être modifiée.');
             }
 
             $shop = $this->prepare(
                 'UPDATE shops
-             SET city_id = :city_id, name = :name, description = :description,
-                 address = :address, postal_code = :postal_code
+             SET city_id = :city_id,
+                 name = :name,
+                 description = :description,
+                 address = :address,
+                 postal_code = :postal_code
              WHERE id = :shop_id'
             );
+
             $shop->execute([
                 'shop_id' => $shopId,
                 'city_id' => $data['city_id'],
@@ -510,22 +533,23 @@ class Shop extends CRUD
             ]);
 
             $images = $this->prepare(
-                'SELECT position FROM shop_images WHERE shop_id = :shop_id'
+                'SELECT position
+             FROM shop_images
+             WHERE shop_id = :shop_id'
             );
             $images->execute(['shop_id' => $shopId]);
-            $existingPositions = $images->fetchAll(PDO::FETCH_COLUMN);
+            $existingPositions = array_map('intval', $images->fetchAll(PDO::FETCH_COLUMN));
 
             $updateImage = $this->prepare(
                 'UPDATE shop_images
-                SET image_url = :image_url, alt_text = :alt_text
-                WHERE shop_id = :shop_id AND position = :position'
-            );
-            $insertImage = $this->prepare(
-                'INSERT INTO shop_images (shop_id, image_url, alt_text, position)
-                VALUES (:shop_id, :image_url, :alt_text, :position)'
+             SET image_url = :image_url, alt_text = :alt_text
+             WHERE shop_id = :shop_id AND position = :position'
             );
 
-            $existingPositions = array_map('intval', $existingPositions);
+            $insertImage = $this->prepare(
+                'INSERT INTO shop_images (shop_id, image_url, alt_text, position)
+             VALUES (:shop_id, :image_url, :alt_text, :position)'
+            );
 
             foreach ($imageUrls as $index => $url) {
                 $position = $index + 1;
@@ -536,14 +560,16 @@ class Shop extends CRUD
                 $statement->execute([
                     'shop_id' => $shopId,
                     'image_url' => $url,
-                    'position' => $position,
                     'alt_text' => $imageAltTexts[$index],
+                    'position' => $position,
                 ]);
             }
 
             $removeImages = $this->prepare(
-                'DELETE FROM shop_images WHERE shop_id = :shop_id AND position > :last_position'
+                'DELETE FROM shop_images
+             WHERE shop_id = :shop_id AND position > :last_position'
             );
+
             $removeImages->execute([
                 'shop_id' => $shopId,
                 'last_position' => count($imageUrls),
@@ -563,22 +589,24 @@ class Shop extends CRUD
      *
      * @return bool Vrai si la crèmerie a été archivée.
      */
-    public function archiveOwnedShop(int $shopId, int $ownerId): bool
+    public function archiveManagedShop(int $shopId, int $actorId): bool
     {
         $statement = $this->prepare(
             "UPDATE shops AS shop
-         INNER JOIN users AS owner ON owner.id = shop.owner_id
+         JOIN users AS actor ON actor.id = :actor_id
          SET shop.deleted_at = CURRENT_TIMESTAMP
          WHERE shop.id = :shop_id
-           AND shop.owner_id = :owner_id
            AND shop.deleted_at IS NULL
-           AND owner.role = 'owner'
-           AND owner.status = 'active'"
+           AND actor.status = 'active'
+           AND (
+               actor.role = 'admin'
+               OR (actor.role = 'owner' AND shop.owner_id = actor.id)
+           )"
         );
 
         $statement->execute([
             'shop_id' => $shopId,
-            'owner_id' => $ownerId,
+            'actor_id' => $actorId,
         ]);
 
         return $statement->rowCount() === 1;

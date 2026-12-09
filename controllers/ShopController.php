@@ -24,11 +24,14 @@ class ShopController
                 $reviews = $shopModel->findReviews($shopId);
                 $reviewCount = count($reviews);
                 $userId = $_SESSION['user_id'] ?? null;
-
-                $canManageShop = is_int($userId)
-                    && ($_SESSION['user_role'] ?? null) === 'owner'
-                    && $userId === (int) $shop['owner_id'];
                 $currentUser = Auth::user();
+                $role = $currentUser['role'] ?? null;
+
+                $canManageShop = $role === 'admin'
+                    || (
+                        $role === 'owner'
+                        && (int) ($currentUser['id'] ?? 0) === (int) $shop['owner_id']
+                    );
                 $isFavorite = $currentUser !== null
                     && (new Favorite())->existsForUser((int) $currentUser['id'], $shopId);
                 $hasReview = $currentUser !== null

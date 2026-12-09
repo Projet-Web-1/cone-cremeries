@@ -71,7 +71,7 @@ class AuthController
         $password = $data['password'] ?? null;
 
         $user = filter_var($email, FILTER_VALIDATE_EMAIL) !== false
-            ? (new User())->findActiveByEmail($email)
+            ? (new User())->findForLogin($email)
             : null;
 
         if (
@@ -85,7 +85,20 @@ class AuthController
             ]);
             return;
         }
+        if ($user['status'] !== 'active') {
+            $message = match ($user['status']) {
+                'inactive' => 'Ton compte a été désactivé. Contacte un administrateur pour demander sa réactivation.',
+                'suspended' => 'Ton compte est suspendu. Si tu crois qu’il s’agit d’une erreur, contacte un administrateur.',
+                default => 'Courriel ou mot de passe invalide.',
+            };
 
+            http_response_code(422);
+            View::render('login', [
+                'csrfToken' => Csrf::token(),
+                'loginError' => $message,
+            ]);
+            return;
+        }
         if (!session_regenerate_id(true)) {
             throw new \RuntimeException('Impossible de renouveler la session.');
         }
