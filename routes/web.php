@@ -29,4 +29,6 @@ Route::post('/shops/{id}/avis', 'ReviewController@publish');
 Route::get('/mes-favoris', 'FavoriteController@index');
 Route::post('/shops/{id}/favoris/ajouter', 'FavoriteController@add');
 Route::post('/shops/{id}/favoris/retirer', 'FavoriteController@remove');
+Route::get('/account/orders', 'OrderController@index');
+Route::get('/account/orders/{id}', 'OrderController@show');
 Route::dispatch();

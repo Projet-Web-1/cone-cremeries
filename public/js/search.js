@@ -18,20 +18,40 @@ function element(tag, className = '', text = '') {
     return node;
 }
 
+// Même image de secours pour les cartes Twig et les résultats AJAX.
+function useFallback(image) {
+    if (image.dataset.fallbackUsed === 'true' || !image.dataset.fallbackSrc) return;
+    image.dataset.fallbackUsed = 'true';
+    image.alt = 'Illustration de crème glacée';
+    image.src = image.dataset.fallbackSrc;
+}
+
+// Une image Twig peut avoir échoué avant le chargement du module.
+for (const image of results?.querySelectorAll('img[data-fallback-src]') ?? []) {
+    image.addEventListener('error', () => useFallback(image));
+    if (image.complete && image.naturalWidth === 0) useFallback(image);
+}
+
 function card(shop) {
     const article = element('article', 'cremerie-card card-container');
     const href = form.dataset.shopUrl + encodeURIComponent(shop.id);
     const imageLink = element('a');
     imageLink.href = href;
     imageLink.setAttribute('aria-label', `Voir la fiche de ${shop.name}`);
-    if (shop.image) {
-        const image = element('img', 'cremerie-img');
+    const image = element('img', 'cremerie-img');
+    image.dataset.fallbackSrc = form.dataset.fallbackImage;
+    image.alt = `Photo de ${shop.name}`;
+    image.loading = 'lazy';
+    image.addEventListener('error', () => useFallback(image));
+    try {
+        if (!shop.image?.url) throw new Error('Image absente');
         const url = new URL(shop.image.url, location.href);
-        if (['https:', 'http:'].includes(url.protocol)) image.src = url.href;
-        image.alt = `Photo de ${shop.name}`;
-        image.loading = 'lazy';
-        imageLink.append(image);
+        if (!['https:', 'http:'].includes(url.protocol)) throw new Error('URL invalide');
+        image.src = url.href;
+    } catch {
+        useFallback(image);
     }
+    imageLink.append(image);
     const content = element('div', 'cremerie-card_content');
     const address = element('p', 'cremerie-card_location', shop.address.street);
     address.append(

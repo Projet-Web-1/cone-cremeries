@@ -1,13 +1,13 @@
 {# Affiche le résumé d'une crèmerie et le lien vers sa fiche. #}
 <article class="cremerie-card card-container">
-    {% if shop.image_url %}
+    {% set fallbackImage = asset ~ '/assets/images/Creme_Glace/3_Boule/hero-pistache.webp' %}
     <a href="{{ base }}/shops/{{ shop.id }}" aria-label="Voir la fiche de {{ shop.name }}">
         <img
             class="cremerie-img"
-            src="{{ shop.image_url }}"
-            alt="Photo de {{ shop.name }}">
+            src="{{ shop.image_url|default(fallbackImage) }}"
+            data-fallback-src="{{ fallbackImage }}"
+            alt="{{ shop.image_url ? 'Photo de ' ~ shop.name : 'Illustration de crème glacée' }}">
     </a>
-    {% endif %}
 
     <div class=" cremerie-card_content">
         <h3 class=" cremerie-card_title">{{ shop.name }}</h3>
