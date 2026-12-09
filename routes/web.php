@@ -25,4 +25,7 @@ Route::post('/mes-cremeries/ajouter', 'OwnerShopController@store');
 Route::get('/mes-cremeries/{id}/modifier', 'OwnerShopController@edit');
 Route::post('/mes-cremeries/{id}/modifier', 'OwnerShopController@update');
 Route::post('/mes-cremeries/{id}/archiver', 'OwnerShopController@archive');
+Route::post('/shops/{id}/favoris/ajouter', 'FavoriteController@add');
+Route::post('/shops/{id}/favoris/retirer', 'FavoriteController@remove');
+Route::get('/mes-favoris', 'FavoriteController@index');
 Route::dispatch();

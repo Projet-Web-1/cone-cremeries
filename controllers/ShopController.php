@@ -5,6 +5,9 @@ namespace App\Controllers;
 use App\Models\Shop;
 use App\Providers\Validator;
 use App\Providers\View;
+use App\Models\Favorite;
+use App\Providers\Auth;
+use App\Providers\Csrf;
 
 class ShopController
 {
@@ -24,6 +27,9 @@ class ShopController
                 $canManageShop = is_int($userId)
                     && ($_SESSION['user_role'] ?? null) === 'owner'
                     && $userId === (int) $shop['owner_id'];
+                $currentUser = Auth::user();
+                $isFavorite = $currentUser !== null
+                    && (new Favorite())->existsForUser((int) $currentUser['id'], $shopId);
                 View::render('shop-detail', [
                     'shop' => $shop,
                     'archiveCsrfToken' => $canManageShop ? \App\Providers\Csrf::token() : null,
@@ -33,6 +39,8 @@ class ShopController
                     'reviewAverage' => $reviewCount > 0
                         ? array_sum(array_column($reviews, 'rating')) / $reviewCount
                         : null,
+                    'isFavorite' => $isFavorite,
+                    'favoriteCsrfToken' => $currentUser !== null ? Csrf::token() : null,
                 ]);
 
                 return;

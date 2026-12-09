@@ -46,15 +46,17 @@
 
             <!-- Navigation -->
             <nav class="header-actions" aria-label="Navigation principale">
-                {% if isAuthenticated %}
-                <a href="{{ base }}/mon-profil" class="btn btn-primary">
-                    Mon profil
-                </a>
                 {% if isOwner %}
                 <a href="{{ base }}/mes-cremeries" class="btn btn-outline">
                     Mes crèmeries
                 </a>
                 {% endif %}
+                {% if isAuthenticated %}
+                <a href="{{ base }}/mes-favoris" class="btn btn-outline">Mes favoris</a>
+                <a href="{{ base }}/mon-profil" class="btn btn-primary">
+                    Mon profil
+                </a>
+
                 <form method="post" action="{{ base }}/se-deconnecter">
                     <input type="hidden" name="csrf_token" value="{{ logoutCsrfToken }}">
                     <button type="submit" class="btn btn-outline">Se déconnecter</button>
