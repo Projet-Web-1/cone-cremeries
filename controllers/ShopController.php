@@ -8,6 +8,7 @@ use App\Providers\View;
 use App\Models\Favorite;
 use App\Providers\Auth;
 use App\Providers\Csrf;
+use App\Models\Review;
 
 class ShopController
 {
@@ -30,6 +31,16 @@ class ShopController
                 $currentUser = Auth::user();
                 $isFavorite = $currentUser !== null
                     && (new Favorite())->existsForUser((int) $currentUser['id'], $shopId);
+                $hasReview = $currentUser !== null
+                    && (new Review())->existsForUser((int) $currentUser['id'], $shopId);
+
+                $reviewError = null;
+                $storedReviewError = $_SESSION['review_error'] ?? null;
+
+                if (($storedReviewError['shop_id'] ?? null) === $shopId) {
+                    $reviewError = $storedReviewError['message'];
+                    unset($_SESSION['review_error']);
+                }
                 View::render('shop-detail', [
                     'shop' => $shop,
                     'archiveCsrfToken' => $canManageShop ? \App\Providers\Csrf::token() : null,
@@ -39,6 +50,9 @@ class ShopController
                     'reviewAverage' => $reviewCount > 0
                         ? array_sum(array_column($reviews, 'rating')) / $reviewCount
                         : null,
+                    'hasReview' => $hasReview,
+                    'reviewError' => $reviewError,
+                    'reviewCsrfToken' => $currentUser !== null ? Csrf::token() : null,
                     'isFavorite' => $isFavorite,
                     'favoriteCsrfToken' => $currentUser !== null ? Csrf::token() : null,
                 ]);
