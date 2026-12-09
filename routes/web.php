@@ -33,4 +33,6 @@ Route::get('/admin/utilisateurs', 'AdminUserController@index');
 Route::post('/admin/utilisateurs/{id}', 'AdminUserController@update');
 Route::get('/admin/cremeries', 'AdminShopController@index');
 Route::post('/admin/utilisateurs/{id}/mot-de-passe', 'AdminUserController@resetPassword');
+Route::get('/account/orders', 'OrderController@index');
+Route::get('/account/orders/{id}', 'OrderController@show');
 Route::dispatch();

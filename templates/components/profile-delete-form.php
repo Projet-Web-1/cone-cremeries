@@ -25,8 +25,11 @@
 
                 <div class="profile-edit-form__field">
                     <label for="profile-delete-password">Mot de passe actuel</label>
-                    <input type="password" id="profile-delete-password"
-                        name="current_password" autocomplete="current-password" required>
+                    <div class="profile-settings__password password-control">
+                        <input type="password" id="profile-delete-password"
+                            name="current_password" autocomplete="current-password" required>
+                        {% include 'components/password-eye.php' with { field_id: 'profile-delete-password', eye_label: 'Afficher le mot de passe actuel' } only %}
+                    </div>
 
                 </div>
 

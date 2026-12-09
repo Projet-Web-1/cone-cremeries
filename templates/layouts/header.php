@@ -60,6 +60,9 @@
                 </a>
                 {% endif %}
                 {% if isAuthenticated %}
+                {% if currentUser.role == 'customer' %}
+                <a href="{{ base }}/account/orders" class="btn btn-outline">Mes commandes</a>
+                {% endif %}
                 <a href="{{ base }}/mes-favoris" class="btn btn-outline">Mes favoris</a>
                 <a href="{{ base }}/mon-profil" class="btn btn-primary">
                     Mon profil

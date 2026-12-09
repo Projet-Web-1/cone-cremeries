@@ -70,9 +70,9 @@ for (const button of document.querySelectorAll('[data-password-toggle]')) {
     document.addEventListener('visibilitychange', clearPreview);
 }
 
-const form = document.querySelector('.register-form[data-password-api]');
+const form = document.querySelector('form[data-password-api]');
 if (form) {
-    const password = form.elements.password_hash;
+    const password = form.elements[form.dataset.passwordField || 'password_hash'];
     const confirmation = form.elements.password_confirmation;
     const ids = {
         length: 'minLengthRequirement',
@@ -178,7 +178,7 @@ if (form) {
 // Ne jamais envoyer des identifiants sur HTTP public.
 if (!window.isSecureContext) {
     for (const authForm of document.querySelectorAll(
-        '.register-form, .login-form',
+        '.register-form, .login-form, form[data-password-api], .profile-settings__confirmation',
     )) {
         authForm.addEventListener('submit', (event) => {
             event.preventDefault();
