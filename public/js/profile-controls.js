@@ -62,7 +62,7 @@ if (typeof document !== 'undefined') {
         const city = form.elements.city_id;
         const status = form.querySelector('[data-city-status]');
         const retry = form.querySelector('[data-city-retry]');
-        const submit = form.querySelector('button[type="submit"]');
+        const submit = form.elements.namedItem('profile-save');
         let request;
         function syncValidity() { city.required = !!province.value; }
         async function loadCities() {

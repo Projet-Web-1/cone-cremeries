@@ -1,7 +1,7 @@
 {# Affiche et envoie le formulaire des informations personnelles. #}
 <form method="post"
     action="{{ base }}/mon-profil/modifier"
-    class="profile-edit-form" data-profile-form data-cities-url="{{ base }}/api/cities"
+    id="profile-personal-form" class="profile-edit-form" data-profile-form data-cities-url="{{ base }}/api/cities"
     aria-labelledby="profile-edit-form-title">
     <h2 id="profile-edit-form-title">Informations personnelles</h2>
     <input type="hidden" name="csrf_token" value="{{ csrfToken }}">
@@ -81,5 +81,4 @@
     {% if profileError is defined %}
     <p role="alert">{{ profileError }}</p>
     {% endif %}
-    <button type="submit" class="btn btn-primary">Enregistrer le profil</button>
 </form>

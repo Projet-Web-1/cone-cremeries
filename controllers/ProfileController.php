@@ -38,6 +38,8 @@ class ProfileController
             $data['csrfToken'] = Csrf::token();
             $data['passwordUpdated'] = $_SESSION['profile_password_updated'] ?? false;
             unset($_SESSION['profile_password_updated']);
+            $data['avatarUpdated'] = $_SESSION['profile_avatar_updated'] ?? false;
+            unset($_SESSION['profile_avatar_updated']);
             $data['provinces'] = (new Province())->select('name');
             $data['cities'] = $provinceId > 0
                 ? (new City())->selectByProvince($provinceId)
@@ -275,6 +277,15 @@ class ProfileController
             return;
         }
 
+        // Si PHP refuse un corps trop volumineux, POST et FILES sont vides.
+        if ($data === [] && $_FILES === [] && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) {
+            http_response_code(400);
+            $this->renderProfile('profile-edit', [
+                'avatarError' => 'Envoi vide ou trop volumineux. Choisis une photo de 2 Mo maximum.',
+            ]);
+            return;
+        }
+
         if (!Csrf::verify($data['csrf_token'] ?? null)) {
             http_response_code(403);
             View::render('error', ['status' => 403]);
@@ -298,6 +309,13 @@ class ProfileController
             http_response_code(422);
             $this->renderProfile('profile-edit', ['avatarError' => $exception->getMessage()]);
             return;
+        } catch (\RuntimeException $exception) {
+            error_log('Avatar : ' . $exception->getMessage());
+            http_response_code(503);
+            $this->renderProfile('profile-edit', [
+                'avatarError' => "L'enregistrement de la photo est temporairement indisponible. Réessaie plus tard.",
+            ]);
+            return;
         }
 
         try {
@@ -317,6 +335,7 @@ class ProfileController
         }
 
         AvatarUpload::remove($profile['avatar_url']);
-        View::redirect('mon-profil/modifier');
+        $_SESSION['profile_avatar_updated'] = true;
+        View::redirect('mon-profil/modifier#photo');
     }
 }

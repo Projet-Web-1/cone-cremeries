@@ -9,11 +9,5 @@
             Modifier mon profil
         </a>
 
-
-        {% if currentUser.role == 'customer' %}
-        <a href="{{ base }}/account/orders" class="btn btn-outline">
-            Mes commandes
-        </a>
-        {% endif %}
     </div>
 </section>

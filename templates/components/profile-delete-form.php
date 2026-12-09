@@ -1,8 +1,6 @@
 {# Affiche la confirmation et envoie la demande de suppression du compte. #}
-<section class="profile-settings__section" aria-labelledby="profile-delete-title">
-    <h2 id="profile-delete-title">Suppression du compte</h2>
-
-    <div class="profile-settings__panel profile-settings__delete">
+<section class="profile-workspace__delete" aria-label="Suppression du compte">
+    <div class="profile-settings__delete">
 
         <details{% if deleteError is defined %} open{% endif %}>
             <summary class="btn profile-settings__danger profile-settings__delete-toggle">

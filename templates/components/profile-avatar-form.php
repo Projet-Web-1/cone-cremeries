@@ -14,6 +14,10 @@
             required>
     </div>
 
+    <p>JPEG, PNG ou WebP · 2 Mo maximum · 2048 × 2048 pixels maximum.</p>
+    {% if avatarUpdated|default(false) %}
+    <p role="status">Photo de profil enregistrée.</p>
+    {% endif %}
     {% if avatarError is defined %}
     <p role="alert">{{ avatarError }}</p>
     {% endif %}
