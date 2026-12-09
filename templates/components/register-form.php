@@ -26,18 +26,7 @@
             <input type="password" id="password_hash" name="password_hash"
                 autocomplete="new-password" minlength="8"
                 aria-describedby="requirementsPanel" required>
-            <button type="button" class="register-form__toggle password-control__toggle"
-                data-password-toggle="password_hash"
-                aria-label="Afficher le mot de passe" hidden>
-                <svg class="password-control__eye" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-                    <path d="M2 14Q14 0 26 14Q14 28 2 14Z"/>
-                    <circle cx="14" cy="14" r="5.2" stroke-width="1.2"/>
-                    <circle class="password-control__pupil" cx="14" cy="14" r="3.5" fill="currentColor" stroke="none"/>
-                    <circle cx="12.8" cy="12.6" r="1" fill="var(--color-surface)" stroke="none"/>
-                    <path class="password-control__slash" d="M4 4L24 24" stroke="var(--color-surface)" stroke-width="4"/>
-                    <path class="password-control__slash" d="M4 4L24 24"/>
-                </svg>
-            </button>
+            {% include 'components/password-eye.php' with { field_id: 'password_hash', eye_label: 'Afficher le mot de passe' } only %}
         </div>
 
         <ul id="requirementsPanel" class="register-form__requirements">
@@ -55,18 +44,7 @@
             <input type="password" id="password-confirmation"
                 name="password_confirmation" autocomplete="new-password"
                 aria-describedby="password-match-status" required>
-            <button type="button" class="register-form__toggle password-control__toggle"
-                data-password-toggle="password-confirmation"
-                aria-label="Afficher la confirmation du mot de passe" hidden>
-                <svg class="password-control__eye" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-                    <path d="M2 14Q14 0 26 14Q14 28 2 14Z"/>
-                    <circle cx="14" cy="14" r="5.2" stroke-width="1.2"/>
-                    <circle class="password-control__pupil" cx="14" cy="14" r="3.5" fill="currentColor" stroke="none"/>
-                    <circle cx="12.8" cy="12.6" r="1" fill="var(--color-surface)" stroke="none"/>
-                    <path class="password-control__slash" d="M4 4L24 24" stroke="var(--color-surface)" stroke-width="4"/>
-                    <path class="password-control__slash" d="M4 4L24 24"/>
-                </svg>
-            </button>
+            {% include 'components/password-eye.php' with { field_id: 'password-confirmation', eye_label: 'Afficher la confirmation du mot de passe' } only %}
         </div>
         <p id="password-match-status" class="register-form__match" role="status"></p>
     </div>

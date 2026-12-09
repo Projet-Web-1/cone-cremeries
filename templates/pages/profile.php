@@ -10,8 +10,10 @@
         </a>
 
 
-        <button type="button" class="btn btn-outline" disabled>
+        {% if currentUser.role == 'customer' %}
+        <a href="{{ base }}/account/orders" class="btn btn-outline">
             Mes commandes
-        </button>
+        </a>
+        {% endif %}
     </div>
 </section>

@@ -1,7 +1,7 @@
 {# Affiche et envoie le formulaire des informations personnelles. #}
 <form method="post"
     action="{{ base }}/mon-profil/modifier"
-    class="profile-edit-form"
+    class="profile-edit-form" data-profile-form data-cities-url="{{ base }}/api/cities"
     aria-labelledby="profile-edit-form-title">
     <h2 id="profile-edit-form-title">Informations personnelles</h2>
     <input type="hidden" name="csrf_token" value="{{ csrfToken }}">
@@ -31,7 +31,7 @@
             <label for="profile-phone">Téléphone</label>
             <input type="tel" id="profile-phone" name="phone"
                 value="{{ profile.phone|default('') }}" autocomplete="tel"
-                maxlength="25">
+                inputmode="numeric" placeholder="(514) 771-0000" pattern="\([0-9]{3}\) [0-9]{3}-[0-9]{4}|[0-9]{10}" data-format="phone">
         </div>
 
         <div class="profile-edit-form__field">
@@ -65,13 +65,16 @@
                 </option>
                 {% endfor %}
             </select>
+            <p class="profile-city-status" role="status" data-city-status hidden></p>
+            <button type="button" class="btn btn-outline" data-city-retry hidden>Réessayer</button>
         </div>
 
         <div class="profile-edit-form__field">
             <label for="profile-postal-code">Code postal</label>
             <input type="text" id="profile-postal-code" name="postal_code"
                 value="{{ profile.postal_code|default('') }}"
-                autocomplete="postal-code" maxlength="10">
+                autocomplete="postal-code" autocapitalize="characters" spellcheck="false"
+                placeholder="H2A 2V7" pattern="[ABCEGHJKLMNPRSTVWXYZabceghjklmnprstvwxyz][0-9][ABCEGHJKLMNPRSTVWXYZabceghjklmnprstvwxyz] ?[0-9][ABCEGHJKLMNPRSTVWXYZabceghjklmnprstvwxyz][0-9]" data-format="postal">
         </div>
     </div>
 

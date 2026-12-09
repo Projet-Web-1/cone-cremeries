@@ -21,4 +21,7 @@ Route::post('/mon-profil/photo', 'ProfileController@updateAvatar');
 
 Route::post('/api/account/password/validate', 'PasswordApiController@validate');
 
+Route::get('/account/orders', 'OrderController@index');
+Route::get('/account/orders/{id}', 'OrderController@show');
+
 Route::dispatch();

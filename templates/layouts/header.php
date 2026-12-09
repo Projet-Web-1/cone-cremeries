@@ -47,6 +47,9 @@
             <!-- Navigation -->
             <nav class="header-actions" aria-label="Navigation principale">
                 {% if isAuthenticated %}
+                {% if currentUser.role == 'customer' %}
+                <a href="{{ base }}/account/orders" class="btn btn-outline">Mes commandes</a>
+                {% endif %}
                 <a href="{{ base }}/mon-profil" class="btn btn-primary">
                     Mon profil
                 </a>

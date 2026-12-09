@@ -9,6 +9,8 @@ use App\Models\Province;
 use App\Providers\Csrf;
 use App\Providers\Validator;
 use App\Providers\AvatarUpload;
+use App\Providers\PasswordPolicy;
+use App\Providers\SecureTransport;
 
 class ProfileController
 {
@@ -97,9 +99,24 @@ class ProfileController
             return;
         }
 
+        // Les champs facultatifs peuvent être vides, mais pas malformés.
+        if ((isset($data['phone']) && !is_string($data['phone']))
+            || (isset($data['postal_code']) && !is_string($data['postal_code']))) {
+            $this->showUpdateError('Vérifie le téléphone et le code postal.');
+            return;
+        }
+        $phone = $fields['phone'];
+        if ($phone !== '' && !preg_match('/\A(?:[0-9]{10}|\([0-9]{3}\) [0-9]{3}-[0-9]{4})\z/', $phone)) {
+            $this->showUpdateError('Entre un numéro de téléphone de 10 chiffres.');
+            return;
+        }
+        if ($phone !== '') {
+            $digits = preg_replace('/[^0-9]/', '', $phone);
+            $fields['phone'] = '(' . substr($digits, 0, 3) . ') ' . substr($digits, 3, 3) . '-' . substr($digits, 6);
+        }
         $postalCode = strtoupper(str_replace(' ', '', $fields['postal_code']));
 
-        if ($postalCode !== '' && !preg_match('/\A[A-Z][0-9][A-Z][0-9][A-Z][0-9]\z/', $postalCode)) {
+        if ($postalCode !== '' && !preg_match('/\A[ABCEGHJKLMNPRSTVWXYZ][0-9][ABCEGHJKLMNPRSTVWXYZ][0-9][ABCEGHJKLMNPRSTVWXYZ][0-9]\z/', $postalCode)) {
             $this->showUpdateError('Entre un code postal au format A1A 1A1.');
             return;
         }
@@ -152,6 +169,11 @@ class ProfileController
     }
     public function updatePassword(array $data = []): void
     {
+        if (!SecureTransport::allowed()) {
+            http_response_code(403);
+            View::render('error', ['status' => 403]);
+            return;
+        }
         $userId = $_SESSION['user_id'] ?? null;
 
         if (!is_int($userId) || $userId < 1) {
@@ -174,19 +196,8 @@ class ProfileController
             return;
         }
 
-        if (
-            !is_string($newPassword) || mb_strlen($newPassword) < 8
-            || strlen($newPassword) > 72 || str_contains($newPassword, "\0")
-            || !preg_match('/[a-z]/', $newPassword)
-            || !preg_match('/[A-Z]/', $newPassword)
-            || !preg_match('/[0-9]/', $newPassword)
-            || !preg_match('/[!@#$%?&*()]/', $newPassword)
-        ) {
-            $this->showPasswordError(
-                'Choisis un mot de passe de 8 caractères ou plus, avec une minuscule, '
-                    . 'une majuscule, un chiffre et un symbole parmi !@#$%?&*(). '
-                    . 'La limite est de 72 octets.'
-            );
+        if (!PasswordPolicy::valid($newPassword)) {
+            $this->showPasswordError('Respecte tous les critères du nouveau mot de passe et choisis un mot de passe de longueur acceptable.');
             return;
         }
 
@@ -213,6 +224,11 @@ class ProfileController
     }
     public function delete(array $data = []): void
     {
+        if (!SecureTransport::allowed()) {
+            http_response_code(403);
+            View::render('error', ['status' => 403]);
+            return;
+        }
         $userId = $_SESSION['user_id'] ?? null;
 
         if (!is_int($userId) || $userId < 1) {

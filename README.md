@@ -149,3 +149,10 @@ Cette API réutilise la méthode search() du modèle Shop, également utilisée 
 `Auth::requireUser(['customer'])` vérifie l'état actif et le rôle en BDD. Si le retour est null, le contrôleur doit s'arrêter. Pour une API, passer `true` en deuxième argument (401/403 JSON). `Auth::canManageShop($user, $ownerId)` vérifie la propriété (owner de la ressource ou admin). Utiliser l'identifiant du compte de session, jamais un identifiant de client fourni par le formulaire. L'autorisation de création reste à définir selon le devis et la convention d'équipe ; ces helpers ne publient aucune route de gestion.
 
 `POST /api/account/password/validate` reçoit `password` et `csrf_token` (formulaire URL-encodé). Réponse 200 si valide, 422 si les critères ne sont pas satisfaits, 400 si le paramètre est invalide, 403 si CSRF ou transport non sécurisé. Les critères sont partagés avec l'inscription. Ne jamais journaliser les mots de passe. En production, HTTPS est obligatoire ; l'exception locale est réservée au loopback. Si un proxy TLS est utilisé, configurer HTTPS côté serveur, sans faire confiance à un en-tête client.
+
+### Sprint 2 — historique des commandes
+
+- `GET /account/orders` et `GET /account/orders/{id}` : client actif uniquement.
+- Une commande étrangère ou inexistante renvoie 404. Les prix proviennent des instantanés historiques ; le total avant taxes est calculé avec les suppléments unitaires.
+- Sur une BDD de démonstration déjà peuplée, exécuter `php database/seed-sprint2.php --demo` **une seule fois**. Le script transactionnel ajoute quatre comptes fictifs avec des mots de passe aléatoires affichés uniquement en CLI, trois commandes et leurs lignes. Il ne supprime aucune donnée et ne doit pas être exécuté sur une BDD réelle. Conserver les identifiants hors du dépôt.
+- `php tests/sprint2-orders.php` valide les requêtes sur cette BDD ; tester ensuite les routes dans le navigateur avec chaque compte (visiteur, client, propriétaire).
