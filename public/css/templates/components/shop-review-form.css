@@ -34,9 +34,7 @@
     cursor: pointer;
 }
 
-.shop-review-form-star:nth-of-type(even) {
-    margin-inline-end: 0.2rem;
-}
+
 
 .shop-review-form-star input {
     position: absolute;
@@ -48,7 +46,7 @@
 
 .shop-review-form-star span {
     display: block;
-    inline-size: 0.6em;
+    inline-size: 1.2em;
     block-size: 1.2em;
     overflow: hidden;
     font-size: 1.5rem;
@@ -67,9 +65,6 @@
     background: var(--review-star-empty) center / contain no-repeat;
 }
 
-.shop-review-form-star:nth-of-type(even) span::before {
-    transform: translateX(-50%);
-}
 
 .shop-review-form-star:has(input:checked) span::before,
 .shop-review-form-star:has(~ .shop-review-form-star input:checked)
@@ -109,4 +104,8 @@
         span::before {
         background-image: var(--review-star-filled);
     }
+}
+.shop-review-fields {
+    display: grid;
+    gap: var(--space-2);
 }
