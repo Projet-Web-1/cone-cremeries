@@ -12,7 +12,7 @@ use App\Providers\Validator;
 
 class OwnerShopController
 {
-    private function requireOwnerId(): ?int
+    private function requireShopUserId(bool $allowAdmin = false): ?int
     {
         $userId = $_SESSION['user_id'] ?? null;
 
@@ -29,7 +29,9 @@ class OwnerShopController
             return null;
         }
 
-        if ($account['role'] !== 'owner') {
+        $allowedRoles = $allowAdmin ? ['owner', 'admin'] : ['owner'];
+
+        if (!in_array($account['role'], $allowedRoles, true)) {
             http_response_code(403);
             View::render('error', ['status' => 403]);
             return null;
@@ -39,7 +41,7 @@ class OwnerShopController
     }
     public function index(): void
     {
-        $ownerId = $this->requireOwnerId();
+        $ownerId = $this->requireShopUserId();
 
         if ($ownerId === null) {
             return;
@@ -52,7 +54,7 @@ class OwnerShopController
 
     public function create(): void
     {
-        if ($this->requireOwnerId() === null) {
+        if ($this->requireShopUserId() === null) {
             return;
         }
 
@@ -75,7 +77,7 @@ class OwnerShopController
     }
     public function store(array $data = []): void
     {
-        $ownerId = $this->requireOwnerId();
+        $ownerId = $this->requireShopUserId();
 
         if ($ownerId === null) {
             return;
@@ -116,7 +118,7 @@ class OwnerShopController
 
     public function edit(string $id): void
     {
-        $ownerId = $this->requireOwnerId();
+        $ownerId = $this->requireShopUserId(true);
 
         if ($ownerId === null) {
             return;
@@ -124,17 +126,18 @@ class OwnerShopController
 
         $shopId = Validator::positiveInt($id);
         $model = new Shop();
-        $shop = $shopId === null ? null : $model->findActiveOwnedById($shopId, $ownerId);
+        $shop = $shopId === null ? null : $model->findManageableById($shopId, $ownerId);
 
         if ($shop === null) {
             http_response_code(404);
             View::render('error', ['status' => 404]);
             return;
         }
-
+        $images = $model->findImages($shopId);
         $this->renderShopForm('owner-shop-edit', [
             'formShop' => $shop,
-            'imageUrls' => array_column($model->findImages($shopId), 'image_url'),
+            'imageUrls' => array_column($images, 'image_url'),
+            'imageAltTexts' => array_column($images, 'alt_text'),
         ]);
     }
 
@@ -143,7 +146,7 @@ class OwnerShopController
      */
     public function update(string $id, array $data = []): void
     {
-        $ownerId = $this->requireOwnerId();
+        $ownerId = $this->requireShopUserId(true);
 
         if ($ownerId === null) {
             return;
@@ -157,7 +160,7 @@ class OwnerShopController
 
         $shopId = Validator::positiveInt($id);
         $model = new Shop();
-        $shop = $shopId === null ? null : $model->findActiveOwnedById($shopId, $ownerId);
+        $shop = $shopId === null ? null : $model->findManageableById($shopId, $ownerId);
 
         if ($shop === null) {
             http_response_code(404);
@@ -190,15 +193,26 @@ class OwnerShopController
                 'imageUrls' => array_column($model->findImages($shopId), 'image_url'),
                 'submittedImageUrls' => $submittedImageUrls,
                 'shopUpdateError' => $exception->getMessage(),
+                'submittedImageKinds' => is_array($data['image_kinds'] ?? null)
+                    ? array_filter($data['image_kinds'], 'is_string')
+                    : [],
+                'submittedImageAltTexts' => is_array($data['image_alts'] ?? null)
+                    ? array_filter($data['image_alts'], 'is_string')
+                    : [],
             ]);
             return;
         }
 
         try {
-            $model->updateOwnedShop($shopId, $ownerId, $form['fields'], $form['imageUrls'], $form['imageAltTexts']);
+            $model->updateManagedShop($shopId, $ownerId, $form['fields'], $form['imageUrls'], $form['imageAltTexts']);
         } catch (\DomainException) {
             http_response_code(404);
             View::render('error', ['status' => 404]);
+            return;
+        }
+
+        if (($shop['deleted_at'] ?? null) !== null) {
+            View::redirect('mes-cremeries/' . $shopId . '/modifier');
             return;
         }
 
@@ -209,7 +223,7 @@ class OwnerShopController
      */
     public function archive(string $id, array $data = []): void
     {
-        $ownerId = $this->requireOwnerId();
+        $ownerId = $this->requireShopUserId(true);
 
         if ($ownerId === null) {
             return;
@@ -223,13 +237,14 @@ class OwnerShopController
 
         $shopId = Validator::positiveInt($id);
 
-        if ($shopId === null || !(new Shop())->archiveOwnedShop($shopId, $ownerId)) {
+        if ($shopId === null || !(new Shop())->archiveManagedShop($shopId, $ownerId)) {
             http_response_code(404);
             View::render('error', ['status' => 404]);
             return;
         }
 
-        View::redirect('mes-cremeries');
+        $role = \App\Providers\Auth::user()['role'] ?? null;
+        View::redirect($role === 'admin' ? 'admin/cremeries' : 'mes-cremeries');
     }
 
     /**

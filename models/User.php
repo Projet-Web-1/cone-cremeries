@@ -308,4 +308,91 @@ class User extends CRUD
 
         return $statement->rowCount() === 1;
     }
+    public function listForAdmin(): array
+    {
+        $statement = $this->query(
+            'SELECT id, first_name, last_name, email, role, status
+         FROM users
+         ORDER BY last_name, first_name, id'
+        );
+
+        return $statement->fetchAll(\PDO::FETCH_ASSOC);
+    }
+    public function updateAccessForAdmin(
+        int $adminId,
+        int $userId,
+        string $role,
+        string $status
+    ): void {
+        $statement = $this->prepare(
+            "UPDATE users AS managed
+         JOIN users AS actor ON actor.id = :admin_id
+                           AND actor.role = 'admin'
+                           AND actor.status = 'active'
+         SET managed.role = :role,
+             managed.status = :status,
+             managed.deactivated_at = CASE
+                 WHEN :date_status = 'active' THEN NULL
+                 ELSE COALESCE(managed.deactivated_at, CURRENT_TIMESTAMP)
+             END
+         WHERE managed.id = :user_id AND managed.id <> actor.id"
+        );
+
+        $statement->execute([
+            'admin_id' => $adminId,
+            'user_id' => $userId,
+            'role' => $role,
+            'status' => $status,
+            'date_status' => $status,
+        ]);
+    }
+    public function findForLogin(string $email): ?array
+    {
+        $statement = $this->prepare(
+            'SELECT id, password_hash, role, status
+         FROM users
+         WHERE email = :email'
+        );
+
+        $statement->execute(['email' => $email]);
+        $user = $statement->fetch(\PDO::FETCH_ASSOC);
+
+        return $user === false ? null : $user;
+    }
+    public function resetPasswordForAdmin(
+        int $adminId,
+        int $userId,
+        string $adminPassword,
+        string $newPassword
+    ): bool {
+        $admin = $this->prepare(
+            "SELECT password_hash
+         FROM users
+         WHERE id = :admin_id AND role = 'admin' AND status = 'active'"
+        );
+        $admin->execute(['admin_id' => $adminId]);
+        $adminHash = $admin->fetchColumn();
+
+        if (!is_string($adminHash) || !password_verify($adminPassword, $adminHash)) {
+            return false;
+        }
+
+        $statement = $this->prepare(
+            "UPDATE users AS managed
+         JOIN users AS actor ON actor.id = :admin_id
+         SET managed.password_hash = :new_hash
+         WHERE managed.id = :user_id
+           AND actor.role = 'admin'
+           AND actor.status = 'active'
+           AND CAST(actor.password_hash AS BINARY) = :admin_hash"
+        );
+        $statement->execute([
+            'admin_id' => $adminId,
+            'user_id' => $userId,
+            'admin_hash' => $adminHash,
+            'new_hash' => password_hash($newPassword, PASSWORD_BCRYPT),
+        ]);
+
+        return $statement->rowCount() === 1;
+    }
 }

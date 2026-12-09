@@ -77,17 +77,28 @@
                 maxlength="2048"
                 {% if position == 1 %}required{% endif %}>
             {% set index = position - 1 %}
+            {% set savedAlt = imageAltTexts[index] ?? null %}
+            {% set savedKind = savedAlt is null
+            ? ''
+            : (savedAlt is same as('') ? 'decorative' : 'informative') %}
 
+            {% set imageKind = submittedImageKinds is defined
+            ? (submittedImageKinds[index] ?? '')
+            : savedKind %}
+
+            {% set imageAlt = submittedImageAltTexts is defined
+            ? (submittedImageAltTexts[index] ?? '')
+            : (savedAlt ?? '') %}
             <fieldset class="owner-shop-form__image-purpose">
                 <legend>Cette image apporte-t-elle une information utile ?</legend>
 
                 <label>
-                    <input type="radio" name="image_kinds[{{ index }}]" value="informative">
+                    <input type="radio" name="image_kinds[{{ index }}]" value="informative" {% if imageKind == 'informative' %}checked{% endif %}>
                     Oui, elle montre quelque chose d’utile
                 </label>
 
                 <label>
-                    <input type="radio" name="image_kinds[{{ index }}]" value="decorative">
+                    <input type="radio" name="image_kinds[{{ index }}]" value="decorative" {% if imageKind == 'decorative' %}checked{% endif %}>
                     Non, elle est décorative
                 </label>
             </fieldset>
@@ -96,14 +107,16 @@
             <input type="text"
                 id="shop-image-alt-{{ position }}"
                 name="image_alts[{{ index }}]"
+                value="{{ imageAlt }}"
                 maxlength="255">
+
         </div>
         {% endfor %}
     </fieldset>
     {% if shopError %}
     <p role="alert">{{ shopError }}</p>
     {% endif %}
-    <a href="{{ base }}/mes-cremeries" class="btn btn-outline">Annuler</a>
+    <a href="{{ base }}{{ currentUser.role|default('') == 'admin' ? '/admin/cremeries' : '/mes-cremeries' }}" class="btn btn-outline">Annuler</a>
     <button type="submit" class="btn btn-primary">
         {{ formShop is defined ? 'Enregistrer les modifications' : 'Ajouter la crèmerie' }}
     </button>

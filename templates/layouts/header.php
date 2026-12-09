@@ -51,6 +51,14 @@
                     Mes crèmeries
                 </a>
                 {% endif %}
+                {% if currentUser.role == 'admin' %}
+                <a href="{{ base }}/admin/utilisateurs" class="btn btn-outline">
+                    Gérer les utilisateurs
+                </a>
+                <a href="{{ base }}/admin/cremeries" class="btn btn-outline">
+                    Gérer les crèmeries
+                </a>
+                {% endif %}
                 {% if isAuthenticated %}
                 {% if currentUser.role == 'customer' %}
                 <a href="{{ base }}/account/orders" class="btn btn-outline">Mes commandes</a>
