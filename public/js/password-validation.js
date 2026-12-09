@@ -29,17 +29,28 @@ for (const button of document.querySelectorAll('[data-password-toggle]')) {
         const end = field.selectionEnd;
         field.type = show ? 'text' : 'password';
         button.dataset.visible = String(show);
-        button.setAttribute('aria-label', show ? label.replace('Afficher', 'Masquer') : label);
+        button.setAttribute(
+            'aria-label',
+            show ? label.replace('Afficher', 'Masquer') : label,
+        );
         field.focus();
         if (start !== null && end !== null) field.setSelectionRange(start, end);
     });
-    field.addEventListener('input', event => {
+    field.addEventListener('input', (event) => {
         clearPreview();
         // Pas de révélation pour le collage, l'autoremplissage ou une édition au milieu.
-        if (field.type !== 'password' || event.isComposing || event.inputType !== 'insertText'
-            || typeof event.data !== 'string' || [...event.data].length !== 1
-            || field.selectionStart !== field.value.length || field.selectionEnd !== field.value.length
-            || !field.value.endsWith(event.data) || document.activeElement !== field) return;
+        if (
+            field.type !== 'password' ||
+            event.isComposing ||
+            event.inputType !== 'insertText' ||
+            typeof event.data !== 'string' ||
+            [...event.data].length !== 1 ||
+            field.selectionStart !== field.value.length ||
+            field.selectionEnd !== field.value.length ||
+            !field.value.endsWith(event.data) ||
+            document.activeElement !== field
+        )
+            return;
         const characters = [...field.value];
         masked.textContent = '•'.repeat(characters.length - 1);
         const lastCharacter = document.createElement('span');
@@ -63,10 +74,26 @@ const form = document.querySelector('form[data-password-api]');
 if (form) {
     const password = form.elements[form.dataset.passwordField || 'password_hash'];
     const confirmation = form.elements.password_confirmation;
-    const ids = {length:'minLengthRequirement', lowercase:'lowercaseRequirement', uppercase:'uppercaseRequirement', digit:'digitRequirement', symbol:'symbolRequirement'};
-    let timer, request, revision = 0;
+    const ids = {
+        length: 'minLengthRequirement',
+        lowercase: 'lowercaseRequirement',
+        uppercase: 'uppercaseRequirement',
+        digit: 'digitRequirement',
+        symbol: 'symbolRequirement',
+    };
+    let timer,
+        request,
+        revision = 0;
     function criteria(p) {
-        return {length:[...p].length >= 8, lowercase:/[a-z]/.test(p), uppercase:/[A-Z]/.test(p), digit:/[0-9]/.test(p), symbol:/[!@#$%?&*()]/.test(p), maxBytes:new TextEncoder().encode(p).length <= 72 && !p.includes('\0')};
+        return {
+            length: [...p].length >= 8,
+            lowercase: /[a-z]/.test(p),
+            uppercase: /[A-Z]/.test(p),
+            digit: /[0-9]/.test(p),
+            symbol: /[!@#$%?&*()]/.test(p),
+            maxBytes:
+                new TextEncoder().encode(p).length <= 72 && !p.includes('\0'),
+        };
     }
     function display(result) {
         for (const [key, id] of Object.entries(ids)) {
@@ -77,20 +104,32 @@ if (form) {
         }
     }
     function validationMessage(result) {
-        if (result.maxBytes !== true) return 'Mot de passe trop long ou invalide. Choisis un mot de passe plus court.';
-        return Object.values(result).every(Boolean) ? '' : 'Respecte tous les critères du mot de passe.';
+        if (result.maxBytes !== true)
+            return 'Mot de passe trop long ou invalide. Choisis un mot de passe plus court.';
+        return Object.values(result).every(Boolean)
+            ? ''
+            : 'Respecte tous les critères du mot de passe.';
     }
     function validateLocal() {
         const result = criteria(password.value);
         display(result);
-        password.setCustomValidity(password.value ? validationMessage(result) : '');
-        confirmation.setCustomValidity(confirmation.value === password.value || !confirmation.value ? '' : 'Les mots de passe doivent être identiques.');
+        password.setCustomValidity(
+            password.value ? validationMessage(result) : '',
+        );
+        confirmation.setCustomValidity(
+            confirmation.value === password.value || !confirmation.value
+                ? ''
+                : 'Les mots de passe doivent être identiques.',
+        );
     }
     password.addEventListener('focus', validateLocal);
     confirmation.addEventListener('input', validateLocal);
-    form.addEventListener('submit', event => {
+    form.addEventListener('submit', (event) => {
         validateLocal();
-        if (!form.checkValidity()) { event.preventDefault(); form.reportValidity(); }
+        if (!form.checkValidity()) {
+            event.preventDefault();
+            form.reportValidity();
+        }
     });
     password.addEventListener('input', () => {
         validateLocal();
@@ -102,17 +141,32 @@ if (form) {
             request = new AbortController();
             try {
                 const response = await fetch(form.dataset.passwordApi, {
-                    method:'POST',
-                    body:new URLSearchParams({password:password.value, csrf_token:form.elements.csrf_token.value}),
-                    signal:request.signal,
-                    cache:'no-store',
+                    method: 'POST',
+                    body: new URLSearchParams({
+                        password: password.value,
+                        csrf_token: form.elements.csrf_token.value,
+                    }),
+                    signal: request.signal,
+                    cache: 'no-store',
                 });
                 if (!response.ok && response.status !== 422) return;
                 const data = await response.json();
-                if (current !== revision || typeof data.valid !== 'boolean' || !data.criteria
-                    || ![...Object.keys(ids), 'maxBytes'].every(key => typeof data.criteria[key] === 'boolean')) return;
+                if (
+                    current !== revision ||
+                    typeof data.valid !== 'boolean' ||
+                    !data.criteria ||
+                    ![...Object.keys(ids), 'maxBytes'].every(
+                        (key) => typeof data.criteria[key] === 'boolean',
+                    )
+                )
+                    return;
                 display(data.criteria);
-                password.setCustomValidity(data.valid ? '' : validationMessage(data.criteria) || 'Mot de passe invalide.');
+                password.setCustomValidity(
+                    data.valid
+                        ? ''
+                        : validationMessage(data.criteria) ||
+                              'Mot de passe invalide.',
+                );
             } catch (error) {
                 // Aucun message répétitif : la validation locale et PHP restent actives.
             }
@@ -123,8 +177,10 @@ if (form) {
 
 // Ne jamais envoyer des identifiants sur HTTP public.
 if (!window.isSecureContext) {
-    for (const authForm of document.querySelectorAll('.register-form, .login-form, form[data-password-api], .profile-settings__confirmation')) {
-        authForm.addEventListener('submit', event => {
+    for (const authForm of document.querySelectorAll(
+        '.register-form, .login-form, form[data-password-api], .profile-settings__confirmation',
+    )) {
+        authForm.addEventListener('submit', (event) => {
             event.preventDefault();
             alert('Utilise HTTPS pour envoyer tes identifiants.');
         });

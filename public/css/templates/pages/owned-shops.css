@@ -1,0 +1,98 @@
+.owned-shops {
+    display: grid;
+    gap: clamp(1rem, 3vw, 1.75rem);
+    inline-size: min(100%, 72rem);
+    margin-inline: auto;
+    padding-block: clamp(1rem, 4vw, 2.5rem) 2.5rem;
+}
+
+.owned-shops h1 {
+    margin: 0;
+    text-align: center;
+    font-family: var(--font-heading);
+    font-size: clamp(1.875rem, 5vw, 3rem);
+    line-height: 1.1;
+}
+
+.owned-shops > .btn {
+    justify-self: center;
+    inline-size: min(100%, 22rem);
+    text-align: center;
+    white-space: normal;
+}
+
+.owned-shops__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+}
+
+.owned-shop-card {
+    display: grid;
+    align-content: start;
+    gap: 0.4rem;
+    min-inline-size: 0;
+    padding: 0.625rem;
+    border: 1px solid var(--color-secondary);
+    border-radius: 1rem;
+    background-color: var(--color-surface);
+}
+
+.owned-shop-card:only-child {
+    grid-column: 1 / -1;
+    justify-self: center;
+    inline-size: min(100%, 28rem);
+}
+
+.owned-shop-card > img,
+.owned-shop-card__placeholder {
+    display: block;
+    inline-size: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: 0.625rem;
+}
+
+.owned-shop-card > img {
+    object-fit: cover;
+    object-position: center 40%;
+}
+
+.owned-shop-card__placeholder {
+    display: grid;
+    place-items: center;
+    background-color: var(--color-secondary);
+}
+
+.owned-shop-card h2 {
+    margin: 0.25rem 0.25rem 0;
+    font-size: clamp(1.125rem, 3vw, 1.375rem);
+    overflow-wrap: anywhere;
+}
+
+.owned-shop-card p {
+    margin: 0 0.25rem 0.375rem;
+    font-size: 0.875rem;
+}
+
+.owned-shops__grid > p {
+    grid-column: 1 / -1;
+    justify-self: center;
+    inline-size: min(100%, 28rem);
+    margin: 0;
+    padding: 1rem;
+    border: 1px dashed var(--color-secondary);
+    border-radius: 1rem;
+    text-align: center;
+}
+
+@media (width >= 36rem) {
+    .owned-shops__grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (width >= 48rem) {
+    .owned-shops__grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}

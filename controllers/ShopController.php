@@ -5,6 +5,10 @@ namespace App\Controllers;
 use App\Models\Shop;
 use App\Providers\Validator;
 use App\Providers\View;
+use App\Models\Favorite;
+use App\Providers\Auth;
+use App\Providers\Csrf;
+use App\Models\Review;
 
 class ShopController
 {
@@ -19,14 +23,38 @@ class ShopController
             if ($shop !== null) {
                 $reviews = $shopModel->findReviews($shopId);
                 $reviewCount = count($reviews);
+                $userId = $_SESSION['user_id'] ?? null;
 
+                $canManageShop = is_int($userId)
+                    && ($_SESSION['user_role'] ?? null) === 'owner'
+                    && $userId === (int) $shop['owner_id'];
+                $currentUser = Auth::user();
+                $isFavorite = $currentUser !== null
+                    && (new Favorite())->existsForUser((int) $currentUser['id'], $shopId);
+                $hasReview = $currentUser !== null
+                    && (new Review())->existsForUser((int) $currentUser['id'], $shopId);
+
+                $reviewError = null;
+                $storedReviewError = $_SESSION['review_error'] ?? null;
+
+                if (($storedReviewError['shop_id'] ?? null) === $shopId) {
+                    $reviewError = $storedReviewError['message'];
+                    unset($_SESSION['review_error']);
+                }
                 View::render('shop-detail', [
                     'shop' => $shop,
+                    'archiveCsrfToken' => $canManageShop ? \App\Providers\Csrf::token() : null,
+                    'canManageShop' => $canManageShop,
                     'images' => $shopModel->findImages($shopId),
                     'reviews' => $reviews,
                     'reviewAverage' => $reviewCount > 0
                         ? array_sum(array_column($reviews, 'rating')) / $reviewCount
                         : null,
+                    'hasReview' => $hasReview,
+                    'reviewError' => $reviewError,
+                    'reviewCsrfToken' => $currentUser !== null ? Csrf::token() : null,
+                    'isFavorite' => $isFavorite,
+                    'favoriteCsrfToken' => $currentUser !== null ? Csrf::token() : null,
                 ]);
 
                 return;
@@ -39,10 +67,10 @@ class ShopController
     /**
      * Affiche le menu de la crèmerie demandée.
      *
-     * Renvoie la page d’erreur 404 si l’identifiant est invalide
+     * Renvoie la page d'erreur 404 si l'identifiant est invalide
      * ou si la crèmerie est introuvable ou inactive.
      *
-     * @param string $id Identifiant de la crèmerie extrait de l’URL.
+     * @param string $id Identifiant de la crèmerie extrait de l'URL.
      * @param array<string, mixed> $data Paramètres de requête transmis par le routeur.
      *     Ce tableau servira à appliquer le filtre de catégorie.
      * @return void

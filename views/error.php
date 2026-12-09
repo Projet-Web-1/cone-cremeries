@@ -6,7 +6,7 @@
     403: {
         title: 'Accès refusé',
         heading: 'Cette page est réservée.',
-        description: 'Vous n’avez pas la permission d’accéder à cette page.'
+        description: "Vous n'avez pas la permission d'accéder à cette page."
     },
     404: {
         title: 'Page introuvable',

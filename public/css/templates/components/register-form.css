@@ -1,4 +1,4 @@
-/* Mise en page de l’inscription */
+/* Mise en page de l'inscription */
 body > main:has(.register-page) {
     max-inline-size: none;
     padding-inline: 0;

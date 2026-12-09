@@ -18,7 +18,7 @@ class User extends CRUD
     public function findActiveByEmail(string $email): ?array
     {
         $sql = "
-            SELECT id, password_hash
+            SELECT id, password_hash, role
             FROM users
             WHERE email = :email
               AND status = 'active'
@@ -83,7 +83,7 @@ class User extends CRUD
         }
     }
     /**
-     * Charge les informations de profil d’un compte actif.
+     * Charge les informations de profil d'un compte actif.
      *
      * @param int $userId Identifiant du compte tiré de la session.
      * @return array<string, mixed>|null Données du profil, ou null si le compte est introuvable.
@@ -93,6 +93,7 @@ class User extends CRUD
         $sql = "
         SELECT
             u.id,
+            u.role,
             u.first_name,
             u.last_name,
             u.email,
@@ -122,7 +123,7 @@ class User extends CRUD
     }
 
     /**
-     * Enregistre les informations personnelles d’un compte actif.
+     * Enregistre les informations personnelles d'un compte actif.
      *
      * @param int $userId Identifiant du compte connecté.
      * @param array{
@@ -188,7 +189,7 @@ class User extends CRUD
         }
     }
     /**
-     * Modifie le mot de passe d’un compte actif après vérification du mot de passe actuel.
+     * Modifie le mot de passe d'un compte actif après vérification du mot de passe actuel.
      *
      * @param int $userId Identifiant du compte connecté.
      * @param string $currentPassword Mot de passe actuel saisi.

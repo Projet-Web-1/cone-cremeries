@@ -46,10 +46,16 @@
 
             <!-- Navigation -->
             <nav class="header-actions" aria-label="Navigation principale">
+                {% if isOwner %}
+                <a href="{{ base }}/mes-cremeries" class="btn btn-outline">
+                    Mes crèmeries
+                </a>
+                {% endif %}
                 {% if isAuthenticated %}
                 {% if currentUser.role == 'customer' %}
                 <a href="{{ base }}/account/orders" class="btn btn-outline">Mes commandes</a>
                 {% endif %}
+                <a href="{{ base }}/mes-favoris" class="btn btn-outline">Mes favoris</a>
                 <a href="{{ base }}/mon-profil" class="btn btn-primary">
                     Mon profil
                 </a>

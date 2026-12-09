@@ -16,7 +16,7 @@ class Route
      *
      * @param string $pattern Route déclarée, par exemple /shops/{id}.
      * @param string $path Chemin demandé, par exemple /shops/42.
-     * @return list<string>|null Les valeurs capturées dans l’ordre du chemin.
+     * @return list<string>|null Les valeurs capturées dans l'ordre du chemin.
      *     Un tableau vide indique une route sans paramètres qui correspond.
      *     Null indique que le chemin ne correspond pas à la route.
      */
@@ -71,7 +71,7 @@ class Route
     }
 
     /**
-     * Envoie une réponse d’erreur en JSON pour l’API ou en HTML pour le site.
+     * Envoie une réponse d'erreur en JSON pour l'API ou en HTML pour le site.
      *
      * @param int $status Code HTTP à renvoyer, par exemple 404.
      * @param string $message Message à afficher ou à renvoyer en JSON.
@@ -100,13 +100,13 @@ class Route
 
     /**
      * Trouve la route qui correspond au chemin et à la méthode HTTP,
-     * puis appelle l’action du contrôleur.
+     * puis appelle l'action du contrôleur.
      *
-     * Transmet d’abord les paramètres du chemin dans leur ordre d’apparition,
+     * Transmet d'abord les paramètres du chemin dans leur ordre d'apparition,
      * puis les données du formulaire pour un POST et enfin les paramètres de
-     * requête si l’URL en contient.
+     * requête si l'URL en contient.
      *
-     * Affiche la vue d’erreur avec un statut 404 si aucune route ne correspond
+     * Affiche la vue d'erreur avec un statut 404 si aucune route ne correspond
      * ou si la méthode demandée est absente du contrôleur.
      */
     static public function dispatch()

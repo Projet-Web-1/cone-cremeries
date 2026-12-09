@@ -3,16 +3,32 @@
 
     <div class="shop-detail-heading">
         <h1 id="shop-detail-title">{{ shop.name }}</h1>
-        <a class="btn btn-outline shop-favorite-button" role="link" aria-disabled="true">
-            <img
-                src="{{ asset }}/assets/icons/fiche-cremerie/heart_clair.svg"
-                data-theme-src-light="{{ asset }}/assets/icons/fiche-cremerie/heart_clair.svg"
-                data-theme-src-dark="{{ asset }}/assets/icons/fiche-cremerie/heart_sombre.svg"
-                width="16"
-                height="16"
-                alt="">
-            Ajouter aux favoris
+        {% if isAuthenticated %}
+        <form
+            class="shop-favorite-button"
+            method="post"
+            action="{{ base }}/shops/{{ shop.id }}/favoris/{{ isFavorite ? 'retirer' : 'ajouter' }}">
+            <input type="hidden" name="csrf_token" value="{{ favoriteCsrfToken }}">
+
+            <button type="submit" class="btn btn-outline">
+                {% set heartLight = isFavorite ? 'heart_actif.svg' : 'heart_clair.svg' %}
+                {% set heartDark = isFavorite ? 'heart_actif.svg' : 'heart_sombre.svg' %}
+
+                <img
+                    src="{{ asset }}/assets/icons/fiche-cremerie/{{ heartLight }}"
+                    data-theme-src-light="{{ asset }}/assets/icons/fiche-cremerie/{{ heartLight }}"
+                    data-theme-src-dark="{{ asset }}/assets/icons/fiche-cremerie/{{ heartDark }}"
+                    width="16"
+                    height="16"
+                    alt="">
+                {{ isFavorite ? 'Retirer des favoris' : 'Ajouter aux favoris' }}
+            </button>
+        </form>
+        {% else %}
+        <a href="{{ base }}/se-connecter" class="btn btn-outline shop-favorite-button">
+            Se connecter pour ajouter aux favoris
         </a>
+        {% endif %}
 
 
     </div>
@@ -27,14 +43,34 @@
             {{ shop.city }}
         </span>
     </p>
+    {% if canManageShop|default(false) %}
+    <div class="shop-owner-actions">
+        <a href="{{ base }}/mes-cremeries/{{ shop.id }}/modifier" class="btn btn-primary">
+            Modifier la crèmerie
+        </a>
+        <details class="shop-owner-actions__archive">
+            <summary class="btn btn-outline">Archiver la crèmerie</summary>
 
+            <form method="post" action="{{ base }}/mes-cremeries/{{ shop.id }}/archiver">
+                <input type="hidden" name="csrf_token" value="{{ archiveCsrfToken }}">
+
+                <p>Après l’archivage, cette crèmerie ne sera plus visible dans le répertoire public.</p>
+
+                <button type="submit" class="btn btn-primary">
+                    Confirmer l’archivage
+                </button>
+            </form>
+        </details>
+    </div>
+
+    {% endif %}
     {% if images is not empty %}
     <div class="shop-gallery">
         {% for image in images %}
         <img
             class="shop-gallery-image{% if loop.first %} shop-gallery-image-main{% endif %}"
             src="{{ image.image_url }}"
-            alt="Photo {{ loop.index }} de {{ shop.name }}">
+            alt="{{ image.alt_text ?? ('Photo ' ~ loop.index ~ ' de ' ~ shop.name) }}">
         {% endfor %}
     </div>
     {% endif %}
