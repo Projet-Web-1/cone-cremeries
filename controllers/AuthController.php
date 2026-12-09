@@ -26,7 +26,7 @@ class AuthController
     }
 
     /**
-     * Affiche le formulaire d’inscription pour GET /creer-un-compte.
+     * Affiche le formulaire d'inscription pour GET /creer-un-compte.
      *
      * Transmet à la vue le jeton CSRF de la session.
      *
@@ -45,7 +45,7 @@ class AuthController
      * @param array<string, mixed> $data Données transmises par le routeur
      * @return void
      * @throws \PDOException Si la recherche du compte échoue en base de données.
-     * @throws \RuntimeException Si l’identifiant de session ne peut pas être renouvelé.
+     * @throws \RuntimeException Si l'identifiant de session ne peut pas être renouvelé.
      */
     public function login(array $data = []): void
     {
@@ -91,6 +91,7 @@ class AuthController
         }
 
         $_SESSION['user_id'] = (int) $user['id'];
+        $_SESSION['user_role'] = $user['role'];
         unset($_SESSION['csrf_token']);
 
         View::redirect('');
@@ -135,11 +136,11 @@ class AuthController
     }
 
     /**
-     * Traite l’inscription pour POST /creer-un-compte.
+     * Traite l'inscription pour POST /creer-un-compte.
      *
      * @param array<string, mixed> $data Données transmises par le routeur.
      * @return void
-     * @throws \PDOException Si une erreur de base de données autre qu’un doublon survient.
+     * @throws \PDOException Si une erreur de base de données autre qu'un doublon survient.
      */
     public function register(array $data = []): void
     {
@@ -210,7 +211,7 @@ class AuthController
     }
 
     /**
-     * Réaffiche le formulaire d’inscription avec un message d’erreur et le statut HTTP 422.
+     * Réaffiche le formulaire d'inscription avec un message d'erreur et le statut HTTP 422.
      *
      * @param string $message Message à afficher dans le formulaire.
      * @return void

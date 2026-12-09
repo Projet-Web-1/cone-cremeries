@@ -20,7 +20,10 @@ class View
             ? null : Auth::user();
         $isAuthenticated = $currentUser !== null;
         $twig->addGlobal('currentUser', $currentUser);
-
+        $twig->addGlobal(
+            'isOwner',
+            $isAuthenticated && ($_SESSION['user_role'] ?? null) === 'owner'
+        );
         $twig->addGlobal('isAuthenticated', $isAuthenticated);
 
         if ($isAuthenticated) {

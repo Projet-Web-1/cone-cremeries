@@ -1,0 +1,163 @@
+.owner-shop-create {
+    display: grid;
+    gap: 1.25rem;
+    inline-size: min(100%, 44rem);
+    margin-inline: auto;
+    padding-block: clamp(1rem, 3vw, 2rem) clamp(2rem, 5vw, 3rem);
+}
+
+.owner-shop-create > .btn {
+    justify-self: start;
+}
+
+.owner-shop-create h1 {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: clamp(1.75rem, 5vw, 3rem);
+    line-height: 1.1;
+}
+
+.owner-shop-form {
+    display: grid;
+    gap: 1rem;
+}
+
+.owner-shop-form fieldset {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+    min-inline-size: 0;
+    margin: 0;
+    padding: clamp(0.875rem, 4vw, 1.5rem);
+    border: 1px solid var(--color-secondary);
+    border-radius: 1rem;
+    background-color: var(--color-surface);
+}
+
+.owner-shop-form legend {
+    padding-inline: 0.5rem;
+    font-family: var(--font-heading);
+    font-size: clamp(1.125rem, 3vw, 1.5rem);
+    font-weight: 700;
+}
+
+.owner-shop-form label {
+    font-weight: 700;
+}
+
+.owner-shop-form label:not(:first-of-type) {
+    margin-block-start: 0.375rem;
+}
+
+.owner-shop-form :is(input:not([type='hidden']), textarea, select) {
+    inline-size: 100%;
+    min-inline-size: 0;
+    min-block-size: 2.75rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--color-secondary);
+    border-radius: 0.625rem;
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font: inherit;
+}
+
+.owner-shop-form textarea {
+    resize: vertical;
+}
+
+[data-theme='dark'] .owner-shop-form {
+    color-scheme: dark;
+}
+
+.owner-shop-create :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+.owner-shop-form > .btn {
+    min-inline-size: 0;
+    text-align: center;
+    white-space: normal;
+}
+
+.owner-shop-form > .btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+@media (width >= 36rem) {
+    .owner-shop-form {
+        grid-template-columns: auto minmax(0, 1fr);
+    }
+
+    .owner-shop-form fieldset {
+        grid-template-columns: minmax(9rem, 1fr) minmax(0, 2fr);
+        align-items: center;
+        gap: 0.75rem 1rem;
+    }
+
+    .owner-shop-form label:not(:first-of-type) {
+        margin-block-start: 0;
+    }
+}
+.owner-shop-form__image {
+    grid-column: 1 / -1;
+    display: grid;
+    gap: 0.5rem;
+    min-width: 0;
+}
+
+.owner-shop-form__image-preview {
+    width: 100%;
+    max-width: 24rem;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: 0.75rem;
+}
+
+.owner-shop-form__image input {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+}
+.owner-shop-form .owner-shop-form__image-purpose {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0.75rem 1rem;
+
+}
+
+.owner-shop-form .owner-shop-form__image-purpose legend {
+    padding-inline: 0.25rem;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.owner-shop-form .owner-shop-form__image-purpose label {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.625rem;
+    cursor: pointer;
+    justify-content: flex-start;
+    text-align: left;
+}
+
+.owner-shop-form .owner-shop-form__image-purpose input[type="radio"] {
+    appearance: auto;
+    flex: 0 0 auto;
+    width: 1rem;
+    height: 1rem;
+    min-height: 0;
+    margin: 0.2em 0 0;
+    padding: 0;
+}
+
+.owner-shop-form input[name^="image_alts["]:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}

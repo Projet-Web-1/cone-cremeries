@@ -67,7 +67,6 @@ function bindPasswordValidationEvents(elements) {
         updatePasswordRequirements(elements);
     });
 
-
     passwordInput.addEventListener('input', () => {
         updatePasswordRequirements(elements);
         updatePasswordMatch(elements);

@@ -1,0 +1,111 @@
+{# Affiche les informations et les URL d'images d'une crèmerie. #}
+<form method="post" action="{{ base }}{{ formShop is defined ? '/mes-cremeries/' ~ formShop.id ~ '/modifier' : '/mes-cremeries/ajouter' }}" class="owner-shop-form">
+    <input type="hidden" name="csrf_token" value="{{ csrfToken }}">
+    {% if shopUpdateError is defined %}
+    <p role="alert">{{ shopUpdateError }}</p>
+    {% endif %}
+    <fieldset>
+        <legend>Informations</legend>
+
+        <label for="shop-name">Nom</label>
+        <input id="shop-name" name="name" value="{{ formShop.name|default('') }}" maxlength="150" required>
+
+        <label for="shop-description">Description</label>
+        <textarea id="shop-description" name="description" rows="4">{{ formShop.description|default('') }}</textarea>
+
+        <label for="shop-address">Adresse</label>
+        <input id="shop-address" name="address" value="{{ formShop.address|default('') }}" maxlength="255" required>
+
+        <label for="shop-province">Province</label>
+        <select id="shop-province" name="province_id" required>
+            <option value="">Choisir une province</option>
+            {% for province in provinces %}
+            <option value="{{ province.id }}" {% if formShop.province_id|default(null) == province.id %} selected{% endif %}>
+                {{ province.name }}
+            </option>
+            {% endfor %}
+        </select>
+
+        <label for="shop-city">Ville</label>
+        <select id="shop-city" name="city_id" required>
+            <option value="">Choisir une ville</option>
+            {% for province in provinces %}
+            {% set cities = citiesByProvince[province.id]|default([]) %}
+
+            {% if cities is not empty %}
+            <optgroup label="{{ province.name }}">
+                {% for city in cities %}
+                <option value="{{ city.id }}" {% if formShop.city_id|default(null) == city.id %} selected{% endif %}>
+                    {{ city.name }}
+                </option>
+                {% endfor %}
+            </optgroup>
+            {% endif %}
+            {% endfor %}
+        </select>
+
+        <label for="shop-postal-code">Code postal</label>
+        <input id="shop-postal-code" name="postal_code" value="{{ formShop.postal_code|default('') }}" maxlength="10" required>
+    </fieldset>
+
+    <fieldset>
+        <legend>Images</legend>
+
+        {% for position in 1..3 %}
+        {% set imageUrl = imageUrls[position - 1]|default('') %}
+
+        <div class="owner-shop-form__image">
+            <h3>{{ position == 1 ? 'Image 1 — Principale' : 'Image ' ~ position }}</h3>
+
+            {% if imageUrl %}
+            <img class="owner-shop-form__image-preview"
+                src="{{ imageUrl }}"
+
+                alt="Aperçu de l'image {{ position }}"
+                loading="lazy">
+            {% else %}
+            <p>Aucune image enregistrée.</p>
+            {% endif %}
+
+            <label for="shop-image-{{ position }}">
+                URL de l'image{{ position > 1 ? ' (facultative)' : '' }}
+            </label>
+            <input type="url"
+                id="shop-image-{{ position }}"
+                name="image_urls[]"
+                value="{{ submittedImageUrls is defined ? submittedImageUrls[position - 1] : imageUrl }}"
+                maxlength="2048"
+                {% if position == 1 %}required{% endif %}>
+            {% set index = position - 1 %}
+
+            <fieldset class="owner-shop-form__image-purpose">
+                <legend>Cette image apporte-t-elle une information utile ?</legend>
+
+                <label>
+                    <input type="radio" name="image_kinds[{{ index }}]" value="informative">
+                    Oui, elle montre quelque chose d’utile
+                </label>
+
+                <label>
+                    <input type="radio" name="image_kinds[{{ index }}]" value="decorative">
+                    Non, elle est décorative
+                </label>
+            </fieldset>
+
+            <label for="shop-image-alt-{{ position }}">Description de l’image</label>
+            <input type="text"
+                id="shop-image-alt-{{ position }}"
+                name="image_alts[{{ index }}]"
+                maxlength="255">
+        </div>
+        {% endfor %}
+    </fieldset>
+    {% if shopError %}
+    <p role="alert">{{ shopError }}</p>
+    {% endif %}
+    <a href="{{ base }}/mes-cremeries" class="btn btn-outline">Annuler</a>
+    <button type="submit" class="btn btn-primary">
+        {{ formShop is defined ? 'Enregistrer les modifications' : 'Ajouter la crèmerie' }}
+    </button>
+</form>
+<script type="module" src="{{ asset }}/js/owner-shop-image-alt.js"></script>

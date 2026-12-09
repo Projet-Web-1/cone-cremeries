@@ -3,7 +3,7 @@
  * Vérifie les comportements du sélecteur de thème de Cône.
  *
  * La suite couvre le cycle du bouton, le changement des variantes
- * d’images, le suivi du thème système et la reprise du choix enregistré.
+ * d'images, le suivi du thème système et la reprise du choix enregistré.
  */
 import { afterEach, expect, it, vi } from 'vitest';
 

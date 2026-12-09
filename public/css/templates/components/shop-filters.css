@@ -38,7 +38,7 @@
     color: var(--color-text);
 }
 
-/* Position de la sidebar et des cartes sur l’accueil */
+/* Position de la sidebar et des cartes sur l'accueil */
 .shop-directory {
     display: grid;
     gap: var(--space-4);

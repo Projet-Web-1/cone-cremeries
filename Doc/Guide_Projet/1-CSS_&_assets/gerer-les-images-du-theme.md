@@ -4,7 +4,7 @@
 
 ## Image affichée avec `<img>` dans Twig
 
-Place les deux variantes dans `public/assets/images/Nom-du-dossier/ton-image.svg ou .png`, puis indique leurs chemins dans la vue Twig. Les noms ci-dessous servent d’exemple.
+Place les deux variantes dans `public/assets/images/Nom-du-dossier/ton-image.svg ou .png`, puis indique leurs chemins dans la vue Twig. Les noms ci-dessous servent d'exemple.
 
 ```twig
 <img
@@ -15,13 +15,13 @@ Place les deux variantes dans `public/assets/images/Nom-du-dossier/ton-image.svg
 >
 ```
 
-- `src` indique l’image affichée au chargement. Utilise la version claire.
+- `src` indique l'image affichée au chargement. Utilise la version claire.
 - Les deux attributs `data-theme-src-*` indiquent les variantes que `theme.js`
   utilisera selon le thème affiché, même en mode Système.
-- Renseigne `alt` si l’image transmet une information. Garde `alt=""` si elle
+- Renseigne `alt` si l'image transmet une information. Garde `alt=""` si elle
   est purement décorative.
 
-Les logos de l’en-tête et du pied de page suivent la même convention.
+Les logos de l'en-tête et du pied de page suivent la même convention.
 
 ## Vague définie dans le CSS
 
@@ -40,7 +40,7 @@ Le chemin part du fichier CSS. Le SVG donne la forme de la vague et
 ## Vérifier
 
 Passe de Clair à Sombre, puis recharge la page. Vérifie que la bonne
-variante s’affiche après le rechargement. Si une image disparaît, vérifie
+variante s'affiche après le rechargement. Si une image disparaît, vérifie
 le nom du fichier, son extension et ses majuscules.
 
 ---
