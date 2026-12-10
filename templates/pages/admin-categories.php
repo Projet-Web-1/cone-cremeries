@@ -72,10 +72,10 @@
                                     <form method="post"
                                         action="{{ base }}/admin/categories/{{ category.id }}/supprimer">
                                         <h2 id="category-delete-title-{{ category.id }}">
-                                            Supprimer {{ category.name }} ?
+                                            Supprimer {{ category.name }} ?
                                         </h2>
 
-                                        <p>Cette catégorie sera aussi retirée des crèmeries qui l’utilisent.</p>
+                                        <p>Cette catégorie sera aussi retirée des crèmeries qui l'utilisent.</p>
 
                                         <input type="hidden" name="csrf_token" value="{{ csrfToken }}">
 

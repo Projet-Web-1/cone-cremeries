@@ -110,7 +110,7 @@
 
                 <label>
                     <input type="radio" name="image_kinds[{{ index }}]" value="informative" {% if imageKind == 'informative' %}checked{% endif %}>
-                    Oui, elle montre quelque chose d’utile
+                    Oui, elle montre quelque chose d'utile
                 </label>
 
                 <label>
@@ -119,7 +119,7 @@
                 </label>
             </fieldset>
 
-            <label for="shop-image-alt-{{ position }}">Description de l’image</label>
+            <label for="shop-image-alt-{{ position }}">Description de l'image</label>
             <input type="text"
                 id="shop-image-alt-{{ position }}"
                 name="image_alts[{{ index }}]"

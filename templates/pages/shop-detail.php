@@ -54,10 +54,10 @@
             <form method="post" action="{{ base }}/mes-cremeries/{{ shop.id }}/archiver">
                 <input type="hidden" name="csrf_token" value="{{ archiveCsrfToken }}">
 
-                <p>Après l’archivage, cette crèmerie ne sera plus visible dans le répertoire public.</p>
+                <p>Après l'archivage, cette crèmerie ne sera plus visible dans le répertoire public.</p>
 
                 <button type="submit" class="btn btn-primary">
-                    Confirmer l’archivage
+                    Confirmer l'archivage
                 </button>
             </form>
         </details>

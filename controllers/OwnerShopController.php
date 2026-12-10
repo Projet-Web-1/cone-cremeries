@@ -152,7 +152,7 @@ class OwnerShopController
     }
 
     /**
-     * Enregistre les modifications d’une crèmerie du propriétaire connecté.
+     * Enregistre les modifications d'une crèmerie du propriétaire connecté.
      */
     public function update(string $id, array $data = []): void
     {
@@ -315,7 +315,7 @@ class OwnerShopController
             || trim($submittedImages[0]) === ''
         ) {
             throw new \InvalidArgumentException(
-                'Ajoute une image principale et jusqu’à deux autres images.'
+                "Ajoute une image principale et jusqu'à deux autres images."
             );
         }
         $imageKinds = $data['image_kinds'] ?? [];

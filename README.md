@@ -157,5 +157,5 @@ Cette API réutilise la méthode search() du modèle Shop, également utilisée 
 
 - `GET /account/orders` et `GET /account/orders/{id}` : client actif uniquement.
 - Une commande étrangère ou inexistante renvoie 404. Les prix proviennent des instantanés historiques ; le total avant taxes est calculé avec les suppléments unitaires.
-- Le fichier `database/seed.sql` contient les dix crèmeries, six comptes fictifs et trois commandes. L’importer une seule fois sur une base de démonstration sans données métier. Les identifiants de test sont transmis séparément, hors du dépôt.
+- Le fichier `database/seed.sql` contient les dix crèmeries, six comptes fictifs et trois commandes. L'importer une seule fois sur une base de démonstration sans données métier. Les identifiants de test sont transmis séparément, hors du dépôt.
 - `php tests/sprint2-orders.php` valide les requêtes sur cette BDD ; tester ensuite les routes dans le navigateur avec chaque compte (visiteur, client, propriétaire).

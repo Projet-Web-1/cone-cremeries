@@ -88,7 +88,7 @@ class AuthController
         if ($user['status'] !== 'active') {
             $message = match ($user['status']) {
                 'inactive' => 'Ton compte a été désactivé. Contacte un administrateur pour demander sa réactivation.',
-                'suspended' => 'Ton compte est suspendu. Si tu crois qu’il s’agit d’une erreur, contacte un administrateur.',
+                'suspended' => "Ton compte est suspendu. Si tu crois qu'il s'agit d'une erreur, contacte un administrateur.",
                 default => 'Courriel ou mot de passe invalide.',
             };
 
