@@ -35,4 +35,8 @@ Route::get('/admin/cremeries', 'AdminShopController@index');
 Route::post('/admin/utilisateurs/{id}/mot-de-passe', 'AdminUserController@resetPassword');
 Route::get('/account/orders', 'OrderController@index');
 Route::get('/account/orders/{id}', 'OrderController@show');
+Route::get('/admin/categories', 'AdminCategoryController@index');
+Route::post('/admin/categories', 'AdminCategoryController@store');
+Route::post('/admin/categories/{id}/modifier', 'AdminCategoryController@update');
+Route::post('/admin/categories/{id}/supprimer', 'AdminCategoryController@delete');
 Route::dispatch();

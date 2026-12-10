@@ -47,7 +47,23 @@
         <label for="shop-postal-code">Code postal</label>
         <input id="shop-postal-code" name="postal_code" value="{{ formShop.postal_code|default('') }}" maxlength="10" required>
     </fieldset>
+    <fieldset class="owner-shop-form__categories">
+        <legend>Catégories</legend>
 
+        <input type="hidden" name="categories_present" value="1">
+
+        {% for category in categories %}
+        <label>
+            <input type="checkbox"
+                name="category_ids[]"
+                value="{{ category.id }}"
+                {% if (category.id + 0) in selectedCategoryIds %}checked{% endif %}>
+            {{ category.name }}
+        </label>
+        {% else %}
+        <p>Aucune catégorie disponible.</p>
+        {% endfor %}
+    </fieldset>
     <fieldset>
         <legend>Images</legend>
 

@@ -21,7 +21,6 @@
                     data-theme-src-light="{{ asset }}/assets/images/logos/retro-entete-clair.svg"
                     data-theme-src-dark="{{ asset }}/assets/images/logos/retro-entete-sombre.svg"
                     alt="Logo Principal"></a>
-
             <!-- Bouton thème + Hamburger (mobile only) -->
             <button
                 type="button"
@@ -35,7 +34,6 @@
 
                 <img src="{{ asset }}/assets/icons/header/Light-Sun.svg" alt="">
             </button>
-
             <!-- Toggle hamburger menu (mobile only) -->
             <input type="checkbox" class="menu-checkbox" id="menu-checkbox" aria-label="Menu">
             <label for="menu-checkbox" class="menu-toggle">
@@ -43,22 +41,8 @@
                 <span></span>
                 <span></span>
             </label>
-
             <!-- Navigation -->
             <nav class="header-actions" aria-label="Navigation principale">
-                {% if isOwner %}
-                <a href="{{ base }}/mes-cremeries" class="btn btn-outline">
-                    Mes crèmeries
-                </a>
-                {% endif %}
-                {% if currentUser.role == 'admin' %}
-                <a href="{{ base }}/admin/utilisateurs" class="btn btn-outline">
-                    Gérer les utilisateurs
-                </a>
-                <a href="{{ base }}/admin/cremeries" class="btn btn-outline">
-                    Gérer les crèmeries
-                </a>
-                {% endif %}
                 {% if isAuthenticated %}
                 {% if currentUser.role == 'customer' %}
                 <a href="{{ base }}/account/orders" class="btn btn-outline">Mes commandes</a>

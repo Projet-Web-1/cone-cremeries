@@ -388,7 +388,7 @@ class Shop extends CRUD
      * @throws \DomainException Si le compte n'est plus un propriétaire actif.
      * @throws \PDOException Si une écriture échoue.
      */
-    public function createOwnedShop(int $ownerId, array $data, array $imageUrls, array $imageAltTexts): int
+    public function createOwnedShop(int $ownerId, array $data, array $imageUrls, array $imageAltTexts, ?array $categoryIds = null): int
     {
         $this->beginTransaction();
 
@@ -427,7 +427,9 @@ class Shop extends CRUD
                     'alt_text' => $imageAltTexts[$index],
                 ]);
             }
-
+            if ($categoryIds !== null) {
+                $this->replaceCategories($shopId, $categoryIds);
+            }
             $this->commit();
 
             return $shopId;
@@ -482,7 +484,8 @@ class Shop extends CRUD
         int $actorId,
         array $data,
         array $imageUrls,
-        array $imageAltTexts
+        array $imageAltTexts,
+        ?array $categoryIds = null
     ): void {
         $this->beginTransaction();
 
@@ -574,7 +577,9 @@ class Shop extends CRUD
                 'shop_id' => $shopId,
                 'last_position' => count($imageUrls),
             ]);
-
+            if ($categoryIds !== null) {
+                $this->replaceCategories($shopId, $categoryIds);
+            }
             $this->commit();
         } catch (\Throwable $exception) {
             if ($this->inTransaction()) {
@@ -625,5 +630,34 @@ class Shop extends CRUD
         );
 
         return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
+    public function findCategoryIds(int $shopId): array
+    {
+        $statement = $this->prepare(
+            'SELECT category_id FROM shop_categories WHERE shop_id = :shop_id'
+        );
+        $statement->execute(['shop_id' => $shopId]);
+
+        return array_map('intval', $statement->fetchAll(PDO::FETCH_COLUMN));
+    }
+
+    private function replaceCategories(int $shopId, array $categoryIds): void
+    {
+        $remove = $this->prepare(
+            'DELETE FROM shop_categories WHERE shop_id = :shop_id'
+        );
+        $remove->execute(['shop_id' => $shopId]);
+
+        $insert = $this->prepare(
+            'INSERT INTO shop_categories (shop_id, category_id)
+         VALUES (:shop_id, :category_id)'
+        );
+
+        foreach ($categoryIds as $categoryId) {
+            $insert->execute([
+                'shop_id' => $shopId,
+                'category_id' => $categoryId,
+            ]);
+        }
     }
 }
