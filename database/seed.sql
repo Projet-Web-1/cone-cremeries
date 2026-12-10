@@ -33,7 +33,7 @@ INSERT INTO cities (province_id, name) SELECT p.id, 'Victoria' FROM provinces p 
 INSERT INTO cities (province_id, name) SELECT p.id, 'Moncton' FROM provinces p WHERE p.code = 'NB' AND NOT EXISTS (SELECT 1 FROM cities c WHERE c.province_id = p.id AND c.name = 'Moncton');
 INSERT INTO cities (province_id, name) SELECT p.id, 'Halifax' FROM provinces p WHERE p.code = 'NS' AND NOT EXISTS (SELECT 1 FROM cities c WHERE c.province_id = p.id AND c.name = 'Halifax');
 INSERT INTO cities (province_id, name) SELECT p.id, 'Charlottetown' FROM provinces p WHERE p.code = 'PE' AND NOT EXISTS (SELECT 1 FROM cities c WHERE c.province_id = p.id AND c.name = 'Charlottetown');
-INSERT INTO cities (province_id, name) SELECT p.id, 'St. John’s' FROM provinces p WHERE p.code = 'NL' AND NOT EXISTS (SELECT 1 FROM cities c WHERE c.province_id = p.id AND c.name = 'St. John’s');
+INSERT INTO cities (province_id, name) SELECT p.id, "St. John's" FROM provinces p WHERE p.code = 'NL' AND NOT EXISTS (SELECT 1 FROM cities c WHERE c.province_id = p.id AND c.name = "St. John's");
 INSERT INTO cities (province_id, name) SELECT p.id, 'Yellowknife' FROM provinces p WHERE p.code = 'NT' AND NOT EXISTS (SELECT 1 FROM cities c WHERE c.province_id = p.id AND c.name = 'Yellowknife');
 INSERT INTO cities (province_id, name) SELECT p.id, 'Iqaluit' FROM provinces p WHERE p.code = 'NU' AND NOT EXISTS (SELECT 1 FROM cities c WHERE c.province_id = p.id AND c.name = 'Iqaluit');
 INSERT INTO cities (province_id, name) SELECT p.id, 'Whitehorse' FROM provinces p WHERE p.code = 'YT' AND NOT EXISTS (SELECT 1 FROM cities c WHERE c.province_id = p.id AND c.name = 'Whitehorse');
@@ -97,7 +97,7 @@ SET @p2_4 = LAST_INSERT_ID();
 INSERT INTO product_options (product_id,type,name,price_delta) VALUES (@p2_1,'size','Grand format',1.00),(@p2_1,'topping','Éclats de chocolat',0.50);
 
 -- Crèmerie, galerie, horaires et menu
-INSERT INTO shops (owner_id,city_id,name,description,address,postal_code,timezone) VALUES (@owner, (SELECT c.id FROM cities c JOIN provinces p ON p.id=c.province_id WHERE p.code='QC' AND c.name='Laval'), 'Gelato des Rives', 'Gelatos onctueux, recettes inspirées de l’Italie et sorbets rafraîchissants.', '3 rue Démonstration (adresse fictive)', 'H7N 1A1', 'America/Toronto');
+INSERT INTO shops (owner_id,city_id,name,description,address,postal_code,timezone) VALUES (@owner, (SELECT c.id FROM cities c JOIN provinces p ON p.id=c.province_id WHERE p.code='QC' AND c.name='Laval'), 'Gelato des Rives', "Gelatos onctueux, recettes inspirées de l'Italie et sorbets rafraîchissants.", '3 rue Démonstration (adresse fictive)', 'H7N 1A1', 'America/Toronto');
 SET @s3 = LAST_INSERT_ID();
 INSERT INTO shop_categories (shop_id,category_id) VALUES (@s3,(SELECT id FROM categories WHERE slug='gelato')), (@s3,(SELECT id FROM categories WHERE slug='sorbet'));
 INSERT INTO shop_images (shop_id,image_url,alt_text,position) VALUES (@s3,'/public/assets/images/photo/cremerie/Rouge/Rouge1.webp','Photo illustrative 1 - Gelato des Rives',1), (@s3,'/public/assets/images/photo/cremerie/Rose/meumeu-Wide.webp','Photo illustrative 2 - Gelato des Rives',2), (@s3,'/public/assets/images/photo/cremerie/Rose/Rose3.webp','Photo illustrative 3 - Gelato des Rives',3);
@@ -260,10 +260,10 @@ INSERT INTO product_options (product_id,type,name,price_delta) VALUES (@p10_1,'s
 INSERT INTO reviews (user_id,shop_id,rating,comment) VALUES (@alice,@s1,5,'Une bonne découverte, je reviendrai.');
 INSERT INTO reviews (user_id,shop_id,rating,comment) VALUES (@benoit,@s1,4,'Des portions généreuses et une texture crémeuse.');
 INSERT INTO reviews (user_id,shop_id,rating,comment) VALUES (@alice,@s2,4,'Des portions généreuses et une texture crémeuse.');
-INSERT INTO reviews (user_id,shop_id,rating,comment) VALUES (@benoit,@s2,5,'Très bon dessert, un peu d’attente.');
-INSERT INTO reviews (user_id,shop_id,rating,comment) VALUES (@alice,@s3,3,'Très bon dessert, un peu d’attente.');
-INSERT INTO reviews (user_id,shop_id,rating,comment) VALUES (@benoit,@s3,4,'J’ai apprécié les choix proposés.');
-INSERT INTO reviews (user_id,shop_id,rating,comment) VALUES (@alice,@s4,5,'J’ai apprécié les choix proposés.');
+INSERT INTO reviews (user_id,shop_id,rating,comment) VALUES (@benoit,@s2,5,"Très bon dessert, un peu d'attente.");
+INSERT INTO reviews (user_id,shop_id,rating,comment) VALUES (@alice,@s3,3,"Très bon dessert, un peu d'attente.");
+INSERT INTO reviews (user_id,shop_id,rating,comment) VALUES (@benoit,@s3,4,"J'ai apprécié les choix proposés.");
+INSERT INTO reviews (user_id,shop_id,rating,comment) VALUES (@alice,@s4,5,"J'ai apprécié les choix proposés.");
 INSERT INTO reviews (user_id,shop_id,rating,comment) VALUES (@benoit,@s4,4,'Une expérience sympathique en famille.');
 INSERT INTO reviews (user_id,shop_id,rating,comment) VALUES (@alice,@s5,4,'Une expérience sympathique en famille.');
 INSERT INTO reviews (user_id,shop_id,rating,comment) VALUES (@benoit,@s5,5,'Un accueil agréable et de belles saveurs.');
@@ -272,9 +272,9 @@ INSERT INTO reviews (user_id,shop_id,rating,comment) VALUES (@benoit,@s6,3,'Une 
 INSERT INTO reviews (user_id,shop_id,rating,comment) VALUES (@alice,@s7,5,'Une bonne découverte, je reviendrai.');
 INSERT INTO reviews (user_id,shop_id,rating,comment) VALUES (@benoit,@s7,4,'Des portions généreuses et une texture crémeuse.');
 INSERT INTO reviews (user_id,shop_id,rating,comment) VALUES (@alice,@s8,4,'Des portions généreuses et une texture crémeuse.');
-INSERT INTO reviews (user_id,shop_id,rating,comment) VALUES (@benoit,@s8,3,'Très bon dessert, un peu d’attente.');
-INSERT INTO reviews (user_id,shop_id,rating,comment) VALUES (@alice,@s9,3,'Très bon dessert, un peu d’attente.');
-INSERT INTO reviews (user_id,shop_id,rating,comment) VALUES (@benoit,@s9,5,'J’ai apprécié les choix proposés.');
+INSERT INTO reviews (user_id,shop_id,rating,comment) VALUES (@benoit,@s8,3,"Très bon dessert, un peu d'attente.");
+INSERT INTO reviews (user_id,shop_id,rating,comment) VALUES (@alice,@s9,3,"Très bon dessert, un peu d'attente.");
+INSERT INTO reviews (user_id,shop_id,rating,comment) VALUES (@benoit,@s9,5,"J'ai apprécié les choix proposés.");
 INSERT INTO favorites (user_id,shop_id) VALUES (@alice,@s1),(@alice,@s3),(@alice,@s7),(@benoit,@s2),(@benoit,@s5);
 
 -- Commandes de démonstration

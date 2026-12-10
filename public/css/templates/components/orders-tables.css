@@ -1,0 +1,48 @@
+.account-orders__table-wrap {
+    overflow: auto;
+    border: 1px solid var(--color-secondary);
+    border-radius: 0.85rem;
+    background: var(--color-surface);
+}
+
+.account-orders__table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: clamp(0.8125rem, 2.2vw, 1rem);
+    overflow-wrap: anywhere;
+}
+
+.account-orders__table th,
+.account-orders__table td {
+    padding: clamp(0.375rem, 1.55vw, 0.9rem);
+    text-align: start;
+    vertical-align: middle;
+}
+
+.account-orders__table thead {
+    background: var(--color-secondary);
+}
+
+.account-orders__table tbody tr + tr {
+    border-block-start: 1px solid var(--color-secondary);
+}
+
+.account-orders__shop {
+    display: block;
+    font-weight: 400;
+}
+
+.account-orders__table .account-orders__statuses {
+    gap: 0.25rem;
+    margin: 0;
+}
+
+.account-orders__table .order-status {
+    padding: 0.22em 0.5em;
+    font-size: 0.875em;
+    line-height: 1.25;
+}
+
+.account-orders__amount {
+    white-space: nowrap;
+}

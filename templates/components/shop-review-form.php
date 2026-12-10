@@ -45,7 +45,7 @@
             placeholder="Partage ton expérience…"
             required></textarea>
 
-        <button type="submit" class="btn btn-primary">Publier l’avis</button>
+        <button type="submit" class="btn btn-primary">Publier l'avis</button>
     </form>
     {% endif %}
 </section>
