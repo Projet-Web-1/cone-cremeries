@@ -9,6 +9,7 @@ use App\Models\City;
 use App\Models\Province;
 use App\Providers\Csrf;
 use App\Providers\Validator;
+use App\Models\Category;
 
 class OwnerShopController
 {
@@ -73,6 +74,8 @@ class OwnerShopController
             'provinces' => (new Province())->select('name'),
             'citiesByProvince' => $citiesByProvince,
             'csrfToken' => Csrf::token(),
+            'categories' => (new Category())->select('name'),
+            'selectedCategoryIds' => [],
         ], $extra));
     }
     public function store(array $data = []): void
@@ -95,12 +98,18 @@ class OwnerShopController
             $this->showCreateError($exception->getMessage());
             return;
         }
-
+        $form['categoryIds'];
         $fields = $form['fields'];
         $imageUrls = $form['imageUrls'];
 
         try {
-            (new Shop())->createOwnedShop($ownerId, $fields, $imageUrls, $form['imageAltTexts']);
+            (new Shop())->createOwnedShop(
+                $ownerId,
+                $fields,
+                $imageUrls,
+                $form['imageAltTexts'],
+                $form['categoryIds']
+            );
         } catch (\DomainException) {
             http_response_code(403);
             View::render('error', ['status' => 403]);
@@ -138,6 +147,7 @@ class OwnerShopController
             'formShop' => $shop,
             'imageUrls' => array_column($images, 'image_url'),
             'imageAltTexts' => array_column($images, 'alt_text'),
+            'selectedCategoryIds' => $model->findCategoryIds($shopId),
         ]);
     }
 
@@ -199,12 +209,25 @@ class OwnerShopController
                 'submittedImageAltTexts' => is_array($data['image_alts'] ?? null)
                     ? array_filter($data['image_alts'], 'is_string')
                     : [],
+                'selectedCategoryIds' => is_array($data['category_ids'] ?? null)
+                    ? array_map(
+                        static fn($value): ?int => Validator::positiveInt($value),
+                        $data['category_ids']
+                    )
+                    : [],
             ]);
             return;
         }
 
         try {
-            $model->updateManagedShop($shopId, $ownerId, $form['fields'], $form['imageUrls'], $form['imageAltTexts']);
+            $model->updateManagedShop(
+                $shopId,
+                $ownerId,
+                $form['fields'],
+                $form['imageUrls'],
+                $form['imageAltTexts'],
+                $form['categoryIds']
+            );
         } catch (\DomainException) {
             http_response_code(404);
             View::render('error', ['status' => 404]);
@@ -347,6 +370,36 @@ class OwnerShopController
         $fields['city_id'] = $cityId;
         $fields['postal_code'] = substr($postalCode, 0, 3) . ' ' . substr($postalCode, 3);
 
-        return ['fields' => $fields, 'imageUrls' => $imageUrls, 'imageAltTexts' => $imageAltTexts];
+        $categoryIds = null;
+
+        if (($data['categories_present'] ?? null) === '1') {
+            $submittedCategories = $data['category_ids'] ?? [];
+
+            if (!is_array($submittedCategories)) {
+                throw new \InvalidArgumentException('Sélectionne des catégories valides.');
+            }
+
+            $availableIds = array_map('intval', array_column((new Category())->select('name'), 'id'));
+            $categoryIds = [];
+
+            foreach ($submittedCategories as $value) {
+                $categoryId = Validator::positiveInt($value);
+
+                if ($categoryId === null || !in_array($categoryId, $availableIds, true)) {
+                    throw new \InvalidArgumentException('Une catégorie sélectionnée est introuvable.');
+                }
+
+                $categoryIds[$categoryId] = $categoryId;
+            }
+
+            $categoryIds = array_values($categoryIds);
+        }
+
+        return [
+            'fields' => $fields,
+            'imageUrls' => $imageUrls,
+            'imageAltTexts' => $imageAltTexts,
+            'categoryIds' => $categoryIds,
+        ];
     }
 }

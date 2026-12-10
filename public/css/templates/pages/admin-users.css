@@ -93,3 +93,78 @@
     justify-content: flex-end;
     gap: 0.5rem;
 }
+.admin-categories__layout {
+    display: grid;
+    gap: 1.25rem;
+    align-items: start;
+}
+
+.admin-categories td {
+    overflow-wrap: anywhere;
+}
+
+.admin-categories__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.admin-categories__actions summary {
+    cursor: pointer;
+    list-style: none;
+}
+
+.admin-categories__actions summary::-webkit-details-marker {
+    display: none;
+}
+
+.admin-categories__actions details[open] {
+    flex-basis: 100%;
+}
+
+.admin-categories__actions details form {
+    display: grid;
+    gap: 0.75rem;
+    margin-block-start: 0.75rem;
+}
+
+.admin-categories__add {
+    display: grid;
+    gap: 0.875rem;
+    padding: 1rem;
+    border: 1px solid var(--color-secondary);
+    border-radius: 1rem;
+    background: var(--color-surface);
+}
+
+.admin-categories__add h2 {
+    margin: 0;
+    font-size: 1.25rem;
+}
+
+.admin-categories label {
+    display: grid;
+    gap: 0.375rem;
+}
+
+.admin-categories input[type="text"] {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    padding: 0.625rem 0.75rem;
+    border: 1px solid var(--color-secondary);
+    border-radius: 0.5rem;
+    background: var(--color-bg);
+    color: var(--color-text);
+    font: inherit;
+}
+
+.admin-categories__add > button {
+    justify-self: start;
+}
+
+@media (min-width: 62rem) {
+    .admin-categories__layout {
+        grid-template-columns: minmax(0, 2.4fr) minmax(16rem, 1fr);
+    }
+}

@@ -20,6 +20,7 @@
             </div>
         </div>
     </footer>
+    {% include 'components/management-panel.php' %}
     </body>
 
     </html>
