@@ -14,7 +14,6 @@
         {% if managementRole == 'admin' %}
         <a href="{{ base }}/admin/categories">Gérer les catégories</a>
         <a href="{{ base }}/admin/cremeries">Gérer les crèmeries</a>
-
         <a href="{{ base }}/admin/utilisateurs">Gérer les utilisateurs</a>
         {% else %}
         <a href="{{ base }}/mes-cremeries">Mes crèmeries</a>
