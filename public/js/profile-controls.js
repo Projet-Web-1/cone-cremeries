@@ -114,5 +114,36 @@ if (typeof document !== 'undefined') {
             history.replaceState(null, '', '#' + link.dataset.profileNav);
         });
         window.addEventListener('hashchange', () => activate(location.hash.slice(1)));
+
+        // Amélioration progressive : le formulaire reste utilisable sans JavaScript.
+        const confirmation = workspace.querySelector('[data-delete-confirmation]');
+        if (confirmation && typeof HTMLDialogElement !== 'undefined' && typeof HTMLDialogElement.prototype.showModal === 'function') {
+            const details = confirmation.querySelector('details');
+            const form = details.querySelector('form');
+            const showOnError = details.open;
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'btn profile-settings__danger profile-settings__delete-toggle';
+            button.textContent = 'Supprimer mon compte';
+            button.setAttribute('aria-haspopup', 'dialog');
+            const dialog = document.createElement('dialog');
+            dialog.className = 'profile-delete-dialog';
+            dialog.id = 'profile-delete-dialog';
+            dialog.setAttribute('aria-labelledby', 'profile-delete-confirm-title');
+            button.setAttribute('aria-controls', dialog.id);
+            dialog.append(form);
+            details.replaceWith(button, dialog);
+            const password = form.elements.current_password;
+            const cancel = form.querySelector('.profile-settings__delete-actions a');
+            button.addEventListener('click', () => { dialog.showModal(); password.focus(); });
+            cancel.addEventListener('click', event => { event.preventDefault(); dialog.close(); });
+            dialog.addEventListener('close', () => {
+                const eye = form.querySelector('[data-password-toggle]');
+                if (password.type === 'text') eye?.click();
+                password.value = '';
+                button.focus();
+            });
+            if (showOnError) { dialog.showModal(); password.focus(); }
+        }
     }
 }

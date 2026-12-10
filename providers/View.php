@@ -16,6 +16,16 @@ class View
         $twig = new Environment($loader);
         $twig->addGlobal('asset', ASSET);
         $twig->addGlobal('base', BASE);
+        $activeMenu = match ($template) {
+            'profile', 'profile-edit' => 'profile',
+            'account-orders', 'account-order-detail' => 'orders',
+            'favorites' => 'favorites',
+            'owned-shops', 'owner-shop-create', 'owner-shop-edit' => 'shops',
+            'login' => 'login',
+            'register' => 'register',
+            default => '',
+        };
+        $twig->addGlobal('activeMenu', $activeMenu);
         $currentUser = $template === 'error' && ($data['status'] ?? null) === 500
             ? null : Auth::user();
         $isAuthenticated = $currentUser !== null;

@@ -72,3 +72,27 @@
     white-space: normal;
     text-align: center;
 }
+
+/* Fenêtre native : focus, Échap et arrière-plan inactif gérés par le navigateur. */
+.profile-delete-dialog {
+    box-sizing: border-box;
+    inline-size: min(30rem, calc(100% - 2rem));
+    max-block-size: calc(100% - 2rem);
+    overflow: auto;
+    margin: auto;
+    padding: clamp(1rem, 4vw, 1.75rem);
+    border: 1px solid var(--color-secondary);
+    border-radius: 1.25rem;
+    background: var(--color-surface);
+    color: var(--color-text);
+}
+.profile-delete-dialog::backdrop { background: rgb(0 0 0 / 55%); }
+.profile-delete-dialog .profile-settings__confirmation { margin: 0; }
+.profile-delete-dialog .profile-settings__confirmation h3 { margin: 0; }
+@media (prefers-reduced-motion: no-preference) {
+    .profile-delete-dialog[open] { animation: profile-dialog-in .18s ease-out; }
+    @keyframes profile-dialog-in {
+        from { opacity: 0; transform: translateY(.35rem); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+}
