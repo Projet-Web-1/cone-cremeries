@@ -171,3 +171,37 @@
     align-items: flex-start;
     gap: 0.75rem;
 }
+.shop-archive-confirmation[open] > form {
+    margin-block-start: 1rem;
+}
+
+.shop-archive-dialog {
+    box-sizing: border-box;
+    width: min(100% - 2rem, 30rem);
+    max-height: calc(100% - 2rem);
+    overflow: auto;
+    margin: auto;
+    padding: clamp(1rem, 4vw, 1.75rem);
+    border: 1px solid var(--color-secondary);
+    border-radius: 1rem;
+    background: var(--color-surface);
+    color: var(--color-text);
+}
+
+.shop-archive-dialog::backdrop {
+    background: rgb(0 0 0 / 60%);
+}
+
+.shop-archive-dialog h2 {
+    margin: 0;
+    font-size: 1.5rem;
+    overflow-wrap: anywhere;
+}
+
+.shop-archive-dialog__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-block-start: 1.25rem;
+}

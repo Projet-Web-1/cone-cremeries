@@ -14,7 +14,7 @@
                 action="{{ base }}/mon-profil/supprimer"
                 class="profile-edit-form profile-settings__confirmation"
                 aria-labelledby="profile-delete-confirm-title">
-                <h3 id="profile-delete-confirm-title">Supprimer mon compte ?</h3>
+                <h3 id="profile-delete-confirm-title">Supprimer mon compte?</h3>
                 <p>Cette action est définitive.</p>
 
                 <input type="hidden" name="csrf_token" value="{{ csrfToken }}">

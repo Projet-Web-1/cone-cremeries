@@ -48,19 +48,12 @@
         <a href="{{ base }}/mes-cremeries/{{ shop.id }}/modifier" class="btn btn-primary">
             Modifier la crèmerie
         </a>
-        <details class="shop-owner-actions__archive">
-            <summary class="btn btn-outline">Archiver la crèmerie</summary>
-
-            <form method="post" action="{{ base }}/mes-cremeries/{{ shop.id }}/archiver">
-                <input type="hidden" name="csrf_token" value="{{ archiveCsrfToken }}">
-
-                <p>Après l'archivage, cette crèmerie ne sera plus visible dans le répertoire public.</p>
-
-                <button type="submit" class="btn btn-primary">
-                    Confirmer l'archivage
-                </button>
-            </form>
-        </details>
+        {% include 'components/shop-archive-confirmation.php' with {
+    shop: shop,
+    base: base,
+    asset: asset,
+    archiveCsrfToken: archiveCsrfToken
+} only %}
     </div>
 
     {% endif %}
