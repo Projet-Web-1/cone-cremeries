@@ -73,25 +73,27 @@
         <div class="owner-shop-form__image">
             <h3>{{ position == 1 ? 'Image 1 — Principale' : 'Image ' ~ position }}</h3>
 
-            {% if imageUrl %}
-            <img class="owner-shop-form__image-preview"
-                src="{{ imageUrl }}"
+            <image-preview data-preview-alt="Aperçu de l'image {{ position }}">
+                <label for="shop-image-{{ position }}">
+                    URL de l'image{{ position > 1 ? ' (facultative)' : '' }}
+                </label>
 
-                alt="Aperçu de l'image {{ position }}"
-                loading="lazy">
-            {% else %}
-            <p>Aucune image enregistrée.</p>
-            {% endif %}
+                <input type="url"
+                    id="shop-image-{{ position }}"
+                    name="image_urls[]"
+                    value="{{ submittedImageUrls is defined ? submittedImageUrls[position - 1] : imageUrl }}"
+                    aria-describedby="shop-image-status-{{ position }}"
+                    maxlength="2048"
+                    {% if position == 1 %}required{% endif %}>
 
-            <label for="shop-image-{{ position }}">
-                URL de l'image{{ position > 1 ? ' (facultative)' : '' }}
-            </label>
-            <input type="url"
-                id="shop-image-{{ position }}"
-                name="image_urls[]"
-                value="{{ submittedImageUrls is defined ? submittedImageUrls[position - 1] : imageUrl }}"
-                maxlength="2048"
-                {% if position == 1 %}required{% endif %}>
+                <p id="shop-image-status-{{ position }}" data-image-status role="status"></p>
+
+                <div class="owner-shop-form__image-preview" data-image-preview>
+                    {% if imageUrl %}
+                    <img src="{{ imageUrl }}" alt="Aperçu de l'image {{ position }}" loading="lazy">
+                    {% endif %}
+                </div>
+            </image-preview>
             {% set index = position - 1 %}
             {% set savedAlt = imageAltTexts[index] ?? null %}
             {% set savedKind = savedAlt is null
@@ -137,4 +139,5 @@
         {{ formShop is defined ? 'Enregistrer les modifications' : 'Ajouter la crèmerie' }}
     </button>
 </form>
+<script type="module" src="{{ asset }}/js/image-preview.js"></script>
 <script type="module" src="{{ asset }}/js/owner-shop-image-alt.js"></script>
