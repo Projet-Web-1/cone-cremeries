@@ -47,6 +47,9 @@ composer install
 2. Copier le fichier `config.example.php`.
 3. Renommer la copie en `config.local.php`.
 4. Modifier les paramètres de connexion selon votre environnement MySQL.
+5. Sur une base neuve, importer `database/seed.sql` (données fictives).
+
+Pour une base existante : vérifier `SHOW COLUMNS FROM shop_images LIKE 'alt_text';`. Si la colonne est absente, exécuter `database/seedAdd.sql` une seule fois, après sauvegarde. Ne pas rejouer le schéma complet ni le seed sur une base déjà peuplée.
 
 ```php
 <?php
@@ -139,7 +142,7 @@ Cette API réutilise la méthode search() du modèle Shop, également utilisée 
 ## Déploiement de démonstration (WebDev)
 
 - Installer les dépendances PHP (`composer install --no-dev --optimize-autoloader`).
-- Utiliser la base MySQL attribuée par l'hébergeur : adapter uniquement la copie d'import de schema.sql (CREATE DATABASE et USE selon les droits), puis importer seed.sql une seule fois sur une base vide.
+- Utiliser la base MySQL attribuée par l'hébergeur : adapter uniquement la copie d'import de schema.sql (CREATE DATABASE et USE selon les droits), puis importer seed.sql une seule fois sur une base vide. Pour une base existante, appliquer seulement les migrations nécessaires et utiliser un import de démonstration séparé après sauvegarde ; ne pas écraser de données réelles.
 - Créer config.local.php hors Git, avec le DSN et les identifiants attribués. Ajouter la clé facultative `base` (par exemple `/cone` si le site est accessible à `/cone/`, ou `''` si le site est à la racine du domaine).
 - Ne pas publier les données de démonstration sur un service réel. Les comptes fictifs doivent rester non utilisables pour une authentification publique.
 - Vérifier les accès HTTP : `/database/schema.sql`, `/database/seed.sql`, `/config.local.php`, `/.git/config` et `/vendor/` doivent être refusés. Ne pas considérer le déploiement comme validé si ces fichiers sont accessibles.
@@ -154,5 +157,5 @@ Cette API réutilise la méthode search() du modèle Shop, également utilisée 
 
 - `GET /account/orders` et `GET /account/orders/{id}` : client actif uniquement.
 - Une commande étrangère ou inexistante renvoie 404. Les prix proviennent des instantanés historiques ; le total avant taxes est calculé avec les suppléments unitaires.
-- Sur une BDD de démonstration déjà peuplée, exécuter `php database/seed-sprint2.php --demo` **une seule fois**. Le script transactionnel ajoute quatre comptes fictifs avec des mots de passe aléatoires affichés uniquement en CLI, trois commandes et leurs lignes. Il ne supprime aucune donnée et ne doit pas être exécuté sur une BDD réelle. Conserver les identifiants hors du dépôt.
+- Le fichier `database/seed.sql` contient les dix crèmeries, six comptes fictifs et trois commandes. L’importer une seule fois sur une base de démonstration sans données métier. Les identifiants de test sont transmis séparément, hors du dépôt.
 - `php tests/sprint2-orders.php` valide les requêtes sur cette BDD ; tester ensuite les routes dans le navigateur avec chaque compte (visiteur, client, propriétaire).

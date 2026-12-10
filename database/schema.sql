@@ -143,6 +143,7 @@ CREATE TABLE shop_images (
     id               INT UNSIGNED                    NOT NULL AUTO_INCREMENT COMMENT 'Identifiant technique unique.',
     shop_id          INT UNSIGNED                    NOT NULL COMMENT "Crèmerie à laquelle appartient l'image.",
     image_url        VARCHAR(2048)                   NOT NULL COMMENT "Adresse HTTP(S) de l'image.",
+    alt_text         VARCHAR(255)                   NULL DEFAULT NULL COMMENT "Description accessible de la photo.",
     position         TINYINT UNSIGNED                NOT NULL COMMENT "Ordre de 1 à 3 ; la position 1 correspond à l'image principale.",
     PRIMARY KEY (id),
     UNIQUE KEY uq_shop_images_position (shop_id, position),
