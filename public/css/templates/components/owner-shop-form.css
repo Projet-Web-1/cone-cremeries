@@ -187,3 +187,19 @@
     padding: 0;
     accent-color: var(--color-primary);
 }
+.owner-shop-form image-preview {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.375rem;
+    min-width: 0;
+}
+
+.owner-shop-form image-preview [data-image-preview] img {
+    display: block;
+    width: min(100%, 16rem);
+    height: auto;
+    max-height: 10rem;
+    object-fit: contain;
+    object-position: left center;
+    border-radius: 0.75rem;
+}
