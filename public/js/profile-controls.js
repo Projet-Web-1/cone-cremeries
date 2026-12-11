@@ -62,7 +62,7 @@ if (typeof document !== 'undefined') {
         const city = form.elements.city_id;
         const status = form.querySelector('[data-city-status]');
         const retry = form.querySelector('[data-city-retry]');
-        const submit = form.querySelector('button[type="submit"]');
+        const submit = form.elements.namedItem('profile-save');
         let request;
         function syncValidity() { city.required = !!province.value; }
         async function loadCities() {
@@ -114,5 +114,80 @@ if (typeof document !== 'undefined') {
             history.replaceState(null, '', '#' + link.dataset.profileNav);
         });
         window.addEventListener('hashchange', () => activate(location.hash.slice(1)));
+
+        // Amélioration progressive : le formulaire reste utilisable sans JavaScript.
+        const confirmation = workspace.querySelector('[data-delete-confirmation]');
+        if (confirmation && typeof HTMLDialogElement !== 'undefined' && typeof HTMLDialogElement.prototype.showModal === 'function') {
+            const details = confirmation.querySelector('details');
+            const form = details.querySelector('form');
+            const showOnError = details.open;
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'btn btn-danger profile-settings__danger profile-settings__delete-toggle';
+            button.textContent = 'Supprimer mon compte';
+            button.setAttribute('aria-haspopup', 'dialog');
+            const dialog = document.createElement('dialog');
+            dialog.className = 'profile-delete-dialog';
+            dialog.id = 'profile-delete-dialog';
+            dialog.setAttribute('aria-labelledby', 'profile-delete-confirm-title');
+            button.setAttribute('aria-controls', dialog.id);
+            dialog.append(form);
+            details.replaceWith(button, dialog);
+            const password = form.elements.current_password;
+            const cancel = form.querySelector('.profile-settings__delete-actions a');
+            button.addEventListener('click', () => { dialog.showModal(); password.focus(); });
+            cancel.addEventListener('click', event => { event.preventDefault(); dialog.close(); });
+            dialog.addEventListener('close', () => {
+                const eye = form.querySelector('[data-password-toggle]');
+                if (password.type === 'text') eye?.click();
+                password.value = '';
+                button.focus();
+            });
+            if (showOnError) { dialog.showModal(); password.focus(); }
+        }
+    }
+}
+
+// Réutilisation du masque postal et de l'API des villes dans la gestion des crèmeries.
+if (typeof document !== 'undefined') {
+    const form = document.querySelector('[data-owner-shop-form]');
+    if (form) {
+        bindFormat(form.elements.postal_code, postalChars, formatPostal, 6, 'Entre un code postal au format A1A 1A1.');
+        const province = form.elements.province_id;
+        const city = form.elements.city_id;
+        const status = form.querySelector('[data-owner-city-status]');
+        const retry = form.querySelector('[data-owner-city-retry]');
+        const submit = form.querySelector('button[type="submit"]');
+        let request;
+        async function loadCities(keep = '') {
+            request?.abort();
+            const current = new AbortController(); request = current;
+            city.replaceChildren(new Option('Choisir une ville', ''));
+            city.disabled = submit.disabled = true;
+            status.hidden = retry.hidden = true;
+            if (!province.value) { submit.disabled = false; city.disabled = false; return; }
+            status.textContent = 'Chargement des villes…'; status.hidden = false;
+            try {
+                const response = await fetch(form.dataset.citiesUrl, {method: 'POST', body: new URLSearchParams({province_id: province.value}), signal: current.signal});
+                if (!response.ok) throw new Error('HTTP ' + response.status);
+                const cities = await response.json();
+                if (!Array.isArray(cities) || !cities.every(item => item && /^\d+$/.test(String(item.id)) && typeof item.name === 'string')) throw new Error('Réponse invalide');
+                if (request !== current) return;
+                for (const item of cities) city.add(new Option(item.name, String(item.id)));
+                city.value = keep;
+                if (city.selectedIndex < 0) city.value = '';
+                city.disabled = submit.disabled = false;
+                status.hidden = true;
+                if (!cities.length) { status.textContent = 'Aucune ville disponible.'; status.hidden = false; }
+            } catch (error) {
+                if (request !== current || error.name === 'AbortError') return;
+                status.textContent = 'Impossible de charger les villes.'; status.hidden = retry.hidden = false;
+            }
+        }
+        province.addEventListener('change', () => loadCities());
+        retry.addEventListener('click', () => loadCities());
+        // En édition, conserver la ville actuelle lors du premier chargement.
+        if (province.value) loadCities(city.value);
+        else { city.replaceChildren(new Option('Choisir une ville', '')); }
     }
 }

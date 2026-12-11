@@ -203,3 +203,11 @@
     object-position: left center;
     border-radius: 0.75rem;
 }
+.owner-shop-form [data-image-row][hidden],
+.owner-shop-form [data-add-image][hidden],
+.owner-shop-form [data-remove-image][hidden] { display: none; }
+.owner-shop-form [data-image-preview]:empty { display: none; }
+.owner-shop-form [data-image-status]:empty { display: none; }
+.owner-shop-form [data-image-preview] { aspect-ratio: auto; }
+.owner-shop-form [data-image-row] + [data-image-row] { border-top: 1px solid var(--color-secondary); padding-top: 1rem; }
+.owner-shop-form [data-remove-image], .owner-shop-form [data-add-image] { justify-self: start; }

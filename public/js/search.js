@@ -86,6 +86,30 @@ function card(shop) {
         description,
         link,
     );
+    if (shop.is_owned) article.append(element('span', 'cremerie-card__owned', 'Ma crèmerie'));
+    if ((shop.can_favorite || shop.is_favorite) && form.dataset.favoriteToken) {
+        const favorite = element('form', 'cremerie-card__favorite');
+        favorite.method = 'post';
+        favorite.dataset.favoriteForm = '';
+        favorite.dataset.owned = shop.is_owned ? '1' : '0';
+        favorite.dataset.shopId = shop.id;
+        favorite.dataset.favorite = shop.is_favorite ? '1' : '0';
+        favorite.dataset.favoriteBase = href + '/favoris/';
+        favorite.action = favorite.dataset.favoriteBase + (shop.is_favorite ? 'retirer' : 'ajouter');
+        const token = document.createElement('input');
+        token.type = 'hidden'; token.name = 'csrf_token'; token.value = form.dataset.favoriteToken;
+        const button = element('button', 'btn btn-outline');
+        button.type = 'submit';
+        const label = shop.is_favorite ? 'Retirer des favoris' : 'Ajouter aux favoris';
+        button.setAttribute('aria-label', label);
+        button.setAttribute('aria-pressed', String(Boolean(shop.is_favorite)));
+        const heart = document.createElement('img');
+        heart.alt = ''; heart.width = heart.height = 20;
+        heart.dataset.themeSrcLight = form.dataset.heartRoot + (shop.is_favorite ? 'heart_actif.svg' : 'heart_clair.svg');
+        heart.dataset.themeSrcDark = form.dataset.heartRoot + (shop.is_favorite ? 'heart_actif.svg' : 'heart_sombre.svg');
+        heart.src = document.documentElement.dataset.theme === 'dark' ? heart.dataset.themeSrcDark : heart.dataset.themeSrcLight;
+        button.append(heart); favorite.append(token, button); article.append(favorite);
+    }
     article.append(imageLink, content);
     return article;
 }

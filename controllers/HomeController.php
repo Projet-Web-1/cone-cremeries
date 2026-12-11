@@ -18,7 +18,7 @@ class HomeController
 
         try {
             $filters = Shop::normalizeFilters($data);
-            $results = $shop->search($data);
+            $results = $shop->search($data, \App\Providers\Auth::user());
         } catch (InvalidArgumentException $exception) {
             http_response_code(400);
 

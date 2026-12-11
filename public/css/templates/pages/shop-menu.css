@@ -180,3 +180,18 @@
         gap: var(--space-4);
     }
 }
+
+
+/* Le menu conserve sa structure et ses dimensions pendant la requête. */
+.menu-filter-status {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+.menu-product-grid[aria-busy="true"] { opacity: .65; }
+@media (prefers-reduced-motion: no-preference) {
+    .menu-product-grid { transition: opacity .16s ease; }
+}

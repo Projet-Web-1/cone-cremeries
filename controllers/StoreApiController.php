@@ -19,7 +19,8 @@ class StoreApiController
             $shop = new Shop();
 
             // Récupérer les crèmeries selon les critères GET.
-            $shops = $shop->search($data);
+            header('Cache-Control: private, no-store');
+            $shops = $shop->search($data, \App\Providers\Auth::user());
 
             // Transformer le tableau PHP en JSON.
             $json = json_encode(

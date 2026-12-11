@@ -28,6 +28,8 @@
 
 @import url('./templates/pages/profile-workspace.css');
 @import url('./templates/pages/account-orders.css');
+@import url("templates/components/shop-interactions.css");
+@import url("templates/components/toast.css");
 
 /* === RESET GLOBAL === */
 *,

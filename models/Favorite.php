@@ -4,6 +4,13 @@ namespace App\Models;
 
 class Favorite extends CRUD
 {
+    public function idsForUser(int $userId): array
+    {
+        $statement = $this->prepare('SELECT shop_id FROM favorites WHERE user_id = :id');
+        $statement->execute(['id' => $userId]);
+        return array_map('intval', $statement->fetchAll(\PDO::FETCH_COLUMN));
+    }
+
     public function existsForUser(int $userId, int $shopId): bool
     {
         $statement = $this->prepare(

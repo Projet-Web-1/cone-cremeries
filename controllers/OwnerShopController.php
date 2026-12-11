@@ -116,6 +116,7 @@ class OwnerShopController
             return;
         }
 
+        View::notify('Crèmerie créée.');
         View::redirect('mes-cremeries');
     }
 
@@ -234,6 +235,7 @@ class OwnerShopController
             return;
         }
 
+        View::notify('Crèmerie modifiée.');
         if (($shop['deleted_at'] ?? null) !== null) {
             View::redirect('mes-cremeries/' . $shopId . '/modifier');
             return;
@@ -267,6 +269,7 @@ class OwnerShopController
         }
 
         $role = \App\Providers\Auth::user()['role'] ?? null;
+        View::notify('Crèmerie archivée.');
         View::redirect($role === 'admin' ? 'admin/cremeries' : 'mes-cremeries');
     }
 
@@ -277,6 +280,22 @@ class OwnerShopController
      * @throws \InvalidArgumentException Si une donnée du formulaire est invalide.
      *
      */
+    private function validImageUrl(string $url): bool
+    {
+        if (filter_var($url, FILTER_VALIDATE_URL) !== false
+            && in_array(strtolower((string) parse_url($url, PHP_URL_SCHEME)), ['http', 'https'], true)) {
+            return true;
+        }
+        // Les images de démonstration sont des fichiers publics du projet.
+        if (!preg_match('~\A/public/assets/images/[a-zA-Z0-9_./ -]+\.(?:webp|jpe?g|png|gif)\z~i', $url)) {
+            return false;
+        }
+        $root = realpath(__DIR__ . '/../public/assets/images');
+        $file = realpath(__DIR__ . '/..' . $url);
+        return $root !== false && $file !== false && is_file($file)
+            && str_starts_with($file, $root . DIRECTORY_SEPARATOR);
+    }
+
     private function validateShopForm(array $data): array
     {
         $fields = [];
@@ -303,7 +322,7 @@ class OwnerShopController
 
         $postalCode = strtoupper(str_replace(' ', '', $fields['postal_code']));
 
-        if (!preg_match('/\A[A-Z][0-9][A-Z][0-9][A-Z][0-9]\z/', $postalCode)) {
+        if (!preg_match('/\A[ABCEGHJKLMNPRSTVWXYZ][0-9][ABCEGHJKLMNPRSTVWXYZ][0-9][ABCEGHJKLMNPRSTVWXYZ][0-9]\z/', $postalCode)) {
             throw new \InvalidArgumentException('Entre un code postal au format A1A 1A1.');
         }
 
@@ -337,11 +356,10 @@ class OwnerShopController
 
             if (
                 $url === null || strlen($url) > 2048
-                || filter_var($url, FILTER_VALIDATE_URL) === false
-                || !in_array(strtolower((string) parse_url($url, PHP_URL_SCHEME)), ['http', 'https'], true)
+                || !$this->validImageUrl($url)
             ) {
                 throw new \InvalidArgumentException(
-                    'Chaque image doit avoir une adresse HTTP ou HTTPS valide.'
+                    'Chaque image doit avoir une URL HTTP(S) valide ou un chemin vers une image du projet.'
                 );
             }
             $kind = $imageKinds[$index] ?? null;

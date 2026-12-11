@@ -12,5 +12,7 @@
 
     <h1 id="owner-shop-edit-title">Modifier une crèmerie</h1>
 
+    <a href="{{ base }}/mes-cremeries/{{ formShop.id }}/categories-menu" class="btn btn-outline">Gérer les catégories du menu</a>
+
     {% include 'components/owner-shop-form.php' %}
 </section>

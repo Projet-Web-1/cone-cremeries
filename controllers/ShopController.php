@@ -54,6 +54,8 @@ class ShopController
                         ? array_sum(array_column($reviews, 'rating')) / $reviewCount
                         : null,
                     'hasReview' => $hasReview,
+                    'canInteractWithShop' => $currentUser !== null
+                        && Auth::canInteractWithShop($currentUser, (int) $shop['owner_id']),
                     'reviewError' => $reviewError,
                     'reviewCsrfToken' => $currentUser !== null ? Csrf::token() : null,
                     'isFavorite' => $isFavorite,

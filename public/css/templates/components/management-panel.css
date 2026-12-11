@@ -60,6 +60,37 @@
 }
 
 .management-panel__nav a:hover,
-.management-panel__nav a:focus-visible {
+.management-panel__nav a:focus-visible,
+.management-panel__nav a[aria-current] {
     background: var(--color-secondary);
+}
+
+/* Bouton compact, extensible et déplaçable. */
+.management-panel__toggle {
+    box-sizing: border-box;
+    inline-size: 3.25rem;
+    block-size: 3.25rem;
+    padding-inline: 0;
+    justify-content: center;
+    touch-action: none;
+    user-select: none;
+    box-shadow: 0 .3rem 1rem rgb(0 0 0 / 18%);
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+.management-panel__toggle svg { flex: none; transition: transform .35s ease; }
+.management-panel[open] .management-panel__toggle svg { transform: rotate(45deg); }
+.management-panel .management-panel__open-label,
+.management-panel .management-panel__close-label { display: none; }
+.management-panel[data-dragging] .management-panel__toggle { cursor: grabbing; transition: none; }
+.management-panel[data-right] .management-panel__nav { inset-inline-start: auto; inset-inline-end: 0; }
+.management-panel[data-down] .management-panel__nav { inset-block-end: auto; inset-block-start: calc(100% + .5rem); }
+.management-panel__nav { inset-block-end: calc(100% + .5rem); }
+.management-panel__nav::before { content: ''; position: absolute; inset-inline: 0; block-size: .5rem; inset-block-start: 100%; }
+.management-panel[data-down] .management-panel__nav::before { inset-block-start: auto; inset-block-end: 100%; }
+@media (prefers-reduced-motion: no-preference) {
+    .management-panel[open] .management-panel__nav { animation: management-in .2s ease-out; }
+    @keyframes management-in { from { opacity: 0; transform: translateY(.3rem); } to { opacity: 1; transform: translateY(0); } }
+}
+@media (prefers-reduced-motion: reduce) {
+    .management-panel__toggle, .management-panel__toggle svg { transition: none; }
 }

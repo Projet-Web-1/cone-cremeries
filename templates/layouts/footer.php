@@ -21,6 +21,9 @@
         </div>
     </footer>
     {% include 'components/management-panel.php' %}
+    {% if toastMessage %}<p role="status" data-toast-success>{{ toastMessage }}</p>{% endif %}
+    <div class="toast-region" data-toast-region aria-label="Notifications"></div>
+    <script type="module" src="{{ asset }}/js/shop-interactions.js"></script>
     </body>
 
     </html>

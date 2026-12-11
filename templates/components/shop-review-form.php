@@ -10,6 +10,8 @@
     <a href="{{ base }}/se-connecter" class="btn btn-outline">
         Se connecter pour laisser un avis
     </a>
+    {% elseif not canInteractWithShop %}
+    <p>Tu ne peux pas publier un avis sur ta propre crèmerie.</p>
     {% elseif hasReview %}
     {% if not reviewError %}
     <p>Tu as déjà publié un avis sur cette crèmerie.</p>

@@ -107,6 +107,7 @@ class AuthController
         $_SESSION['user_role'] = $user['role'];
         unset($_SESSION['csrf_token']);
 
+        View::notify('Connexion réussie.');
         View::redirect('');
     }
 
@@ -220,6 +221,7 @@ class AuthController
             return;
         }
 
+        View::notify('Compte créé. Tu peux te connecter.');
         View::redirect('se-connecter');
     }
 
