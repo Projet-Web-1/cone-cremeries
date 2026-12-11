@@ -26,13 +26,19 @@ export function toast(text, error = false) {
     message.append(title, body);
 
     let timer;
-    const dismiss = () => { clearTimeout(timer); item.remove(); };
+    const dismiss = () => {
+        clearTimeout(timer);
+        if (item.classList.contains('is-closing')) return;
+        item.classList.add('is-closing');
+        setTimeout(() => item.remove(), 250);
+    };
     const pause = () => clearTimeout(timer);
     const resume = () => {
         clearTimeout(timer);
         if (!error && !item.matches(':hover, :focus-within')) {
-            timer = setTimeout(dismiss, 5000);
+            timer = setTimeout(dismiss, 4000);
         }
+        if (item.classList.contains('is-closing')) return;
     };
     close.addEventListener('click', dismiss);
     item.addEventListener('pointerenter', pause);
