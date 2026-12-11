@@ -223,7 +223,7 @@ class Shop extends CRUD
 
             $shops[] = [
                 'id' => (int) $row['id'],
-                'is_owned' => $user !== null && (int) $user['id'] === (int) $row['owner_id'],
+                'is_owned' => $user !== null && $user['role'] === 'owner' && (int) $user['id'] === (int) $row['owner_id'],
                 'can_favorite' => $user !== null && \App\Providers\Auth::canInteractWithShop($user, (int) $row['owner_id']),
                 'is_favorite' => in_array((int) $row['id'], $favoriteIds, true),
                 'name' => $row['name'],
