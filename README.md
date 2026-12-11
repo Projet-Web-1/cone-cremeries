@@ -1,20 +1,17 @@
 # Cône
 
 Cône est un projet du cours Projet Web 1 : un annuaire et une boutique de
-crèmeries. L'application est prévue en PHP selon le modèle MVC, avec Twig
+crèmeries. L'application est développée en PHP selon le modèle MVC, avec Twig
 pour les vues et MySQL pour la base de données.
 
-## Structure prévue
-
-Cette initialisation prépare l'arrivée du template MVC fourni par l'équipe.
-Les dossiers ci-dessous décrivent la structure prévue et ne sont pas encore
-nécessairement présents.
+## Structure du projet
 
 - `controllers/` : contrôleurs qui traitent les requêtes et coordonnent les modèles et les vues.
 - `models/` : modèles qui représentent et manipulent les données de l'application.
 - `routes/` : définition des routes reliant les URL aux contrôleurs.
 - `providers/` : services et configuration partagés par l'application.
-- `views/` : gabarits Twig utilisés pour afficher les pages.
+- `views/` : points d’entrée du rendu des pages.
+- `templates/` : gabarits Twig, mises en page et composants réutilisables.
 - `database/` : fichiers liés à la structure et à l'initialisation de la base MySQL.
 - `public/assets/` : ressources statiques publiques, comme les images et les polices.
 - `public/css/` : feuilles de style publiques.
@@ -34,6 +31,7 @@ Les dépendances et la configuration locale ne sont pas versionnées.
 - MySQL compatible avec le schéma du projet
 - Composer
 - Extensions PHP PDO et pdo_mysql
+- Extensions GD et Fileinfo pour le téléversement des avatars
 
 ### Installation des dépendances
 
@@ -72,10 +70,10 @@ Chaque environnement dispose de sa propre configuration. Les identifiants locaux
 ### Démarrage du projet en local
 
 ```bash
-php -S localhost:8000 router.php
+php -S localhost:8002 router.php
 ```
 
-L'application est accessible à l'adresse http://localhost:8000.
+L'application est accessible à l'adresse http://localhost:8002.
 
 ## API des villes
 
@@ -141,15 +139,18 @@ Cette API réutilise la méthode search() du modèle Shop, également utilisée 
 
 ## Déploiement de démonstration (WebDev)
 
+- Produit : https://cone.e2595926.webdevmaisonneuve.ca/ (HTTPS obligatoire pour la connexion).
+- Dépôt : https://github.com/Projet-Web-1/cone-cremeries.
+
 - Installer les dépendances PHP (`composer install --no-dev --optimize-autoloader`).
 - Utiliser la base MySQL attribuée par l'hébergeur : adapter uniquement la copie d'import de schema.sql (CREATE DATABASE et USE selon les droits), puis importer seed.sql une seule fois sur une base vide. Pour une base existante, appliquer seulement les migrations nécessaires et utiliser un import de démonstration séparé après sauvegarde ; ne pas écraser de données réelles.
 - Créer config.local.php hors Git, avec le DSN et les identifiants attribués. Ajouter la clé facultative `base` (par exemple `/cone` si le site est accessible à `/cone/`, ou `''` si le site est à la racine du domaine).
-- Ne pas publier les données de démonstration sur un service réel. Les comptes fictifs doivent rester non utilisables pour une authentification publique.
+- Réserver les données et comptes fictifs au site de démonstration scolaire. Transmettre les identifiants de test uniquement par un canal privé ; ne pas publier de mots de passe ni réutiliser les identifiants d’un autre environnement.
 - Vérifier les accès HTTP : `/database/schema.sql`, `/database/seed.sql`, `/config.local.php`, `/.git/config` et `/vendor/` doivent être refusés. Ne pas considérer le déploiement comme validé si ces fichiers sont accessibles.
 
 ## Sprint 2 : autorisations et validation du mot de passe
 
-`Auth::requireUser(['customer'])` vérifie l'état actif et le rôle en BDD. Si le retour est null, le contrôleur doit s'arrêter. Pour une API, passer `true` en deuxième argument (401/403 JSON). `Auth::canManageShop($user, $ownerId)` vérifie la propriété (owner de la ressource ou admin). Utiliser l'identifiant du compte de session, jamais un identifiant de client fourni par le formulaire. L'autorisation de création reste à définir selon le devis et la convention d'équipe ; ces helpers ne publient aucune route de gestion.
+`Auth::requireUser(['customer'])` vérifie l'état actif et le rôle en BDD. Si le retour est null, le contrôleur doit s'arrêter. Pour une API, passer `true` en deuxième argument (401/403 JSON). `Auth::canManageShop($user, $ownerId)` vérifie la propriété (owner de la ressource ou admin). Utiliser l'identifiant du compte de session, jamais un identifiant de client fourni par le formulaire. L’accès à la gestion des crèmeries est contrôlé par les contrôleurs concernés ; les opérations d’administration globale restent réservées aux administrateurs.
 
 `POST /api/account/password/validate` reçoit `password` et `csrf_token` (formulaire URL-encodé). Réponse 200 si valide, 422 si les critères ne sont pas satisfaits, 400 si le paramètre est invalide, 403 si CSRF ou transport non sécurisé. Les critères sont partagés avec l'inscription. Ne jamais journaliser les mots de passe. En production, HTTPS est obligatoire ; l'exception locale est réservée au loopback. Si un proxy TLS est utilisé, configurer HTTPS côté serveur, sans faire confiance à un en-tête client.
 
@@ -167,3 +168,15 @@ Cette API réutilise la méthode search() du modèle Shop, également utilisée 
 - Les avis sont envoyés avec Fetch, puis seule la section des avis est actualisée. Les restrictions restent vérifiées côté serveur.
 - `/mes-cremeries/{id}/categories-menu` permet au propriétaire de gérer les catégories de son menu ; l'administration des catégories globales reste séparée. Une catégorie contenant des produits peut être masquée, mais pas supprimée.
 - Les URL du devis `/login`, `/register`, `/logout`, `/account`, `/account/edit`, `/shops/create`, `/shops/owned`, `/shops/favorites`, `/shops/{id}/edit` et `/shops/{id}/delete` sont aussi prises en charge, sans supprimer les URL françaises existantes.
+
+## Tests et données de livraison
+
+```bash
+php tests/sprint2-auth-unit.php
+node tests/sprint2-profile-formats.mjs
+php tests/sprint2-orders.php
+```
+
+Les deux premières suites ne nécessitent pas de base de données. La troisième requiert Composer, une configuration MySQL locale et les données du seed. Les avatars téléversés sont des fichiers d’exécution, non des ressources à versionner. Le dossier `public/uploads/avatars/` doit être accessible en écriture par PHP ; il est créé au besoin.
+
+Le seed versionné contient dix crèmeries ; l’import de démonstration séparé préparé pour WebDev en contient onze. Les identifiants privés du site sont transmis au professeur séparément.
