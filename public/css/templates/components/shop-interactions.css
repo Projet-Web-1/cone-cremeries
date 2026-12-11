@@ -1,0 +1,59 @@
+.cremerie-card { position: relative; }
+.cremerie-card__owned, .cremerie-card__favorite { position: absolute; inset-block-start: .5rem; z-index: 1; }
+.cremerie-card__owned { inset-inline-start: .5rem; background: var(--color-surface); color: var(--color-text); border-radius: 9999px; padding: .35rem .65rem; font-size: .8rem; }
+.cremerie-card__favorite { inset-inline-end: .5rem; }
+.cremerie-card__favorite .btn { background: var(--color-surface); padding: .65rem; }
+.shop-interaction-status { font-size: .85rem; margin: .5rem; }
+.shop-interaction-error { color: var(--color-danger); }
+.shop-reviews-layout:not(:has(.shop-review-form)) { grid-template-columns: minmax(0, 1fr); }
+.shop-carousel.shop-gallery { block-size: auto; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; }
+.shop-carousel__main { position: relative; min-width: 0; }
+.shop-carousel .shop-gallery-image-main { width: 100%; height: 100%; aspect-ratio: 4/3; max-block-size: 34rem; }
+.shop-carousel__thumbs { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--space-2); }
+.shop-carousel__thumbs button { border: 0; background: none; padding: 0; cursor: pointer; min-width: 0; }
+.shop-carousel__thumbs button[hidden], .shop-carousel__controls[hidden] { display: none; }
+.shop-carousel__thumbs img { height: 100%; object-fit: cover; }
+.shop-carousel__controls { position: absolute; inset-inline: 0; bottom: .75rem; display: flex; justify-content: center; align-items: center; gap: .5rem; }
+.shop-carousel__controls .btn, .shop-carousel__controls span { background: var(--color-surface); color: var(--color-text); padding: .4rem .75rem; border-radius: 9999px; }
+@media (min-width: 40rem) {
+    .shop-carousel.shop-gallery:has(.shop-carousel__thumbs) { grid-template-columns: minmax(0,2fr) minmax(0,1fr); block-size: clamp(18rem,40vw,34rem); }
+    .shop-carousel__thumbs { grid-template-columns: minmax(0,1fr); grid-auto-rows: minmax(0,1fr); min-height: 0; }
+    .shop-carousel__main { min-height: 0; }
+}
+.profile-delete-dialog .profile-settings__delete-actions .btn { flex: 0 1 auto; inline-size: auto; min-inline-size: 0; }
+@media (prefers-reduced-motion: no-preference) {
+    .management-panel[open] .management-panel__nav { animation: management-reveal .32s cubic-bezier(.2,.8,.2,1) both; transform-origin: bottom left; }
+    .management-panel[data-down] .management-panel__nav { transform-origin: top left; }
+    @keyframes management-reveal { from { opacity: 0; transform: scale(.92) translateY(.35rem); } to { opacity: 1; transform: scale(1) translateY(0); } }
+}
+
+.menu-category-settings__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-2); }
+.menu-category-settings form { margin-block: var(--space-3); }
+
+.shop-carousel__dots { display: inline-flex; gap: .25rem; }
+.shop-carousel__dots button { border: 1px solid var(--color-primary); border-radius: 50%; min-width: 1.75rem; min-height: 1.75rem; background: var(--color-surface); color: var(--color-text); cursor: pointer; }
+.shop-carousel__dots button[aria-pressed="true"] { background: var(--color-primary); color: var(--color-on-primary); }
+
+.profile-delete-dialog .profile-settings__delete-actions .btn { white-space: normal; }
+
+/* Flèches SVG : même taille et même charte que les autres contrôles. */
+.shop-carousel__main { overflow: hidden; border-radius: .75rem; }
+.shop-carousel__controls .shop-carousel__arrow {
+    flex: 0 0 auto;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    padding: 0;
+    color: var(--color-primary);
+    box-shadow: 0 2px 8px rgb(0 0 0 / 16%);
+}
+.shop-carousel__controls .shop-carousel__arrow:hover {
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+}
+.shop-carousel__arrow:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 3px; }
+@media (prefers-reduced-motion: no-preference) {
+    .shop-carousel__arrow svg { transition: transform .2s ease; }
+    .shop-carousel__arrow[data-gallery-prev]:hover svg { transform: translateX(-2px); }
+    .shop-carousel__arrow[data-gallery-next]:hover svg { transform: translateX(2px); }
+    .shop-carousel__arrow:active { transform: scale(.94); }
+}

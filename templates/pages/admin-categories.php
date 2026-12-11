@@ -6,7 +6,7 @@
     <h1 id="admin-categories-title">Catégories des crèmeries</h1>
 
     {% if message %}
-    <p role="status">{{ message }}</p>
+    <p role="status" data-toast-success>{{ message }}</p>
     {% endif %}
 
     <div class="admin-categories__layout">

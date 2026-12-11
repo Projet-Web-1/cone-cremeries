@@ -126,13 +126,14 @@ class Shop extends CRUD
      * @return list<array<string, mixed>> Les crèmeries correspondant aux filtres.
      * @throws InvalidArgumentException Si un filtre ou le tri est invalide.
      */
-    public function search(array $data = []): array
+    public function search(array $data = [], ?array $user = null): array
     {
         $filters = self::normalizeFilters($data);
 
         $sql = '
             SELECT
                 shop.id,
+                shop.owner_id,
                 shop.name,
                 shop.description,
                 shop.address,
@@ -208,6 +209,7 @@ class Shop extends CRUD
         $statement->execute();
 
         $shops = [];
+        $favoriteIds = $user === null ? [] : (new Favorite())->idsForUser((int) $user['id']);
 
         foreach ($statement->fetchAll() as $row) {
             $categories = json_decode(
@@ -221,6 +223,9 @@ class Shop extends CRUD
 
             $shops[] = [
                 'id' => (int) $row['id'],
+                'is_owned' => $user !== null && (int) $user['id'] === (int) $row['owner_id'],
+                'can_favorite' => $user !== null && \App\Providers\Auth::canInteractWithShop($user, (int) $row['owner_id']),
+                'is_favorite' => in_array((int) $row['id'], $favoriteIds, true),
                 'name' => $row['name'],
                 'description' => $row['description'],
                 'address' => [
@@ -331,6 +336,7 @@ class Shop extends CRUD
         SELECT id, name, price, description, image_url
         FROM products
         WHERE shop_id = :shop_id AND is_active = 1
+          AND (category_id IS NULL OR EXISTS (SELECT 1 FROM product_categories pc WHERE pc.id = products.category_id AND pc.shop_id = products.shop_id AND pc.is_active = 1))
     ';
 
         if ($categoryId !== null) {

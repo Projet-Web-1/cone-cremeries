@@ -1,5 +1,5 @@
 {# Affiche les informations et les URL d'images d'une crèmerie. #}
-<form method="post" action="{{ base }}{{ formShop is defined ? '/mes-cremeries/' ~ formShop.id ~ '/modifier' : '/mes-cremeries/ajouter' }}" class="owner-shop-form">
+<form method="post" action="{{ base }}{{ formShop is defined ? '/mes-cremeries/' ~ formShop.id ~ '/modifier' : '/mes-cremeries/ajouter' }}" class="owner-shop-form" data-owner-shop-form data-cities-url="{{ base }}/api/cities">
     <input type="hidden" name="csrf_token" value="{{ csrfToken }}">
     {% if shopUpdateError is defined %}
     <p role="alert">{{ shopUpdateError }}</p>
@@ -44,8 +44,11 @@
             {% endfor %}
         </select>
 
+        <p data-owner-city-status role="status" hidden></p>
+        <button type="button" class="btn btn-outline" data-owner-city-retry hidden>Réessayer</button>
+
         <label for="shop-postal-code">Code postal</label>
-        <input id="shop-postal-code" name="postal_code" value="{{ formShop.postal_code|default('') }}" maxlength="10" required>
+        <input id="shop-postal-code" name="postal_code" value="{{ formShop.postal_code|default('') }}" maxlength="7" autocomplete="postal-code" required>
     </fieldset>
     <fieldset class="owner-shop-form__categories">
         <legend>Catégories</legend>
@@ -64,24 +67,28 @@
         <p>Aucune catégorie disponible.</p>
         {% endfor %}
     </fieldset>
-    <fieldset>
+    <fieldset data-shop-images>
         <legend>Images</legend>
+        <p>Une image principale obligatoire, deux images supplémentaires au maximum.</p>
 
         {% for position in 1..3 %}
         {% set imageUrl = imageUrls[position - 1]|default('') %}
 
-        <div class="owner-shop-form__image">
+        <div class="owner-shop-form__image" data-image-row>
             <h3>{{ position == 1 ? 'Image 1 — Principale' : 'Image ' ~ position }}</h3>
+            {% if position > 1 %}
+            <button type="button" class="btn btn-outline" data-remove-image hidden>Retirer cette image</button>
+            {% endif %}
 
             <image-preview data-preview-alt="Aperçu de l'image {{ position }}">
                 <label for="shop-image-{{ position }}">
                     URL de l'image{{ position > 1 ? ' (facultative)' : '' }}
                 </label>
 
-                <input type="url"
+                <input type="text" inputmode="url" data-image-url
                     id="shop-image-{{ position }}"
-                    name="image_urls[]"
-                    value="{{ submittedImageUrls is defined ? submittedImageUrls[position - 1] : imageUrl }}"
+                    name="image_urls[{{ position - 1 }}]"
+                    value="{{ submittedImageUrls is defined ? submittedImageUrls[position - 1]|default('') : imageUrl }}"
                     aria-describedby="shop-image-status-{{ position }}"
                     maxlength="2048"
                     {% if position == 1 %}required{% endif %}>
@@ -130,6 +137,8 @@
 
         </div>
         {% endfor %}
+        <button type="button" class="btn btn-outline" data-add-image hidden>+ Ajouter une image</button>
+        <p data-image-count role="status" hidden></p>
     </fieldset>
     {% if shopError %}
     <p role="alert">{{ shopError }}</p>
@@ -141,3 +150,5 @@
 </form>
 <script type="module" src="{{ asset }}/js/image-preview.js"></script>
 <script type="module" src="{{ asset }}/js/owner-shop-image-alt.js"></script>
+<script type="module" src="{{ asset }}/js/owner-shop-images.js"></script>
+<script type="module" src="{{ asset }}/js/profile-controls.js"></script>

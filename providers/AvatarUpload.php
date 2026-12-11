@@ -10,10 +10,17 @@ final class AvatarUpload
     {
         $path = $file['tmp_name'] ?? null;
 
-        if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK
-            || !is_string($path) || !is_uploaded_file($path)
-        ) {
-            throw new \DomainException('Choisis une photo à téléverser.');
+        $error = $file['error'] ?? UPLOAD_ERR_NO_FILE;
+        if (in_array($error, [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true)) {
+            throw new \DomainException('La photo doit faire au maximum 2 Mo.');
+        }
+        if ($error !== UPLOAD_ERR_OK || !is_string($path) || !is_uploaded_file($path)) {
+            throw new \DomainException('Choisis une photo valide à téléverser.');
+        }
+
+        if (!extension_loaded('gd') || !function_exists('imagecreatefromstring')
+            || !function_exists('imagepng') || !class_exists('finfo')) {
+            throw new \RuntimeException('Les extensions PHP GD et Fileinfo sont nécessaires pour les avatars.');
         }
 
         $size = filesize($path);
@@ -47,6 +54,10 @@ final class AvatarUpload
 
         if (!is_dir($directory) && !@mkdir($directory, 0755, true) && !is_dir($directory)) {
             throw new \RuntimeException('Impossible de créer le dossier des avatars.');
+        }
+
+        if (!is_writable($directory)) {
+            throw new \RuntimeException("Le dossier des avatars n'est pas accessible en écriture.");
         }
 
         $filename = bin2hex(random_bytes(16)) . '.png';

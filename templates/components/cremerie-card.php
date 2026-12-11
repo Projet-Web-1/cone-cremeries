@@ -1,6 +1,16 @@
 {# Affiche le résumé d'une crèmerie et le lien vers sa fiche. #}
 <article class="cremerie-card card-container">
     {% set fallbackImage = asset ~ '/assets/images/Creme_Glace/3_Boule/hero-pistache.webp' %}
+    {% if shop.is_owned %}<span class="cremerie-card__owned">Ma crèmerie</span>{% endif %}
+    {% if shop.can_favorite or shop.is_favorite %}
+    <form class="cremerie-card__favorite" data-favorite-form data-owned="{{ shop.is_owned ? '1' : '0' }}" data-shop-id="{{ shop.id }}" data-favorite="{{ shop.is_favorite ? '1' : '0' }}" data-favorite-base="{{ base }}/shops/{{ shop.id }}/favoris/" method="post" action="{{ base }}/shops/{{ shop.id }}/favoris/{{ shop.is_favorite ? 'retirer' : 'ajouter' }}">
+        <input type="hidden" name="csrf_token" value="{{ logoutCsrfToken }}">
+        {% set heart = shop.is_favorite ? 'heart_actif.svg' : 'heart_clair.svg' %}
+        <button type="submit" class="btn btn-outline" aria-label="{{ shop.is_favorite ? 'Retirer des favoris' : 'Ajouter aux favoris' }}" aria-pressed="{{ shop.is_favorite ? 'true' : 'false' }}">
+            <img src="{{ asset }}/assets/icons/fiche-cremerie/{{ heart }}" data-theme-src-light="{{ asset }}/assets/icons/fiche-cremerie/{{ heart }}" data-theme-src-dark="{{ asset }}/assets/icons/fiche-cremerie/{{ shop.is_favorite ? 'heart_actif.svg' : 'heart_sombre.svg' }}" alt="" width="20" height="20">
+        </button>
+    </form>
+    {% endif %}
     <a href="{{ base }}/shops/{{ shop.id }}" aria-label="Voir la fiche de {{ shop.name }}">
         <img
             class="cremerie-img"

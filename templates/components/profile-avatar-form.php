@@ -14,10 +14,14 @@
             required>
     </div>
 
+    <p>JPEG, PNG ou WebP · 2 Mo maximum · 2048 × 2048 pixels maximum.</p>
+    {% if avatarUpdated|default(false) %}
+    <p role="status" data-toast-success>Photo de profil enregistrée.</p>
+    {% endif %}
     {% if avatarError is defined %}
     <p role="alert">{{ avatarError }}</p>
     {% endif %}
-    <button type="submit" class="btn btn-outline">
+    <button type="submit" class="btn btn-primary">
         Enregistrer la photo
     </button>
 </form>

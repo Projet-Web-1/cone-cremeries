@@ -148,6 +148,7 @@ class AdminUserController
         }
 
         $_SESSION['admin_password_reset_success'] = true;
+        View::notify('Mot de passe réinitialisé.');
         View::redirect('admin/utilisateurs');
     }
 }

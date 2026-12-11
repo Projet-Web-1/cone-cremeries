@@ -8,7 +8,7 @@ class ImagePreview extends HTMLElement {
             return;
         }
 
-        const input = this.querySelector('input[type="url"]');
+        const input = this.querySelector('[data-image-url], input[type="url"]');
         const preview = this.querySelector('[data-image-preview]');
         const status = this.querySelector('[data-image-status]');
 
@@ -26,7 +26,17 @@ class ImagePreview extends HTMLElement {
             status.textContent = '';
 
             const value = input.value.trim();
+            input.setCustomValidity('');
             if (value) {
+                try {
+                    const local = /^\/public\/assets\/images\/[a-z0-9_./ -]+\.(webp|jpe?g|png|gif)$/i.test(value);
+                    const url = local ? new URL(value, window.location.origin) : new URL(value);
+                    if (!['http:', 'https:'].includes(url.protocol) || (local && !url.pathname.startsWith('/public/assets/images/'))) throw new Error('URL invalide');
+                } catch {
+                    input.setCustomValidity('Entre une URL HTTP(S) ou une image locale valide.');
+                    status.textContent = 'Entre une adresse URL valide.';
+                    return;
+                }
                 this.#timer = setTimeout(() => this.#load(value, revision, preview, status), 250);
             }
         };
@@ -39,7 +49,9 @@ class ImagePreview extends HTMLElement {
         let url;
 
         try {
-            url = new URL(value);
+            const local = /^\/public\/assets\/images\/[a-z0-9_./ -]+\.(webp|jpe?g|png|gif)$/i.test(value);
+            url = local ? new URL(value, window.location.origin) : new URL(value);
+            if (local && !url.pathname.startsWith('/public/assets/images/')) throw new Error('Chemin invalide');
         } catch {
             status.textContent = 'Entre une adresse URL valide.';
             return;

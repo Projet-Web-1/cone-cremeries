@@ -50,7 +50,7 @@
 <section aria-labelledby="menu-title">
     <h2 id="menu-title">À la carte</h2>
 
-    <nav class="menu-filters" aria-label="Catégories du menu">
+    <nav data-menu-filters class="menu-filters" aria-label="Catégories du menu">
         <a href="{{ menuUrl }}" class="filtre-bouton" {% if selectedCategory is null %} aria-current="page" {% endif %}>
             Tout
         </a>
@@ -65,7 +65,8 @@
         {% endfor %}
     </nav>
 
-    <div class="menu-product-grid">
+    <p data-menu-status class="menu-filter-status" role="status" aria-live="polite"></p>
+    <div class="menu-product-grid" data-menu-products aria-busy="false">
         {% for product in products|default([]) %}
         <article class="menu-product-card">
             {% if product.image_url|default('') %}

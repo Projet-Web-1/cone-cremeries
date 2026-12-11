@@ -45,10 +45,10 @@
             <nav class="header-actions" aria-label="Navigation principale">
                 {% if isAuthenticated %}
                 {% if currentUser.role == 'customer' %}
-                <a href="{{ base }}/account/orders" class="btn btn-outline">Mes commandes</a>
+                <a href="{{ base }}/account/orders" class="btn {{ activeMenu == 'orders' ? 'btn-primary' : 'btn-outline' }}"{% if activeMenu == 'orders' %} aria-current="location"{% endif %}>Mes commandes</a>
                 {% endif %}
-                <a href="{{ base }}/mes-favoris" class="btn btn-outline">Mes favoris</a>
-                <a href="{{ base }}/mon-profil" class="btn btn-primary">
+                <a href="{{ base }}/mes-favoris" class="btn {{ activeMenu == 'favorites' ? 'btn-primary' : 'btn-outline' }}"{% if activeMenu == 'favorites' %} aria-current="location"{% endif %}>Mes favoris</a>
+                <a href="{{ base }}/mon-profil" class="btn {{ activeMenu == 'profile' ? 'btn-primary' : 'btn-outline' }}"{% if activeMenu == 'profile' %} aria-current="location"{% endif %}>
                     Mon profil
                 </a>
 
@@ -57,10 +57,10 @@
                     <button type="submit" class="btn btn-outline">Se déconnecter</button>
                 </form>
                 {% else %}
-                <a href="{{ base }}/se-connecter" class="btn btn-outline">
+                <a href="{{ base }}/se-connecter" class="btn {{ activeMenu == 'login' ? 'btn-primary' : 'btn-outline' }}"{% if activeMenu == 'login' %} aria-current="location"{% endif %}>
                     Se connecter
                 </a>
-                <a href="{{ base }}/creer-un-compte" class="btn btn-primary">
+                <a href="{{ base }}/creer-un-compte" class="btn {{ activeMenu == 'register' ? 'btn-primary' : 'btn-outline' }}"{% if activeMenu == 'register' %} aria-current="location"{% endif %}>
                     Créer un compte
                 </a>
                 {% endif %}

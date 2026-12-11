@@ -159,3 +159,11 @@ Cette API réutilise la méthode search() du modèle Shop, également utilisée 
 - Une commande étrangère ou inexistante renvoie 404. Les prix proviennent des instantanés historiques ; le total avant taxes est calculé avec les suppléments unitaires.
 - Le fichier `database/seed.sql` contient les dix crèmeries, six comptes fictifs et trois commandes. L'importer une seule fois sur une base de démonstration sans données métier. Les identifiants de test sont transmis séparément, hors du dépôt.
 - `php tests/sprint2-orders.php` valide les requêtes sur cette BDD ; tester ensuite les routes dans le navigateur avec chaque compte (visiteur, client, propriétaire).
+
+### Sprint 2 — interactions publiques et menus
+
+- Les favoris sont modifiés par POST (jeton CSRF) ; avec `Accept: application/json`, la réponse est `{"favorite":true}` ou `{"favorite":false}`. Sans JavaScript, le formulaire reste utilisable.
+- `GET /api/stores` retourne aussi `is_owned`, `can_favorite` et `is_favorite` selon la session ; ces réponses ne doivent pas être mises en cache.
+- Les avis sont envoyés avec Fetch, puis seule la section des avis est actualisée. Les restrictions restent vérifiées côté serveur.
+- `/mes-cremeries/{id}/categories-menu` permet au propriétaire de gérer les catégories de son menu ; l'administration des catégories globales reste séparée. Une catégorie contenant des produits peut être masquée, mais pas supprimée.
+- Les URL du devis `/login`, `/register`, `/logout`, `/account`, `/account/edit`, `/shops/create`, `/shops/owned`, `/shops/favorites`, `/shops/{id}/edit` et `/shops/{id}/delete` sont aussi prises en charge, sans supprimer les URL françaises existantes.

@@ -57,6 +57,14 @@ final class Auth
             || ($user['role'] === 'owner' && (int) $user['id'] === $ownerId);
     }
 
+    /** Un compte ne peut pas évaluer ni ajouter son propre établissement. */
+    public static function canInteractWithShop(array $user, int $ownerId): bool
+    {
+        return in_array($user['role'] ?? '', ['customer', 'owner', 'admin'], true)
+            && (int) ($user['id'] ?? 0) > 0
+            && (int) $user['id'] !== $ownerId;
+    }
+
     /** Les commandes du compte client ne sont pas accessibles à un autre client. */
     public static function ownsOrder(array $user, ?int $orderUserId): bool
     {

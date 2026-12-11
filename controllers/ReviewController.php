@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Models\Review;
+use App\Models\Shop;
 use App\Providers\Auth;
 use App\Providers\Csrf;
 use App\Providers\Validator;
@@ -27,9 +28,16 @@ class ReviewController
 
         $shopId = Validator::positiveInt($id);
 
-        if ($shopId === null) {
+        $shop = $shopId === null ? null : (new Shop())->findActiveById($shopId);
+        if ($shop === null) {
             http_response_code(404);
             View::render('error', ['status' => 404]);
+            return;
+        }
+
+        if (!Auth::canInteractWithShop($user, (int) $shop['owner_id'])) {
+            http_response_code(403);
+            View::render('error', ['status' => 403]);
             return;
         }
 
@@ -67,6 +75,7 @@ class ReviewController
             return;
         }
 
+        View::notify('Avis publié.');
         View::redirect('shops/' . $shopId . '#shop-reviews-title');
     }
 

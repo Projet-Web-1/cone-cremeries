@@ -12,3 +12,7 @@
 
 /node_modules/
 /coverage/
+
+# Photos de profil générées à l’exécution
+/public/uploads/avatars/*
+!/public/uploads/avatars/.gitkeep

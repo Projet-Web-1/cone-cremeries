@@ -51,7 +51,7 @@
         {% if passwordError is defined %}
         <p role="alert">{{ passwordError }}</p>
         {% elseif passwordUpdated|default(false) %}
-        <p role="status">Ton mot de passe a été modifié.</p>
+        <p role="status" data-toast-success>Ton mot de passe a été modifié.</p>
         {% endif %}
 
         <button type="submit" class="btn btn-primary">

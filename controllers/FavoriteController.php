@@ -23,24 +23,25 @@ class FavoriteController
 
     private function changeFavorite(string $id, array $data, bool $add): void
     {
-        $user = Auth::user();
-
-        if ($user === null) {
-            View::redirect('se-connecter');
-            return;
-        }
+        $json = str_contains($_SERVER['HTTP_ACCEPT'] ?? '', 'application/json');
+        $user = Auth::requireUser([], $json);
+        if ($user === null) return;
 
         if (!Csrf::verify($data['csrf_token'] ?? null)) {
-            http_response_code(403);
-            View::render('error', ['status' => 403]);
+            $this->failure(403, 'Action non autorisée ou session expirée.', $json);
             return;
         }
 
         $shopId = Validator::positiveInt($id);
 
-        if ($shopId === null || (new Shop())->findActiveById($shopId) === null) {
-            http_response_code(404);
-            View::render('error', ['status' => 404]);
+        $shop = $shopId === null ? null : (new Shop())->findActiveById($shopId);
+        if ($shop === null) {
+            $this->failure(404, 'Crèmerie introuvable.', $json);
+            return;
+        }
+
+        if ($add && !Auth::canInteractWithShop($user, (int) $shop['owner_id'])) {
+            $this->failure(403, 'Tu ne peux pas ajouter ta propre crèmerie.', $json);
             return;
         }
 
@@ -53,8 +54,24 @@ class FavoriteController
             $favorites->removeForUser($userId, $shopId);
         }
 
+        if ($json) {
+            header('Content-Type: application/json; charset=utf-8');
+            header('Cache-Control: no-store');
+            echo json_encode(['favorite' => $favorites->existsForUser($userId, $shopId)], JSON_THROW_ON_ERROR);
+            return;
+        }
+        View::notify($add ? 'Crèmerie ajoutée aux favoris.' : 'Crèmerie retirée des favoris.');
         View::redirect('shops/' . $shopId);
     }
+    private function failure(int $status, string $message, bool $json): void
+    {
+        http_response_code($status);
+        if ($json) {
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['error' => $message], JSON_UNESCAPED_UNICODE);
+        } else View::render('error', ['status' => $status]);
+    }
+
     public function index(): void
     {
         $user = Auth::user();
