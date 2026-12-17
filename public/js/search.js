@@ -9,6 +9,34 @@ const city = document.querySelector('#shop-city');
 let request;
 let timer;
 let navigation = 0;
+let searchVersion = 0;
+let pendingPosition;
+const locationStatus = document.querySelector('#location-status');
+const sortField = form?.elements.namedItem('sort');
+const latitudeField = form?.elements.namedItem('latitude');
+const longitudeField = form?.elements.namedItem('longitude');
+
+function position() {
+    if (!navigator.geolocation) return Promise.reject(new Error('Géolocalisation indisponible.'));
+    if (!pendingPosition) {
+        pendingPosition = new Promise((resolve, reject) => {
+            navigator.geolocation.getCurrentPosition(
+                ({coords}) => resolve([coords.latitude.toFixed(3), coords.longitude.toFixed(3)]),
+                error => reject(error),
+                {enableHighAccuracy: false, timeout: 8000, maximumAge: 300000}
+            );
+        }).finally(() => { pendingPosition = null; });
+    }
+    return pendingPosition;
+}
+
+function clearPosition() {
+    if (latitudeField && longitudeField) {
+        latitudeField.value = longitudeField.value = '';
+        latitudeField.disabled = longitudeField.disabled = true;
+    }
+}
+
 
 // textContent protège le contenu contre l'injection de HTML.
 function element(tag, className = '', text = '') {
@@ -45,7 +73,8 @@ function card(shop) {
     image.addEventListener('error', () => useFallback(image));
     try {
         if (!shop.image?.url) throw new Error('Image absente');
-        const url = new URL(shop.image.url, location.href);
+        const path = shop.image.url.startsWith('/public/assets/') ? (form.dataset.base || '') + shop.image.url : shop.image.url;
+        const url = new URL(path, location.href);
         if (!['https:', 'http:'].includes(url.protocol)) throw new Error('URL invalide');
         image.src = url.href;
     } catch {
@@ -82,6 +111,9 @@ function card(shop) {
     content.append(
         element('h3', 'cremerie-card_title', shop.name),
         address,
+        ...(shop.distance_km !== null && shop.distance_km !== undefined
+            ? [element('p', 'cremerie-card_distance', (shop.distance_approximate ? '≈ ' : '') + Number(shop.distance_km).toLocaleString('fr-CA', {minimumFractionDigits: 1, maximumFractionDigits: 1}) + ' km' + (shop.distance_approximate ? ' (centre-ville)' : ''))]
+            : []),
         element('p', 'cremerie-card_review_status', rating),
         description,
         link,
@@ -116,15 +148,41 @@ function card(shop) {
 
 // Annule une recherche obsolète avant de lancer la suivante.
 function cancelSearch() {
+    searchVersion++;
     clearTimeout(timer);
     request?.abort();
     request = null;
     results.setAttribute('aria-busy', 'false');
 }
 
-async function search(push = true) {
+async function search(push = true, askPosition = true) {
     cancelSearch();
+    const version = searchVersion;
     if (city.disabled) return;
+    if (sortField?.value === 'proximity' && latitudeField && longitudeField) {
+        if (!latitudeField.value || !longitudeField.value) {
+            if (locationStatus) locationStatus.textContent = 'Localisation approximative en cours…';
+            try {
+                if (!askPosition) throw new Error('Position absente');
+                const coords = await position();
+                if (version !== searchVersion || sortField.value !== 'proximity') return;
+                [latitudeField.value, longitudeField.value] = coords;
+            } catch {
+                if (version !== searchVersion || sortField.value !== 'proximity') return;
+                sortField.value = 'name_asc';
+                clearPosition();
+                if (locationStatus) locationStatus.textContent = 'Position indisponible ou refusée. Tri par nom appliqué.';
+            }
+        }
+        if (sortField.value === 'proximity') {
+            latitudeField.disabled = longitudeField.disabled = false;
+            if (locationStatus) locationStatus.textContent = 'Distances à vol d’oiseau. Les distances précédées de ≈ sont estimées au centre de la ville.';
+        }
+    } else {
+        clearPosition();
+        if (locationStatus) locationStatus.textContent = '';
+    }
+    if (version !== searchVersion) return;
     const current = new AbortController();
     request = current;
     const params = new URLSearchParams(new FormData(form));
@@ -146,6 +204,9 @@ async function search(push = true) {
             fragment.append(element('p', '', 'Aucune crèmerie trouvée.'));
         results.replaceChildren(fragment);
         status.textContent = `${data.shops.length} résultat${data.shops.length > 1 ? 's' : ''}`;
+        if (sortField?.value === 'proximity' && data.shops.length && data.shops.every(shop => shop.distance_km === null)) {
+            if (locationStatus) locationStatus.textContent = 'Aucune position géographique connue pour ces villes. Les résultats restent visibles par nom.';
+        }
         if (push && page.href !== location.href)
             history.pushState(null, '', page);
     } catch (error) {
@@ -182,6 +243,10 @@ if (form && results && status && province && city) {
         const currentNavigation = ++navigation;
         cancelSearch();
         const params = new URLSearchParams(location.search);
+        if (latitudeField && longitudeField) {
+            latitudeField.value = params.get('latitude') ?? '';
+            longitudeField.value = params.get('longitude') ?? '';
+        }
         for (const name of ['q', 'province_id', 'category_id', 'sort']) {
             const field = form.elements.namedItem(name);
             field.value =
@@ -190,7 +255,7 @@ if (form && results && status && province && city) {
         }
         const loaded = await updateCities(params.get('city_id') ?? '');
         if (currentNavigation !== navigation) return;
-        if (loaded) search(false);
+        if (loaded) search(false, false);
         else if (city.disabled)
             status.textContent =
                 'Impossible de restaurer les villes. Réessaie ou recharge la page.';

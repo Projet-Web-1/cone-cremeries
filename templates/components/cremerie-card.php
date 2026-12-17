@@ -14,7 +14,7 @@
     <a href="{{ base }}/shops/{{ shop.id }}" aria-label="Voir la fiche de {{ shop.name }}">
         <img
             class="cremerie-img"
-            src="{{ shop.image_url|default(fallbackImage) }}"
+            src="{{ image_src(shop.image_url) }}"
             data-fallback-src="{{ fallbackImage }}"
             alt="{{ shop.image_url ? 'Photo de ' ~ shop.name : 'Illustration de crème glacée' }}">
     </a>
@@ -27,6 +27,7 @@
             {{ shop.city }} {{ shop.province_code }} {{ shop.zip }}
         </p>
 
+        {% if shop.distance_km is defined and shop.distance_km is not null %}<p class="cremerie-card_distance">{% if shop.distance_approximate %}≈ {% endif %}{{ shop.distance_km|number_format(1, ",", " ") }} km{% if shop.distance_approximate %} (centre-ville){% endif %}</p>{% endif %}
         <p class="cremerie-card_review_status">
             {% if shop.review_count > 0 %}
             {{ shop.average_rating|number_format(1, ',', ' ') }}/5

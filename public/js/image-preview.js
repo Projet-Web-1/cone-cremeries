@@ -3,6 +3,19 @@ class ImagePreview extends HTMLElement {
     #timer;
     #revision = 0;
 
+    #resolve(value) {
+        const catalog = this.hasAttribute('data-catalog-image');
+        const local = catalog
+            ? /^\/public\/assets\/[a-zA-Z0-9_./% -]+$/.test(value)
+            : /^\/public\/assets\/images\/[a-z0-9_./ -]+\.(webp|jpe?g|png|gif)$/i.test(value);
+        if (local && (decodeURIComponent(value).includes('..') || decodeURIComponent(value).includes('\\'))) {
+            throw new Error('Chemin invalide');
+        }
+        const url = local ? new URL((this.dataset.base || '') + value, window.location.origin) : new URL(value);
+        if (!['http:', 'https:'].includes(url.protocol)) throw new Error('URL invalide');
+        return url;
+    }
+
     connectedCallback() {
         if (this.#initialized) {
             return;
@@ -29,9 +42,7 @@ class ImagePreview extends HTMLElement {
             input.setCustomValidity('');
             if (value) {
                 try {
-                    const local = /^\/public\/assets\/images\/[a-z0-9_./ -]+\.(webp|jpe?g|png|gif)$/i.test(value);
-                    const url = local ? new URL(value, window.location.origin) : new URL(value);
-                    if (!['http:', 'https:'].includes(url.protocol) || (local && !url.pathname.startsWith('/public/assets/images/'))) throw new Error('URL invalide');
+                    this.#resolve(value);
                 } catch {
                     input.setCustomValidity('Entre une URL HTTP(S) ou une image locale valide.');
                     status.textContent = 'Entre une adresse URL valide.';
@@ -49,9 +60,7 @@ class ImagePreview extends HTMLElement {
         let url;
 
         try {
-            const local = /^\/public\/assets\/images\/[a-z0-9_./ -]+\.(webp|jpe?g|png|gif)$/i.test(value);
-            url = local ? new URL(value, window.location.origin) : new URL(value);
-            if (local && !url.pathname.startsWith('/public/assets/images/')) throw new Error('Chemin invalide');
+            url = this.#resolve(value);
         } catch {
             status.textContent = 'Entre une adresse URL valide.';
             return;

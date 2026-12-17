@@ -40,7 +40,7 @@
                 data-theme-src-light="{{ asset }}/assets/icons/fiche-cremerie/pin_clair.svg"
                 data-theme-src-dark="{{ asset }}/assets/icons/fiche-cremerie/pin_sombre.svg"
                 alt="">
-            {{ shop.city }}
+            {{ shop.address }} · {{ shop.city }} {{ shop.postal_code }}
         </span>
     </p>
     {% if canManageShop|default(false) %}
@@ -48,6 +48,8 @@
         <a href="{{ base }}/mes-cremeries/{{ shop.id }}/modifier" class="btn btn-primary">
             Modifier la crèmerie
         </a>
+        <a class="btn btn-outline" href="{{ base }}/mes-cremeries/{{ shop.id }}/informations">Horaires et coordonnées</a>
+        <a class="btn btn-outline" href="{{ base }}/mes-cremeries/{{ shop.id }}/commandes">Commandes reçues</a>
         {% include 'components/Shop-archive-confirmation.php' with {
     shop: shop,
     base: base,
@@ -60,7 +62,7 @@
     {% if images is not empty %}
     <div class="shop-gallery shop-carousel" data-gallery>
         <div class="shop-carousel__main">
-            <img class="shop-gallery-image shop-gallery-image-main" data-gallery-main src="{{ images[0].image_url }}" alt="{{ images[0].alt_text ?? ('Photo de ' ~ shop.name) }}">
+            <img class="shop-gallery-image shop-gallery-image-main" data-gallery-main src="{{ image_src(images[0].image_url) }}" data-fallback-src="{{ fallbackImage }}" alt="{{ images[0].alt_text ?? ('Photo de ' ~ shop.name) }}">
             {% if images|length > 1 %}
             <div class="shop-carousel__controls" hidden>
                 <button class="btn btn-outline shop-carousel__arrow" type="button" data-gallery-prev aria-label="Photo précédente"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -73,19 +75,22 @@
         {% if images|length > 1 %}
         <div class="shop-carousel__thumbs">
             {% for image in images %}
-            <button type="button" data-gallery-photo data-src="{{ image.image_url }}" data-alt="{{ image.alt_text ?? ('Photo ' ~ loop.index ~ ' de ' ~ shop.name) }}" aria-label="Afficher la photo {{ loop.index }}" {% if loop.first %}hidden{% endif %}>
-                <img class="shop-gallery-image" src="{{ image.image_url }}" alt="">
+            <button type="button" data-gallery-photo data-src="{{ image_src(image.image_url) }}" data-alt="{{ image.alt_text ?? ('Photo ' ~ loop.index ~ ' de ' ~ shop.name) }}" aria-label="Afficher la photo {{ loop.index }}" {% if loop.first %}hidden{% endif %}>
+                <img class="shop-gallery-image" src="{{ image_src(image.image_url) }}" data-fallback-src="{{ fallbackImage }}" alt="">
             </button>
             {% endfor %}
         </div>
         {% endif %}
     </div>
+    {% else %}
+    <img class="shop-gallery-image shop-gallery-image-main" src="{{ fallbackImage }}" alt="Illustration de crème glacée">
     {% endif %}
 
     <section class="shop-about" aria-labelledby="shop-about-title">
         <div class="shop-about-content">
             <h2 id="shop-about-title">À propos</h2>
 
+            {% if shopCategories is not empty %}<p><strong>Catégories de la crèmerie :</strong> {{ shopCategories|join(' · ') }}</p>{% endif %}
             {% if shop.description %}
             <p>{{ shop.description }}</p>
             {% endif %}
@@ -95,7 +100,24 @@
             Voir le menu
         </a>
     </section>
-    <div class="shop-reviews-layout" data-reviews-layout>
+    <section class="shop-public-info" aria-labelledby="shop-info-title">
+        <h2 id="shop-info-title">Informations pratiques</h2>
+        {% if shop.phone %}<p>Téléphone : <a href="tel:{{ shop.phone|replace({' ': '', '(': '', ')': '', '.': '', '-': ''}) }}">{{ shop.phone }}</a></p>{% endif %}
+        {% if shop.website_url %}<p><a href="{{ shop.website_url }}" target="_blank" rel="noopener noreferrer">Site Web de la crèmerie</a></p>{% endif %}
+        <h3>Horaires</h3>
+        {% if isOpenNow is not null %}
+        <p class="shop-hours-status">{{ isOpenNow ? 'Ouverte selon les horaires' : 'Fermée selon les horaires' }}</p>
+        {% endif %}
+        {% if hasShopHours %}
+        <dl class="shop-hours-public">
+            {% for day, label in dayNames %}
+            <dt>{{ label }}</dt>
+            <dd>{% for period in shopHours[day] %}{{ period.opens_at|slice(0,5) }} – {{ period.closes_at|slice(0,5) }}{% if not loop.last %}, {% endif %}{% else %}Fermé{% endfor %}</dd>
+            {% endfor %}
+        </dl>
+        {% else %}<p>Horaires non renseignés.</p>{% endif %}
+    </section>
+    <div class="shop-reviews-layout" data-reviews-layout data-has-review="{{ hasReview ? '1' : '0' }}">
         <section class="shop-reviews" aria-labelledby="shop-reviews-title">
             <h2 id="shop-reviews-title">Avis</h2>
 
@@ -104,15 +126,16 @@
             {% endif %}
 
             {% for review in reviews %}
-            <article class="shop-review">
-                <h3>{{ review.author_name }}</h3>
+            {% set isOwnReview = isAuthenticated and review.user_id == currentUser.id %}
+            <article class="shop-review{{ isOwnReview ? ' shop-review--own' : '' }}">
+                <h3>{{ review.author_name }}{% if isOwnReview %} <span class="shop-review-own-label">Mon avis</span>{% endif %}</h3>
                 <p class="shop-review-rating">
                     <span class="shop-review-stars" aria-hidden="true">
                         {%- for star in 1..5 -%}
-                        {{ star <= review.rating ? '★' : '☆' }}
+                        <span class="shop-review-star-display{{ star <= review.rating ? ' shop-review-star-display--full' : (star - 0.5 <= review.rating ? ' shop-review-star-display--half' : '') }}"></span>
                         {%- endfor -%}
                     </span>
-                    <span>{{ review.rating }}/5</span>
+                    <span>{{ review.rating|number_format(1, ',', '')|replace({',0': ''}) }}/5</span>
                 </p>
                 <p>{{ review.comment }}</p>
             </article>
@@ -120,7 +143,7 @@
             <p>Aucun avis pour cette crèmerie.</p>
             {% endfor %}
         </section>
-        {% if not isAuthenticated or canInteractWithShop %}
+        {% if not isAuthenticated or canInteractWithShop or hasReview %}
         {% include 'components/shop-review-form.php' with { shopId: shop.id } %}
         {% endif %}
     </div>
