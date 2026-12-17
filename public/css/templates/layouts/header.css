@@ -103,7 +103,7 @@
 }
 
 /* Mobile menu hidden by default */
-@media (width <= 767px) {
+@media (width <= 1023px) {
     .header-container {
         justify-content: flex-start;
         padding-top: var(--space-4);
@@ -169,7 +169,7 @@
     transform: scaleY(-1);
 }
 
-@media (width >= 768px) {
+@media (width >= 1024px) {
     .header-wave {
         height: 100px;
     }
@@ -202,4 +202,31 @@
         order: 3;
         margin-left: var(--space-2);
     }
+}
+
+/* Le panier reste accessible même lorsque la navigation mobile est fermée. */
+.header-container .header-cart {
+    display: inline-flex;
+    gap: 0.35rem;
+    padding: 0.4rem 0.65rem;
+    flex-shrink: 0;
+}
+.header-cart__count {
+    background: var(--color-secondary);
+    color: var(--color-text);
+    border-radius: 999px;
+    min-width: 1.5rem;
+    padding-inline: 0.3rem;
+    text-align: center;
+    font-size: 0.8rem;
+}
+@media (width <= 1023px) {
+    .header-container { gap: 0.35rem; flex-wrap: wrap; }
+    .header-container .logo-img { height: 39px; }
+}
+@media (width >= 1024px) {
+    .header-container .header-cart { order: 2; }
+    .header-actions { order: 3; gap: 0.5rem; }
+    .header-container .btn-icon { order: 4; }
+    .header-actions .btn { padding-inline: 0.8rem; }
 }
