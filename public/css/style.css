@@ -20,6 +20,7 @@
 @import url('./templates/components/order-detail-items.css');
 @import url('./templates/js/password-visual-validation.css');
 @import url('./templates/js/password-control.css');
+@import url('./templates/pages/home.css');
 @import url('./templates/pages/shop-menu.css');
 @import url('./templates/pages/catalog.css');
 @import url('./templates/pages/shop-detail.css');
@@ -151,6 +152,8 @@
     --color-text: var(--light-text-darkpine);
     --color-danger: var(--light-danger-brick);
     --color-on-danger: var(--light-surface-cream);
+    --color-border: #17312738;
+    color-scheme: light;
 
     /* --------------------------- */
 
@@ -161,6 +164,7 @@
     /* 4px : Icône + texte, micro-ajustements */
     --space-2: 0.5rem;
     /* 8px : Label + input, gouttière mobile */
+    --space-3: 0.75rem;
     --space-4: 1rem;
     /* 16px : Standard entre composants */
     --space-6: 1.5rem;
@@ -195,6 +199,8 @@
     --color-text: var(--dark-text-vanilla);
     --color-danger: var(--dark-danger-coral);
     --color-on-danger: var(--dark-bg-pine);
+    --color-border: #f5f2e84d;
+    color-scheme: dark;
 }
 
 /* === BASE & CORPS DE TEXTE === */
@@ -284,4 +290,18 @@ img {
     border: none;
     display: block;
     /* Enlève aussi le gap vertical */
+}
+
+/* Indicateurs clavier communs à tous les composants. */
+:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 3px;
+}
+[hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
 }

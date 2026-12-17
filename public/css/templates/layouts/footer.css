@@ -13,8 +13,8 @@
     height: 48px; /* Hauteur sur mobile */
     background-color: var(--color-secondary);
     display: block;
-    margin-bottom: -4px;
-    mask-image: url('/public/assets/formes/Header-Footer/Vague_Footer_clair.svg');
+    margin-bottom: -1px;
+    mask-image: url('../../../assets/formes/Header-Footer/Vague_Footer_clair.svg');
     mask-size: 100% 100%;
     mask-repeat: no-repeat;
     mask-position: center;
@@ -74,7 +74,7 @@
 /* Responsive */
 @media (width >= 768px) {
     .footer-container {
-        padding-inline: var(--space-8);
+        padding-inline: max(var(--space-8), calc((100% - 85rem) / 2));
     }
 
     .footer-brand .logo-img {

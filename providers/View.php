@@ -17,6 +17,7 @@ class View
         $twig->addGlobal('asset', ASSET);
         $twig->addGlobal('base', BASE);
         $activeMenu = match ($template) {
+            'home' => 'home',
             'profile', 'profile-edit' => 'profile',
             'account-orders', 'account-order-detail' => 'orders',
             'cart' => 'cart',
