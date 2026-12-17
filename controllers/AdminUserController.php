@@ -4,6 +4,7 @@ namespace App\Controllers;
 
 use App\Models\User;
 use App\Providers\Auth;
+use App\Providers\AdminFilters;
 use App\Providers\View;
 use App\Providers\Csrf;
 use App\Providers\Validator;
@@ -23,7 +24,7 @@ class AdminUserController
         'suspended' => 'Suspendu',
     ];
 
-    public function index(): void
+    public function index(array $data = []): void
     {
         $adminId = $this->requireAdminId();
 
@@ -31,7 +32,7 @@ class AdminUserController
             return;
         }
 
-        $this->renderUsers($adminId);
+        $this->renderUsers($adminId, null, $data);
     }
 
     public function update(string $id, array $data = []): void
@@ -42,6 +43,7 @@ class AdminUserController
             return;
         }
 
+        $filters = AdminFilters::normalize(is_array($data['filters'] ?? null) ? $data['filters'] : []);
         $token = $data['csrf_token'] ?? null;
 
         if (!is_string($token) || !Csrf::verify($token)) {
@@ -65,13 +67,17 @@ class AdminUserController
             || !is_string($status) || !isset(self::STATUSES[$status])
         ) {
             http_response_code(422);
-            $this->renderUsers($adminId, 'Choisis un rôle et un statut valides.');
+            $this->renderUsers($adminId, 'Choisis un rôle et un statut valides.', $filters);
             return;
         }
 
-        (new User())->updateAccessForAdmin($adminId, $userId, $role, $status);
+        if (!(new User())->updateAccessForAdmin($adminId, $userId, $role, $status)) {
+            $this->renderUsers($adminId, 'Aucune modification enregistrée. Un compte lié à des crèmeries, même archivées, doit rester propriétaire.', $filters);
+            return;
+        }
 
-        View::redirect('admin/utilisateurs');
+        View::notify('Accès utilisateur mis à jour.');
+        View::redirect('admin/utilisateurs?' . http_build_query($filters));
     }
 
     private function requireAdminId(): ?int
@@ -92,10 +98,15 @@ class AdminUserController
         return (int) $currentUser['id'];
     }
 
-    private function renderUsers(int $adminId, ?string $error = null): void
+    private function renderUsers(int $adminId, ?string $error = null, array $data = []): void
     {
+        $filters = AdminFilters::normalize($data);
+        $result = (new User())->pageForAdmin($filters);
+        $filters['page'] = $result['pagination']['page'];
         View::render('admin-users', [
-            'users' => (new User())->listForAdmin(),
+            'users' => $result['items'],
+            'filters' => $filters,
+            'pagination' => $result['pagination'],
             'adminId' => $adminId,
             'roles' => self::ROLES,
             'statusOptions' => self::STATUSES,
@@ -114,6 +125,7 @@ class AdminUserController
             return;
         }
 
+        $filters = AdminFilters::normalize(is_array($data['filters'] ?? null) ? $data['filters'] : []);
         $token = $data['csrf_token'] ?? null;
 
         if (!is_string($token) || !Csrf::verify($token)) {
@@ -137,18 +149,18 @@ class AdminUserController
             || !PasswordPolicy::valid($newPassword)
         ) {
             http_response_code(422);
-            $this->renderUsers($adminId, 'Vérifie les champs et les règles du nouveau mot de passe.');
+            $this->renderUsers($adminId, 'Vérifie les champs et les règles du nouveau mot de passe.', $filters);
             return;
         }
 
         if (!(new User())->resetPasswordForAdmin($adminId, $userId, $adminPassword, $newPassword)) {
             http_response_code(422);
-            $this->renderUsers($adminId, 'Réinitialisation impossible. Vérifie ton mot de passe administrateur.');
+            $this->renderUsers($adminId, 'Réinitialisation impossible. Vérifie ton mot de passe administrateur.', $filters);
             return;
         }
 
         $_SESSION['admin_password_reset_success'] = true;
         View::notify('Mot de passe réinitialisé.');
-        View::redirect('admin/utilisateurs');
+        View::redirect('admin/utilisateurs?' . http_build_query($filters));
     }
 }

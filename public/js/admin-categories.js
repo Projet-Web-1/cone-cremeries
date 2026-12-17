@@ -49,3 +49,4 @@ function initCategoryDialogs() {
 }
 
 initCategoryDialogs();
+document.addEventListener("cone:fragment-updated", initCategoryDialogs);

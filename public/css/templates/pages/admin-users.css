@@ -168,3 +168,45 @@
         grid-template-columns: minmax(0, 2.4fr) minmax(16rem, 1fr);
     }
 }
+.admin-filter, .admin-pagination, .admin-shop-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+}
+.admin-filter {
+    align-items: end;
+    margin-block: 1rem;
+}
+.admin-filter label {
+    display: grid;
+    gap: 0.25rem;
+}
+.admin-filter input[type="search"] {
+    min-width: 12rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--color-secondary);
+    border-radius: 0.5rem;
+    font: inherit;
+    background: var(--color-bg);
+    color: var(--color-text);
+}
+.admin-pagination {
+    margin-block: 1rem;
+}
+.admin-shop-actions form {
+    margin: 0;
+}
+
+/* Utiliser la largeur disponible sur ordinateur; le défilement reste local sur petit écran. */
+.admin-users[data-admin-list] { width: min(calc(100% - 2rem), 100rem); }
+.admin-users[data-admin-list] table { min-width: 63rem; }
+.admin-users[data-admin-list] th, .admin-users[data-admin-list] td { padding: .65rem clamp(.45rem, .7vw, .9rem); }
+.admin-users[data-admin-list] td { overflow-wrap: anywhere; }
+.admin-users[data-admin-list] td select { min-width: 0; width: 100%; max-width: 12rem; }
+.admin-users[data-admin-list] td > .btn, .admin-users[data-admin-list] td > form > .btn { white-space: nowrap; padding-inline: .8rem; }
+.admin-user-name { display: block; }
+.admin-shop-count { white-space: nowrap; display: inline-block; }
+.admin-users[data-admin-list] th:nth-child(5) { min-width: 9rem; }
+
+@media (min-width: 75rem) { .admin-owner-counts { white-space: nowrap; } }

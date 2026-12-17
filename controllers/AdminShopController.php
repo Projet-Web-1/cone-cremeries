@@ -4,11 +4,12 @@ namespace App\Controllers;
 
 use App\Models\Shop;
 use App\Providers\Auth;
+use App\Providers\AdminFilters;
 use App\Providers\View;
 
 class AdminShopController
 {
-    public function index(): void
+    public function index(array $data = []): void
     {
         $currentUser = Auth::user();
 
@@ -23,8 +24,14 @@ class AdminShopController
             return;
         }
 
+        $filters = AdminFilters::normalize($data, true);
+        $result = (new Shop())->pageForAdmin($filters);
+        $filters['page'] = $result['pagination']['page'];
         View::render('admin-shops', [
-            'shops' => (new Shop())->listForAdmin(),
+            'shops' => $result['items'],
+            'filters' => $filters,
+            'pagination' => $result['pagination'],
+            'restoreCsrfToken' => \App\Providers\Csrf::token(),
         ]);
     }
 }
