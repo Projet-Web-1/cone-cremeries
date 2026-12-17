@@ -9,4 +9,5 @@
     orders: orders,
     base: base
 } only %}
+    {% include 'components/cart-removed.php' %}
 </section>
