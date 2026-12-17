@@ -44,6 +44,11 @@ class ProfileController
             $data['cities'] = $provinceId > 0
                 ? (new City())->selectByProvince($provinceId)
                 : [];
+            // Liste complète par province pour la sélection native sans JavaScript.
+            $data['citiesByProvince'] = [];
+            foreach ((new City())->select('name') as $city) {
+                $data['citiesByProvince'][(int) $city['province_id']][] = $city;
+            }
         }
 
         View::render($template, array_merge($data, $extra));
@@ -103,7 +108,8 @@ class ProfileController
 
         // Les champs facultatifs peuvent être vides, mais pas malformés.
         if ((isset($data['phone']) && !is_string($data['phone']))
-            || (isset($data['postal_code']) && !is_string($data['postal_code']))) {
+            || (isset($data['postal_code']) && !is_string($data['postal_code']))
+        ) {
             $this->showUpdateError('Vérifie le téléphone et le code postal.');
             return;
         }

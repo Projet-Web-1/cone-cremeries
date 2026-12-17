@@ -58,11 +58,14 @@
             <label for="profile-city">Ville</label>
             <select id="profile-city" name="city_id" autocomplete="address-level2">
                 <option value="">Choisir une ville</option>
-                {% for city in cities %}
-                <option value="{{ city.id }}"
-                    {% if profile.city_id == city.id %}selected{% endif %}>
-                    {{ city.name }}
-                </option>
+                {% for province in provinces %}
+                {% if citiesByProvince[province.id] is not empty %}
+                <optgroup label="{{ province.name }}" data-province-id="{{ province.id }}">
+                    {% for city in citiesByProvince[province.id] %}
+                    <option value="{{ city.id }}" {% if profile.city_id == city.id %}selected{% endif %}>{{ city.name }}</option>
+                    {% endfor %}
+                </optgroup>
+                {% endif %}
                 {% endfor %}
             </select>
             <p class="profile-city-status" role="status" data-city-status hidden></p>

@@ -92,6 +92,11 @@ if (typeof document !== 'undefined') {
         }
         province.addEventListener('change', loadCities);
         retry.addEventListener('click', loadCities);
+        // Sans JS, toutes les villes sont groupées par province. Avec JS, filtrer
+        // la liste initiale sans effacer la ville existante avant le premier changement.
+        for (const group of city.querySelectorAll('optgroup[data-province-id]')) {
+            if (group.dataset.provinceId !== province.value) group.remove();
+        }
         syncValidity(); city.disabled = !province.value;
     }
     const workspace = document.querySelector('[data-profile-workspace]');

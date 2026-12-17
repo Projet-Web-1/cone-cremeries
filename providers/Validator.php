@@ -97,6 +97,18 @@ class Validator
         return $id === false ? null : $id;
     }
 
+    /** Note de 1 à 5, par pas de 0,5. Aucun arrondi des entrées invalides. */
+    public static function reviewRating(mixed $value): ?float
+    {
+        if (!is_string($value) && !is_int($value) && !is_float($value)) {
+            return null;
+        }
+        if (!preg_match('/^(?:[1-4](?:[.,][05])?|5(?:[.,]0)?)$/D', (string) $value)) {
+            return null;
+        }
+        return (float) str_replace(',', '.', (string) $value);
+    }
+
     /**
      * Vérifie que le champ contient un entier différent de zéro.
      *
