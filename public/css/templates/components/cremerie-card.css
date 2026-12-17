@@ -5,19 +5,21 @@
     margin-inline: auto;
 }
 
-.card-container :is(p, h3) { margin: 0; }
+.card-container :is(p, h3) {
+    margin: 0;
+}
 
 .cremerie-card {
-    --card-muted: #475a50;
     background: var(--color-surface);
     border: 1px solid var(--color-border);
     border-radius: 1rem;
     overflow: hidden;
     min-width: 0;
-    transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+    transition:
+        border-color .2s ease,
+        box-shadow .2s ease,
+        transform .2s ease;
 }
-
-[data-theme='dark'] .cremerie-card { --card-muted: #d2ddd0; }
 
 @media (hover: hover) {
     .cremerie-card:hover {
@@ -27,7 +29,14 @@
     }
 }
 
-.cremerie-card > a:first-of-type { display: block; overflow: hidden; }
+
+/* Image de la crèmerie */
+
+.cremerie-card > a:first-of-type {
+    display: block;
+    overflow: hidden;
+}
+
 .cremerie-card .cremerie-img {
     display: block;
     width: 100%;
@@ -35,6 +44,9 @@
     aspect-ratio: 4 / 3;
     object-fit: cover;
 }
+
+
+/* Contenu de la carte */
 
 .cremerie-card_content {
     padding: var(--space-4);
@@ -45,15 +57,24 @@
     gap: var(--space-3);
 }
 
+
+/* Nom de la crèmerie */
+
 .cremerie-card_title {
-    overflow-wrap: anywhere;
-    color: var(--color-text);
+    font-family: var(--font-heading);
     font-size: var(--font-heading-h4-size);
-    line-height: 1.25;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--color-text);
+    overflow-wrap: anywhere;
 }
+
+
+/* Localisation et adresse */
 
 .cremerie-card_location {
     font-size: .9375rem;
+    color: var(--color-text);
     overflow-wrap: anywhere;
 }
 
@@ -61,8 +82,8 @@
     display: flex;
     align-items: center;
     gap: .35rem;
-    color: var(--color-primary);
-    font-weight: 700;
+    color: var(--color-text);
+    font-weight: 500;
     margin-bottom: var(--space-1);
 }
 
@@ -71,14 +92,20 @@
     flex: 0 0 1.15rem;
     height: 1.15rem;
     background: currentColor;
-    mask: url('../../../assets/icons/fiche-cremerie/pin_clair.svg') center / contain no-repeat;
+    mask: url('../../../assets/icons/fiche-cremerie/pin_clair.svg')
+        center / contain no-repeat;
 }
 
 .cremerie-card_address {
     display: block;
-    color: var(--card-muted);
+    color: var(--color-text);
+    font-size: .9375rem;
+    font-weight: 400;
     line-height: 1.35;
 }
+
+
+/* Évaluation et étoiles */
 
 .cremerie-card_review_status {
     display: flex;
@@ -90,17 +117,29 @@
     font-weight: 700;
 }
 
-.cremerie-card_stars { display: inline-flex; gap: 2px; }
+.cremerie-card_stars {
+    display: inline-flex;
+    gap: 2px;
+}
+
 .cremerie-card_stars .shop-review-star-display {
     --review-gold: #f5b500;
     width: 1.125rem;
     height: 1.125rem;
 }
 
-[data-theme='dark'] .cremerie-card_stars .shop-review-star-display { --review-gold: #ffca42; }
+[data-theme='dark'] .cremerie-card_stars .shop-review-star-display {
+    --review-gold: #ffca42;
+}
+
+
+/* Description */
 
 .cremerie-card_description {
+    color: var(--color-text);
     font-size: var(--font-body-small-size);
+    font-weight: 500;
+    line-height: 1.4;
     overflow-wrap: anywhere;
 }
 
@@ -112,19 +151,38 @@
     line-clamp: 2;
 }
 
-.cremerie-card_description > span[data-measuring] { -webkit-line-clamp: none; line-clamp: none; }
+.cremerie-card_description > span[data-measuring] {
+    -webkit-line-clamp: none;
+    line-clamp: none;
+}
+
+
+/* Bouton Voir la fiche */
 
 .cremerie-card_content .cremerie-card_link {
     display: flex;
-    margin-top: auto;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
     min-height: 44px;
-    white-space: normal;
-    text-align: center;
+    margin-top: auto;
+    padding: .5rem 1rem;
+
     border: 1.5px solid var(--color-primary);
-    color: var(--color-primary);
-    font-weight: var(--font-button-weight);
     border-radius: 9999px;
-    transition: background-color .2s ease, color .2s ease;
+    background: transparent;
+
+    color: var(--color-primary);
+    font-family: var(--font-body);
+    font-weight: var(--font-button-weight);
+    line-height: 1.2;
+    text-align: center;
+    text-decoration: none;
+    white-space: normal;
+
+    transition:
+        background-color .2s ease,
+        color .2s ease;
 }
 
 .cremerie-card_content .cremerie-card_link:hover {
@@ -132,19 +190,33 @@
     color: var(--color-on-primary);
 }
 
+
+/* Grille responsive des crèmeries */
+
 .shop-card-container {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-4);
 }
 
-.shop-card-container > .card-container { width: 100%; min-width: 0; margin: 0; }
-.shop-card-container[aria-busy="true"] { opacity: .65; }
+.shop-card-container > .card-container {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+}
+
+.shop-card-container[aria-busy="true"] {
+    opacity: .65;
+}
 
 @media (min-width: 40rem) {
-    .shop-card-container { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .shop-card-container {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 }
 
 @media (min-width: 75rem) {
-    .shop-card-container { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .shop-card-container {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
 }
