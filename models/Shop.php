@@ -4,6 +4,9 @@ namespace App\Models;
 
 use InvalidArgumentException;
 use App\Providers\Validator;
+use App\Providers\Geo;
+use App\Providers\ShopSchedule;
+use App\Providers\AdminFilters;
 use PDO;
 
 class Shop extends CRUD
@@ -110,11 +113,13 @@ class Shop extends CRUD
             $sort = 'name_asc';
         }
 
-        if (!in_array($sort, ['name_asc', 'name_desc'], true)) {
+        if (!in_array($sort, ['name_asc', 'name_desc', 'proximity'], true)) {
             throw new InvalidArgumentException('Tri invalide.');
         }
 
         $filters['sort'] = $sort;
+        $filters['latitude'] = $sort === 'proximity' ? Geo::coordinate($data['latitude'] ?? null, 90) : null;
+        $filters['longitude'] = $sort === 'proximity' ? Geo::coordinate($data['longitude'] ?? null, 180) : null;
 
         return $filters;
     }
@@ -138,6 +143,7 @@ class Shop extends CRUD
                 shop.description,
                 shop.address,
                 shop.postal_code,
+                shop.latitude, shop.longitude,
                 city.name AS city,
                 province.name AS province,
                 province.code AS province_code,
@@ -220,10 +226,14 @@ class Shop extends CRUD
             );
 
             sort($categories);
+            $approximate = $row['latitude'] === null || $row['longitude'] === null;
+            $coordinates = $approximate
+                ? Geo::cityCoordinates($row['city'], $row['province_code'])
+                : [(float) $row['latitude'], (float) $row['longitude']];
 
             $shops[] = [
                 'id' => (int) $row['id'],
-                'is_owned' => $user !== null && $user['role'] === 'owner' && (int) $user['id'] === (int) $row['owner_id'],
+                'is_owned' => \App\Providers\Auth::isShopOwner($user, (int) $row['owner_id']),
                 'can_favorite' => $user !== null && \App\Providers\Auth::canInteractWithShop($user, (int) $row['owner_id']),
                 'is_favorite' => in_array((int) $row['id'], $favoriteIds, true),
                 'name' => $row['name'],
@@ -238,6 +248,10 @@ class Shop extends CRUD
                 'average_rating' => (float) $row['average_rating'],
                 'review_count' => (int) $row['review_count'],
                 'categories' => $categories,
+                'distance_km' => $filters['sort'] === 'proximity' && $coordinates !== null
+                    ? Geo::distance($filters['latitude'], $filters['longitude'], ...$coordinates)
+                    : null,
+                'distance_approximate' => $approximate && $coordinates !== null,
                 'image' => $row['image_url'] !== null
                     ? [
                         'url' => $row['image_url'],
@@ -247,6 +261,14 @@ class Shop extends CRUD
             ];
         }
 
+        if ($filters['sort'] === 'proximity') {
+            // Les établissements sans coordonnées restent visibles, à la fin.
+            usort($shops, static fn(array $a, array $b) => ($a['distance_km'] ?? INF) <=> ($b['distance_km'] ?? INF));
+            foreach ($shops as &$item) {
+                if ($item['distance_km'] !== null) $item['distance_km'] = round($item['distance_km'], 1);
+            }
+            unset($item);
+        }
         return $shops;
     }
 
@@ -265,10 +287,12 @@ class Shop extends CRUD
             shop.owner_id,
             shop.name,
             shop.description,
-            city.name AS city,
+            shop.address, shop.postal_code, shop.phone, shop.website_url, shop.timezone,
+            city.name AS city, province.code AS province_code,
             image.image_url
         FROM shops AS shop
         JOIN cities AS city ON city.id = shop.city_id
+        JOIN provinces AS province ON province.id = city.province_id
         LEFT JOIN shop_images AS image
             ON image.shop_id = shop.id AND image.position = 1
         WHERE shop.id = :id AND shop.deleted_at IS NULL
@@ -280,8 +304,39 @@ class Shop extends CRUD
 
         $shop = $statement->fetch();
 
-        return $shop === false ? null : $shop;
+        if ($shop === false) return null;
+        $shop['timezone'] = ShopSchedule::zone($shop['timezone'])?->getName()
+            ?? ShopSchedule::defaultTimezone($shop['province_code']);
+        return $shop;
     }
+    public function hours(int $shopId): array
+    {
+        $stmt = $this->prepare('SELECT day_of_week, opens_at, closes_at FROM shop_hours WHERE shop_id=? ORDER BY day_of_week, opens_at');
+        $stmt->execute([$shopId]);
+        return $stmt->fetchAll();
+    }
+
+    public function updatePublicSettings(int $shopId, int $actorId, array $settings, array $hours): void
+    {
+        $this->beginTransaction();
+        try {
+            $check = $this->prepare("SELECT s.id FROM shops s JOIN users u ON u.id=? WHERE s.id=? AND s.deleted_at IS NULL AND u.status='active' AND (u.role='admin' OR (u.role='owner' AND s.owner_id=u.id)) FOR UPDATE");
+            $check->execute([$actorId, $shopId]);
+            if (!$check->fetchColumn()) throw new \DomainException('Crèmerie inaccessible.');
+            $stmt = $this->prepare('UPDATE shops SET phone=?, website_url=?, timezone=? WHERE id=?');
+            $stmt->execute([$settings['phone'], $settings['website_url'], $settings['timezone'], $shopId]);
+            $this->prepare('DELETE FROM shop_hours WHERE shop_id=?')->execute([$shopId]);
+            $insert = $this->prepare('INSERT INTO shop_hours (shop_id,day_of_week,opens_at,closes_at) VALUES (?,?,?,?)');
+            foreach ($hours as $period) {
+                $insert->execute([$shopId, $period['day_of_week'], $period['opens_at'], $period['closes_at']]);
+            }
+            $this->commit();
+        } catch (\Throwable $error) {
+            if ($this->inTransaction()) $this->rollBack();
+            throw $error;
+        }
+    }
+
     public function findImages(int $shopId): array
     {
         $statement = $this->prepare('
@@ -301,6 +356,7 @@ class Shop extends CRUD
         $statement = $this->prepare('
         SELECT
             author.first_name AS author_name,
+            review.user_id,
             review.rating,
             review.comment
         FROM reviews AS review
@@ -362,6 +418,12 @@ class Shop extends CRUD
      */
     public function findActiveByOwnerId(int $ownerId): array
     {
+        return $this->findByOwnerId($ownerId);
+    }
+
+    public function findByOwnerId(int $ownerId, bool $archived = false): array
+    {
+        $archiveFilter = $archived ? 'IS NOT NULL' : 'IS NULL';
         $sql = "
         SELECT
             shop.id,
@@ -373,7 +435,7 @@ class Shop extends CRUD
         LEFT JOIN shop_images AS image
             ON image.shop_id = shop.id AND image.position = 1
         WHERE shop.owner_id = :owner_id
-          AND shop.deleted_at IS NULL
+          AND shop.deleted_at $archiveFilter
         ORDER BY shop.name, shop.id
     ";
 
@@ -394,20 +456,28 @@ class Shop extends CRUD
      * @throws \DomainException Si le compte n'est plus un propriétaire actif.
      * @throws \PDOException Si une écriture échoue.
      */
+    private function timezoneForCity(int $cityId): string
+    {
+        $stmt = $this->prepare('SELECT p.code FROM cities c JOIN provinces p ON p.id=c.province_id WHERE c.id=?');
+        $stmt->execute([$cityId]);
+        return ShopSchedule::defaultTimezone((string) $stmt->fetchColumn());
+    }
+
     public function createOwnedShop(int $ownerId, array $data, array $imageUrls, array $imageAltTexts, ?array $categoryIds = null): int
     {
         $this->beginTransaction();
 
         try {
             $shop = $this->prepare(
-                "INSERT INTO shops (owner_id, city_id, name, description, address, postal_code)
-             SELECT id, :city_id, :name, :description, :address, :postal_code
+                "INSERT INTO shops (owner_id, city_id, name, description, address, postal_code, timezone)
+             SELECT id, :city_id, :name, :description, :address, :postal_code, :timezone
              FROM users
              WHERE id = :owner_id AND role = 'owner' AND status = 'active'"
             );
 
             $shop->execute([
                 'owner_id' => $ownerId,
+                'timezone' => $this->timezoneForCity((int) $data['city_id']),
                 'city_id' => $data['city_id'],
                 'name' => $data['name'],
                 'description' => $data['description'],
@@ -447,14 +517,16 @@ class Shop extends CRUD
             throw $exception;
         }
     }
-    public function findManageableById(int $shopId, int $actorId): ?array
+    public function findManageableById(int $shopId, int $actorId, bool $includeArchived = false): ?array
     {
         $statement = $this->prepare(
             "SELECT shop.id, shop.name, shop.description, shop.address,
                 shop.postal_code, shop.city_id, shop.deleted_at,
-                city.province_id, city.name AS city
+                shop.phone, shop.website_url, shop.latitude, shop.longitude, shop.timezone,
+                city.province_id, city.name AS city, province.code AS province_code
          FROM shops AS shop
          JOIN cities AS city ON city.id = shop.city_id
+         JOIN provinces AS province ON province.id = city.province_id
          JOIN users AS actor ON actor.id = :actor_id
          WHERE shop.id = :shop_id
            AND actor.status = 'active'
@@ -463,7 +535,7 @@ class Shop extends CRUD
                OR (
                    actor.role = 'owner'
                    AND shop.owner_id = actor.id
-                   AND shop.deleted_at IS NULL
+                   " . ($includeArchived ? "" : "AND shop.deleted_at IS NULL") . "
                )
            )"
         );
@@ -524,7 +596,10 @@ class Shop extends CRUD
 
             $shop = $this->prepare(
                 'UPDATE shops
-             SET city_id = :city_id,
+             SET latitude = IF(city_id = :geo_city AND address = :geo_address AND postal_code = :geo_postal, latitude, NULL),
+                 longitude = IF(city_id = :geo_city2 AND address = :geo_address2 AND postal_code = :geo_postal2, longitude, NULL),
+                 timezone = IF(city_id = :geo_city3, COALESCE(timezone, :default_zone), :new_zone),
+                 city_id = :city_id,
                  name = :name,
                  description = :description,
                  address = :address,
@@ -532,8 +607,14 @@ class Shop extends CRUD
              WHERE id = :shop_id'
             );
 
+            $defaultZone = $this->timezoneForCity((int) $data['city_id']);
             $shop->execute([
                 'shop_id' => $shopId,
+                'geo_city' => $data['city_id'], 'geo_city2' => $data['city_id'], 'geo_city3' => $data['city_id'],
+                'geo_address' => $data['address'], 'geo_address2' => $data['address'],
+                'geo_postal' => $data['postal_code'], 'geo_postal2' => $data['postal_code'],
+                'default_zone' => $defaultZone,
+                'new_zone' => $defaultZone,
                 'city_id' => $data['city_id'],
                 'name' => $data['name'],
                 'description' => $data['description'],
@@ -622,6 +703,57 @@ class Shop extends CRUD
 
         return $statement->rowCount() === 1;
     }
+    public function restoreManagedShop(int $shopId, int $actorId): bool
+    {
+        $statement = $this->prepare(
+            "UPDATE shops AS shop
+             JOIN users AS actor ON actor.id = :actor_id
+             JOIN users AS owner ON owner.id = shop.owner_id
+             SET shop.deleted_at = NULL
+             WHERE shop.id = :shop_id
+               AND shop.deleted_at IS NOT NULL
+               AND actor.status = 'active'
+               AND owner.role = 'owner' AND owner.status = 'active'
+               AND (actor.role = 'admin'
+                    OR (actor.role = 'owner' AND shop.owner_id = actor.id))"
+        );
+        $statement->execute(['shop_id' => $shopId, 'actor_id' => $actorId]);
+
+        return $statement->rowCount() === 1;
+    }
+
+    public function pageForAdmin(array $filters): array
+    {
+        $filters = AdminFilters::normalize($filters, true);
+        $where = ['1=1'];
+        $params = [];
+        if ($filters['q'] !== '') {
+            $where[] = "LOCATE(?, CONCAT_WS(' ', shop.name, city.name, owner.first_name, owner.last_name, owner.email)) > 0";
+            $params[] = $filters['q'];
+        }
+        if ($filters['owner_id'] !== '') {
+            $where[] = 'shop.owner_id = ?';
+            $params[] = $filters['owner_id'];
+        }
+        if ($filters['status'] === 'active') {
+            $where[] = 'shop.deleted_at IS NULL';
+        } elseif ($filters['status'] === 'archived') {
+            $where[] = 'shop.deleted_at IS NOT NULL';
+        }
+        $from = ' FROM shops shop LEFT JOIN cities city ON city.id=shop.city_id
+            LEFT JOIN users owner ON owner.id=shop.owner_id WHERE ' . implode(' AND ', $where);
+        $count = $this->prepare('SELECT COUNT(*)' . $from);
+        $count->execute($params);
+        $pagination = AdminFilters::pagination((int) $count->fetchColumn(), $filters['page']);
+        $stmt = $this->prepare('SELECT shop.id, shop.name, shop.deleted_at, shop.owner_id,
+            city.name AS city, owner.first_name AS owner_first_name, owner.last_name AS owner_last_name,
+            owner.email AS owner_email' . $from
+            . ' ORDER BY shop.deleted_at IS NOT NULL, shop.name, shop.id LIMIT ' . AdminFilters::PER_PAGE
+            . ' OFFSET ' . $pagination['offset']);
+        $stmt->execute($params);
+        return ['items' => $stmt->fetchAll(PDO::FETCH_ASSOC), 'pagination' => $pagination];
+    }
+
     public function listForAdmin(): array
     {
         $statement = $this->query(
@@ -645,6 +777,14 @@ class Shop extends CRUD
         $statement->execute(['shop_id' => $shopId]);
 
         return array_map('intval', $statement->fetchAll(PDO::FETCH_COLUMN));
+    }
+
+    /** Catégories de recherche, à distinguer des catégories du menu. */
+    public function findCategoryNames(int $shopId): array
+    {
+        $stmt = $this->prepare('SELECT c.name FROM categories c JOIN shop_categories sc ON sc.category_id=c.id WHERE sc.shop_id=? ORDER BY c.name');
+        $stmt->execute([$shopId]);
+        return $stmt->fetchAll(PDO::FETCH_COLUMN);
     }
 
     private function replaceCategories(int $shopId, array $categoryIds): void

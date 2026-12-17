@@ -72,11 +72,18 @@ class AdminCategoryController
             return;
         }
 
+        if ($slug === '') {
+            $plain = strtr(mb_strtolower($name, 'UTF-8'), ['é'=>'e','è'=>'e','ê'=>'e','ë'=>'e','à'=>'a','â'=>'a','ä'=>'a','ç'=>'c','ô'=>'o','ö'=>'o','ù'=>'u','û'=>'u','ü'=>'u','î'=>'i','ï'=>'i','œ'=>'oe','æ'=>'ae']);
+            $ascii = function_exists('iconv') ? iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $plain) : $plain;
+            $slug = trim(preg_replace('/[^a-z0-9]+/', '-', strtolower($ascii === false ? '' : $ascii)), '-');
+            $values['slug'] = $slug;
+        }
+
         if (strlen($slug) > 100 || preg_match('/\A[a-z0-9]+(?:-[a-z0-9]+)*\z/', $slug) !== 1) {
             http_response_code(422);
             $this->render(
                 $categories,
-                'Entre un slug de 1 à 100 caractères, comme creme-glacee.',
+                'Identifiant URL : 1 à 100 caractères, minuscules, chiffres et tirets, comme creme-glacee.',
                 $categoryId,
                 $values
             );

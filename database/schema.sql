@@ -1,8 +1,9 @@
 -- ============================================================================
--- CÔNE | Projet Web 01 | Modèle physique de données (MPD) V1.4
+-- CÔNE | Projet Web 01 | Modèle physique de données (MPD) V1.6
 -- Schéma initial MySQL — 17 tables | 30 novembre 2026
 -- Cible : MySQL 8.0.16+ / InnoDB / utf8mb4
 -- Import : MySQL Workbench > File > Import > Reverse Engineer MySQL Create Script
+-- V1.6 : notes des avis par demi-étoile, migration séparée pour les bases existantes.
 -- V1.4 : ajout de users.avatar_url, facultatif ; aucun changement de relation.
 -- V1.3 : catégories commerciales par établissement, options et historique des options.
 -- Comptes : désactivation réversible ; suppression client définitive avec orders.user_id SET NULL.
@@ -182,7 +183,7 @@ CREATE TABLE reviews (
     id               INT UNSIGNED                    NOT NULL AUTO_INCREMENT COMMENT 'Identifiant technique unique.',
     user_id          INT UNSIGNED                    NOT NULL COMMENT "Client auteur de l'avis.",
     shop_id          INT UNSIGNED                    NOT NULL COMMENT 'Crèmerie évaluée.',
-    rating           TINYINT UNSIGNED                NOT NULL COMMENT 'Note entière de 1 à 5.',
+    rating           DECIMAL(2,1)                   NOT NULL COMMENT 'Note de 1 à 5 par pas de 0,5.',
     comment          VARCHAR(1000)                   NOT NULL COMMENT 'Commentaire public obligatoire, non vide ; maximum 1 000 caractères.',
     created_at       DATETIME                        NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT 'Date et heure de création, en UTC selon la configuration de la connexion.',
     PRIMARY KEY (id),
@@ -190,7 +191,7 @@ CREATE TABLE reviews (
     KEY ix_reviews_shop_created (shop_id, created_at),
     CONSTRAINT fk_reviews_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE ON UPDATE RESTRICT,
     CONSTRAINT fk_reviews_shop FOREIGN KEY (shop_id) REFERENCES shops (id) ON DELETE RESTRICT ON UPDATE RESTRICT,
-    CONSTRAINT chk_reviews_rating CHECK (rating BETWEEN 1 AND 5),
+    CONSTRAINT chk_reviews_rating_step CHECK (rating BETWEEN 1 AND 5 AND MOD(rating * 2, 1) = 0),
     CONSTRAINT chk_reviews_comment CHECK (CHAR_LENGTH(TRIM(comment)) > 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   COMMENT='Avis et notes publiés par les clients sur les crèmeries.';

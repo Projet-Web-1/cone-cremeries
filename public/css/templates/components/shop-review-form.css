@@ -1,7 +1,4 @@
 .shop-review-form {
-    --review-star-empty: url('../../../assets/icons/shop-review-form/star_clair.svg');
-    --review-star-filled: url('../../../assets/icons/shop-review-form/star_filled_clair.svg');
-
     display: grid;
     align-self: start;
     gap: var(--space-2);
@@ -11,66 +8,85 @@
     background-color: var(--color-surface);
 }
 
-[data-theme='dark'] .shop-review-form {
-    --review-star-empty: url('../../../assets/icons/shop-review-form/star_sombre.svg');
-    --review-star-filled: url('../../../assets/icons/shop-review-form/star_filled_sombre.svg');
-}
-
 .shop-review-form h2 {
     margin: 0 0 var(--space-2);
 }
 
 .shop-review-form-rating {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
+    gap: .35rem;
 }
 
-.shop-review-form-rating-label {
-    margin-inline-end: 0.5rem;
+.shop-review-form-stars,
+.shop-review-stars {
+    display: inline-flex;
+    gap: .1rem;
 }
 
-.shop-review-form-star {
+.shop-review-form-star,
+.shop-review-star-display {
+    --review-gold: #aa7417;
+    --review-empty: url('../../../assets/icons/shop-review-form/star_clair.svg');
+    --review-fill: url('../../../assets/icons/shop-review-form/star_filled_clair.svg');
     position: relative;
+    display: inline-block;
+    inline-size: 2rem;
+    block-size: 2rem;
+    background: var(--review-empty) center / contain no-repeat;
+}
+
+[data-theme='dark'] :is(.shop-review-form-star, .shop-review-star-display) {
+    --review-gold: #efc15b;
+    --review-empty: url('../../../assets/icons/shop-review-form/star_sombre.svg');
+}
+
+:is(.shop-review-form-star, .shop-review-star-display)::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--review-gold);
+    mask: var(--review-fill) center / contain no-repeat;
+    clip-path: inset(0 100% 0 0);
+    pointer-events: none;
+}
+
+.shop-review-form-star:has(.shop-review-star-choice--half input:checked)::before,
+.shop-review-star-display--half::before {
+    clip-path: inset(0 50% 0 0);
+}
+
+.shop-review-form-star:has(.shop-review-star-choice--full input:checked, .shop-review-star-choice--first input:checked, ~ .shop-review-form-star input:checked)::before,
+.shop-review-star-display--full::before {
+    clip-path: inset(0);
+}
+
+.shop-review-star-choice {
+    position: absolute;
+    inset-block: 0;
+    inline-size: 50%;
     cursor: pointer;
 }
 
+.shop-review-star-choice--half { inset-inline-start: 0; }
+.shop-review-star-choice--full { inset-inline-end: 0; }
+.shop-review-star-choice--first { inset-inline-start: 0; inline-size: 100%; }
 
-
-.shop-review-form-star input {
+.shop-review-star-choice input {
     position: absolute;
     inline-size: 1px;
     block-size: 1px;
-    overflow: hidden;
     clip-path: inset(50%);
 }
 
-.shop-review-form-star span {
-    display: block;
-    inline-size: 1.2em;
-    block-size: 1.2em;
-    overflow: hidden;
-    font-size: 1.5rem;
-}
-
-.shop-review-form-star input:focus-visible + span {
+.shop-review-star-choice:has(input:focus-visible) {
     outline: 2px solid var(--color-primary);
     outline-offset: 2px;
 }
 
-.shop-review-form-star span::before {
-    content: '';
-    display: block;
-    inline-size: 1.2em;
-    block-size: 100%;
-    background: var(--review-star-empty) center / contain no-repeat;
-}
-
-
-.shop-review-form-star:has(input:checked) span::before,
-.shop-review-form-star:has(~ .shop-review-form-star input:checked)
-    span::before {
-    background-image: var(--review-star-filled);
-}
+.shop-review-form-score { font-weight: 700; white-space: nowrap; }
+.shop-review-star-display { inline-size: 1.25rem; block-size: 1.25rem; }
 
 .shop-review-form textarea {
     box-sizing: border-box;
@@ -91,19 +107,6 @@
 .shop-review-form .btn:disabled {
     opacity: 0.65;
     cursor: not-allowed;
-}
-@media (hover: hover) {
-    .shop-review-form-rating:has(.shop-review-form-star:hover)
-        .shop-review-form-star
-        span::before {
-        background-image: var(--review-star-empty);
-    }
-
-    .shop-review-form-rating:has(.shop-review-form-star:hover)
-        .shop-review-form-star:is(:hover, :has(~ .shop-review-form-star:hover))
-        span::before {
-        background-image: var(--review-star-filled);
-    }
 }
 .shop-review-fields {
     display: grid;

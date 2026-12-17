@@ -14,7 +14,7 @@
         <h2>Gestion</h2>
 
         {% if managementRole == 'admin' %}
-        <a href="{{ base }}/admin/categories"{% if activeMenu == 'admin-categories' %} aria-current="page"{% endif %}>Gérer les catégories</a>
+        <a href="{{ base }}/admin/categories"{% if activeMenu == 'admin-categories' %} aria-current="page"{% endif %}>Catégories des crèmeries</a>
         <a href="{{ base }}/admin/cremeries"{% if activeMenu == 'admin-shops' %} aria-current="page"{% endif %}>Gérer les crèmeries</a>
         <a href="{{ base }}/admin/utilisateurs"{% if activeMenu == 'admin-users' %} aria-current="page"{% endif %}>Gérer les utilisateurs</a>
         {% else %}

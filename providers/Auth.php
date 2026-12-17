@@ -10,6 +10,8 @@ final class Auth
 {
     public static function user(): ?array
     {
+        // Le rôle est lu en BDD, jamais depuis une ancienne valeur de session.
+        unset($_SESSION['user_role']);
         $id = Validator::positiveInt($_SESSION['user_id'] ?? null);
         if ($id === null) {
             return null;
@@ -50,11 +52,18 @@ final class Auth
         return null;
     }
 
+    /** Être propriétaire exige à la fois le rôle et le lien avec l'établissement. */
+    public static function isShopOwner(?array $user, int $ownerId): bool
+    {
+        return ($user['role'] ?? null) === 'owner'
+            && $ownerId > 0
+            && (int) ($user['id'] ?? 0) === $ownerId;
+    }
+
     /** Un propriétaire ne peut agir que sur sa propre crèmerie ; admin : accès global. */
     public static function canManageShop(array $user, int $ownerId): bool
     {
-        return $user['role'] === 'admin'
-            || ($user['role'] === 'owner' && (int) $user['id'] === $ownerId);
+        return $user['role'] === 'admin' || self::isShopOwner($user, $ownerId);
     }
 
     /** Un compte ne peut pas évaluer ni ajouter son propre établissement. */
@@ -65,9 +74,10 @@ final class Auth
             && (int) $user['id'] !== $ownerId;
     }
 
-    /** Les commandes du compte client ne sont pas accessibles à un autre client. */
+    /** Les commandes personnelles restent accessibles après une promotion en propriétaire. */
     public static function ownsOrder(array $user, ?int $orderUserId): bool
     {
-        return $user['role'] === 'customer' && $orderUserId !== null && (int) $user['id'] === $orderUserId;
+        return in_array($user['role'], ['customer', 'owner'], true)
+            && $orderUserId !== null && (int) $user['id'] === $orderUserId;
     }
 }

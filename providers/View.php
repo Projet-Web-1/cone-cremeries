@@ -19,8 +19,10 @@ class View
         $activeMenu = match ($template) {
             'profile', 'profile-edit' => 'profile',
             'account-orders', 'account-order-detail' => 'orders',
+            'cart' => 'cart',
+            'shop-orders', 'shop-order-detail' => 'shop-orders',
             'favorites' => 'favorites',
-            'owned-shops', 'owner-shop-edit', 'owner-menu-categories' => 'shops',
+            'owned-shops', 'owner-shop-edit', 'owner-menu-categories', 'owner-products', 'owner-shop-settings' => 'shops',
             'owner-shop-create' => 'shop-create',
             'admin-categories' => 'admin-categories',
             'admin-shops' => 'admin-shops',
@@ -33,12 +35,21 @@ class View
         $currentUser = $template === 'error' && ($data['status'] ?? null) === 500
             ? null : Auth::user();
         $isAuthenticated = $currentUser !== null;
+        if ($isAuthenticated) {
+            header('Cache-Control: private, no-store');
+        }
         $twig->addGlobal('currentUser', $currentUser);
         $twig->addGlobal(
             'isOwner',
-            $isAuthenticated && ($_SESSION['user_role'] ?? null) === 'owner'
+            $isAuthenticated && $currentUser['role'] === 'owner'
         );
         $twig->addGlobal('isAuthenticated', $isAuthenticated);
+        $twig->addGlobal('cartCount', $isAuthenticated ? Cart::count($currentUser['id']) : 0);
+        $twig->addGlobal('fallbackImage', ASSET . '/assets/images/Creme_Glace/3_Boule/hero-pistache.webp');
+        $twig->addFunction(new \Twig\TwigFunction('image_src', static function (?string $url): string {
+            if (!$url) return ASSET . '/assets/images/Creme_Glace/3_Boule/hero-pistache.webp';
+            return str_starts_with($url, '/public/assets/') ? BASE . $url : $url;
+        }));
 
         if ($isAuthenticated) {
             $twig->addGlobal('logoutCsrfToken', Csrf::token());

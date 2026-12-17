@@ -104,8 +104,7 @@ class AuthController
         }
 
         $_SESSION['user_id'] = (int) $user['id'];
-        $_SESSION['user_role'] = $user['role'];
-        unset($_SESSION['csrf_token']);
+        unset($_SESSION['user_role'], $_SESSION['csrf_token']);
 
         View::notify('Connexion réussie.');
         View::redirect('');

@@ -21,6 +21,12 @@
                     data-theme-src-light="{{ asset }}/assets/images/logos/retro-entete-clair.svg"
                     data-theme-src-dark="{{ asset }}/assets/images/logos/retro-entete-sombre.svg"
                     alt="Logo Principal"></a>
+            {% if isAuthenticated and currentUser.role in ['customer', 'owner'] %}
+            <a href="{{ base }}/panier" data-cart-trigger class="btn header-cart {{ activeMenu == 'cart' ? 'btn-primary' : 'btn-outline' }}"{% if activeMenu == 'cart' %} aria-current="page"{% endif %}>
+                <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.2 10h11.7l2-7H6"/><circle cx="9" cy="19" r="1.3"/><circle cx="18" cy="19" r="1.3"/></svg>
+                <span>Panier</span><span class="header-cart__count" data-cart-count aria-label="{{ cartCount }} articles">{{ cartCount }}</span>
+            </a>
+            {% endif %}
             <!-- Bouton thème + Hamburger (mobile only) -->
             <button
                 type="button"
@@ -44,7 +50,7 @@
             <!-- Navigation -->
             <nav class="header-actions" aria-label="Navigation principale">
                 {% if isAuthenticated %}
-                {% if currentUser.role == 'customer' %}
+                {% if currentUser.role in ['customer', 'owner'] %}
                 <a href="{{ base }}/account/orders" class="btn {{ activeMenu == 'orders' ? 'btn-primary' : 'btn-outline' }}"{% if activeMenu == 'orders' %} aria-current="location"{% endif %}>Mes commandes</a>
                 {% endif %}
                 <a href="{{ base }}/mes-favoris" class="btn {{ activeMenu == 'favorites' ? 'btn-primary' : 'btn-outline' }}"{% if activeMenu == 'favorites' %} aria-current="location"{% endif %}>Mes favoris</a>

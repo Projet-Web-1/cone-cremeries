@@ -65,3 +65,7 @@
         margin-inline: 0;
     }
 }
+
+.shop-filter-location { margin: 0; font-size: .875rem; }
+.shop-filter-location:empty { display: none; }
+.cremerie-card_distance { font-weight: 700; color: var(--color-primary); }

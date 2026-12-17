@@ -51,7 +51,8 @@
         <input id="shop-postal-code" name="postal_code" value="{{ formShop.postal_code|default('') }}" maxlength="7" autocomplete="postal-code" required>
     </fieldset>
     <fieldset class="owner-shop-form__categories">
-        <legend>Catégories</legend>
+        <legend>Catégories de la crèmerie (recherche)</legend>
+        <p class="shop-category-help">Ces catégories aident les visiteurs à trouver ta crèmerie. Les catégories des produits se créent séparément dans la gestion du menu.</p>
 
         <input type="hidden" name="categories_present" value="1">
 

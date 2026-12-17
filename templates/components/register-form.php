@@ -17,7 +17,7 @@
     <div class="register-form__field">
         <label for="email">Courriel</label>
         <input type="email" id="email" name="email"
-            autocomplete="email" maxlength="255" required>
+            autocomplete="username" maxlength="255" required>
     </div>
 
     <div class="register-form__field">

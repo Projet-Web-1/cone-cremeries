@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use PDO;
+use App\Providers\AdminFilters;
 
 class User extends CRUD
 {
@@ -308,6 +309,34 @@ class User extends CRUD
 
         return $statement->rowCount() === 1;
     }
+    public function pageForAdmin(array $filters): array
+    {
+        $filters = AdminFilters::normalize($filters);
+        $where = ['1=1'];
+        $params = [];
+        if ($filters['q'] !== '') {
+            $where[] = "LOCATE(?, CONCAT_WS(' ', u.first_name, u.last_name, u.email)) > 0";
+            $params[] = $filters['q'];
+        }
+        foreach (['role', 'status'] as $field) {
+            if ($filters[$field] !== '') {
+                $where[] = "u.$field = ?";
+                $params[] = $filters[$field];
+            }
+        }
+        $from = ' FROM users u WHERE ' . implode(' AND ', $where);
+        $count = $this->prepare('SELECT COUNT(*)' . $from);
+        $count->execute($params);
+        $pagination = AdminFilters::pagination((int) $count->fetchColumn(), $filters['page']);
+        $stmt = $this->prepare('SELECT u.id, u.first_name, u.last_name, u.email, u.role, u.status,
+            (SELECT COUNT(*) FROM shops s WHERE s.owner_id=u.id AND s.deleted_at IS NULL) AS active_shops,
+            (SELECT COUNT(*) FROM shops s WHERE s.owner_id=u.id AND s.deleted_at IS NOT NULL) AS archived_shops'
+            . $from . ' ORDER BY u.last_name, u.first_name, u.id LIMIT ' . AdminFilters::PER_PAGE
+            . ' OFFSET ' . $pagination['offset']);
+        $stmt->execute($params);
+        return ['items' => $stmt->fetchAll(PDO::FETCH_ASSOC), 'pagination' => $pagination];
+    }
+
     public function listForAdmin(): array
     {
         $statement = $this->query(
@@ -323,7 +352,7 @@ class User extends CRUD
         int $userId,
         string $role,
         string $status
-    ): void {
+    ): bool {
         $statement = $this->prepare(
             "UPDATE users AS managed
          JOIN users AS actor ON actor.id = :admin_id
@@ -335,7 +364,10 @@ class User extends CRUD
                  WHEN :date_status = 'active' THEN NULL
                  ELSE COALESCE(managed.deactivated_at, CURRENT_TIMESTAMP)
              END
-         WHERE managed.id = :user_id AND managed.id <> actor.id"
+         WHERE managed.id = :user_id AND managed.id <> actor.id
+           AND (:shop_role = 'owner' OR NOT EXISTS (
+               SELECT 1 FROM shops WHERE owner_id = managed.id
+           ))"
         );
 
         $statement->execute([
@@ -344,7 +376,25 @@ class User extends CRUD
             'role' => $role,
             'status' => $status,
             'date_status' => $status,
+            'shop_role' => $role,
         ]);
+
+        if ($statement->rowCount() === 1) {
+            return true;
+        }
+        // MySQL peut renvoyer zéro si les valeurs sont déjà identiques.
+        $statement = $this->prepare(
+            "SELECT 1 FROM users AS managed
+             JOIN users AS actor ON actor.id = :admin_id
+               AND actor.role = 'admin' AND actor.status = 'active'
+             WHERE managed.id = :user_id AND managed.id <> actor.id
+               AND managed.role = :role AND managed.status = :status
+               AND (managed.role = 'owner' OR NOT EXISTS (
+                   SELECT 1 FROM shops WHERE owner_id = managed.id
+               ))"
+        );
+        $statement->execute(['admin_id' => $adminId, 'user_id' => $userId, 'role' => $role, 'status' => $status]);
+        return $statement->fetchColumn() !== false;
     }
     public function findForLogin(string $email): ?array
     {

@@ -21,9 +21,14 @@
         </div>
     </footer>
     {% include 'components/management-panel.php' %}
+    {% if isAuthenticated and currentUser.role in ['customer', 'owner'] and activeMenu != 'cart' %}
+    {% include 'components/cart-drawer.php' %}
+    <script type="module" src="{{ asset }}/js/cart-drawer.js"></script>
+    {% endif %}
     {% if toastMessage %}<p role="status" data-toast-success>{{ toastMessage }}</p>{% endif %}
     <div class="toast-region" data-toast-region aria-label="Notifications"></div>
     <script type="module" src="{{ asset }}/js/shop-interactions.js"></script>
+    <script type="module" src="{{ asset }}/js/image-fallback.js"></script>
     </body>
 
     </html>

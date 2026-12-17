@@ -34,8 +34,8 @@ class ShopController
                     );
                 $isFavorite = $currentUser !== null
                     && (new Favorite())->existsForUser((int) $currentUser['id'], $shopId);
-                $hasReview = $currentUser !== null
-                    && (new Review())->existsForUser((int) $currentUser['id'], $shopId);
+                $ownReview = $currentUser === null ? null
+                    : (new Review())->findForUser((int) $currentUser['id'], $shopId);
 
                 $reviewError = null;
                 $storedReviewError = $_SESSION['review_error'] ?? null;
@@ -46,6 +46,11 @@ class ShopController
                 }
                 View::render('shop-detail', [
                     'shop' => $shop,
+                    'shopCategories' => $shopModel->findCategoryNames($shopId),
+                    'shopHours' => \App\Providers\ShopSchedule::grouped($hours = $shopModel->hours($shopId)),
+                    'hasShopHours' => $hours !== [],
+                    'dayNames' => \App\Providers\ShopSchedule::DAYS,
+                    'isOpenNow' => \App\Providers\ShopSchedule::isOpen($hours, $shop['timezone']),
                     'archiveCsrfToken' => $canManageShop ? \App\Providers\Csrf::token() : null,
                     'canManageShop' => $canManageShop,
                     'images' => $shopModel->findImages($shopId),
@@ -53,7 +58,8 @@ class ShopController
                     'reviewAverage' => $reviewCount > 0
                         ? array_sum(array_column($reviews, 'rating')) / $reviewCount
                         : null,
-                    'hasReview' => $hasReview,
+                    'hasReview' => $ownReview !== null,
+                    'ownReview' => $ownReview,
                     'canInteractWithShop' => $currentUser !== null
                         && Auth::canInteractWithShop($currentUser, (int) $shop['owner_id']),
                     'reviewError' => $reviewError,

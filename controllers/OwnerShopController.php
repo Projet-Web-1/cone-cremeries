@@ -48,8 +48,11 @@ class OwnerShopController
             return;
         }
 
+        $model = new Shop();
         View::render('owned-shops', [
-            'shops' => (new Shop())->findActiveByOwnerId($ownerId),
+            'shops' => $model->findActiveByOwnerId($ownerId),
+            'archivedShops' => $model->findByOwnerId($ownerId, true),
+            'restoreCsrfToken' => Csrf::token(),
         ]);
     }
 
@@ -271,6 +274,27 @@ class OwnerShopController
         $role = \App\Providers\Auth::user()['role'] ?? null;
         View::notify('Crèmerie archivée.');
         View::redirect($role === 'admin' ? 'admin/cremeries' : 'mes-cremeries');
+    }
+
+    public function restore(string $id, array $data = []): void
+    {
+        $actor = \App\Providers\Auth::requireUser(['owner', 'admin']);
+        if ($actor === null) {
+            return;
+        }
+        if (!Csrf::verify($data['csrf_token'] ?? null)) {
+            http_response_code(403);
+            View::render('error', ['status' => 403]);
+            return;
+        }
+        $shopId = Validator::positiveInt($id);
+        if ($shopId === null || !(new Shop())->restoreManagedShop($shopId, (int) $actor['id'])) {
+            http_response_code(404);
+            View::render('error', ['status' => 404]);
+            return;
+        }
+        View::notify('Crèmerie restaurée.');
+        View::redirect($actor['role'] === 'admin' ? 'admin/cremeries' : 'mes-cremeries');
     }
 
     /**

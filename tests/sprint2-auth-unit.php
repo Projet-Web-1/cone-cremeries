@@ -33,6 +33,14 @@ $tests = [
     'commande propre' => Auth::ownsOrder(['id'=>7,'role'=>'customer'], 7),
     'commande autre compte refusée' => !Auth::ownsOrder(['id'=>7,'role'=>'customer'], 8),
     'commande anonymisée refusée' => !Auth::ownsOrder(['id'=>7,'role'=>'customer'], null),
+    'badge visiteur absent' => !Auth::isShopOwner(null, 7),
+    'badge client absent même avec un lien résiduel' => !Auth::isShopOwner(['id'=>7,'role'=>'customer'], 7),
+    'badge propriétaire présent après promotion' => Auth::isShopOwner(['id'=>7,'role'=>'owner'], 7),
+    'badge autre propriétaire absent' => !Auth::isShopOwner(['id'=>7,'role'=>'owner'], 8),
+    'badge admin absent' => !Auth::isShopOwner(['id'=>7,'role'=>'admin'], 7),
+    'commande personnelle conservée après promotion' => Auth::ownsOrder(['id'=>7,'role'=>'owner'], 7),
+    'commande autre compte refusée au propriétaire' => !Auth::ownsOrder(['id'=>7,'role'=>'owner'], 8),
+    'admin ne consulte pas la commande personnelle par cette route' => !Auth::ownsOrder(['id'=>7,'role'=>'admin'], 7),
 ];
 $_SERVER['REMOTE_ADDR'] = '127.0.0.1';
 $_SESSION = ['csrf_token' => str_repeat('a', 64)];

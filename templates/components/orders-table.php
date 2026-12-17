@@ -34,7 +34,7 @@
                     <a href="{{ base }}/account/orders/{{ order.id }}"
                         class="btn btn-outline account-orders__detail-link"
                         aria-label="Voir le détail de la commande {{ order.order_number }}">
-                        Voir les détails
+                        {{ order.status in ['completed', 'cancelled'] ? 'Détails / Recommander' : 'Voir les détails' }}
                     </a>
                 </td>
             </tr>

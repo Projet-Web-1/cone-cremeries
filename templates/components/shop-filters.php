@@ -2,7 +2,7 @@
 <aside class="shop-filters" aria-labelledby="shop-filters-title">
     <h2 id="shop-filters-title">Recherche et filtres</h2>
 
-    <form class="shop-filters__form" data-favorite-token="{{ logoutCsrfToken|default('') }}" data-heart-root="{{ asset }}/assets/icons/fiche-cremerie/" data-cities-url="{{ base }}/api/cities" data-stores-url="{{ base }}/api/stores" data-shop-url="{{ base }}/shops/" data-fallback-image="{{ asset }}/assets/images/Creme_Glace/3_Boule/hero-pistache.webp" method="get" action="{{ base }}/">
+    <form class="shop-filters__form" data-favorite-token="{{ logoutCsrfToken|default('') }}" data-heart-root="{{ asset }}/assets/icons/fiche-cremerie/" data-cities-url="{{ base }}/api/cities" data-stores-url="{{ base }}/api/stores" data-shop-url="{{ base }}/shops/" data-base="{{ base }}" data-fallback-image="{{ asset }}/assets/images/Creme_Glace/3_Boule/hero-pistache.webp" method="get" action="{{ base }}/">
         <div class="shop-filters__field">
             <label for="shop-search">Nom de la crèmerie</label>
             <input
@@ -61,7 +61,12 @@
                 <option value="name_desc" {% if filters.sort|default('') == 'name_desc' %} selected{% endif %}>
                     Nom (Z à A)
                 </option>
+                <option value="proximity" {% if filters.sort|default('') == 'proximity' %} selected{% endif %}>Les plus proches</option>
             </select>
+            <input type="hidden" name="latitude" value="{{ filters.latitude|default('') }}" {% if filters.sort != 'proximity' %}disabled{% endif %}>
+            <input type="hidden" name="longitude" value="{{ filters.longitude|default('') }}" {% if filters.sort != 'proximity' %}disabled{% endif %}>
+            <p id="location-status" role="status" class="shop-filter-location">{% if filters.sort == 'proximity' %}Distances à vol d’oiseau, depuis la position approximative dans l’URL.{% endif %}</p>
+            <noscript><p>Le tri par proximité nécessite JavaScript pour demander ta position.</p></noscript>
         </div>
 
         <div class="shop-filters__actions">

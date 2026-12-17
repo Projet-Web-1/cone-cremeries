@@ -117,7 +117,8 @@ Retourne les crèmeries correspondant aux critères de recherche.
 | province_id | Identifiant de la province |
 | city_id | Identifiant de la ville |
 | category_id | Identifiant de la catégorie |
-| sort | name_asc, name ou name_desc |
+| sort | name_asc, name, name_desc ou proximity |
+| latitude, longitude | Requis uniquement avec sort=proximity (degrés décimaux, -90 à 90 et -180 à 180) |
 
 ### Format de réponse
 
@@ -127,7 +128,7 @@ Retourne les crèmeries correspondant aux critères de recherche.
 }
 ```
 
-La propriété shops contient les crèmeries correspondant aux critères. Un tableau vide indique qu'aucune crèmerie n'a été trouvée.
+La propriété shops contient les crèmeries correspondant aux critères. Avec `sort=proximity`, `distance_km` contient la distance à vol d’oiseau (arrondie à 0,1 km), ou `null` si les coordonnées du commerce manquent. Les éléments sans distance sont classés en dernier. Sans ce tri, `distance_km` vaut `null`. La position du navigateur est arrondie à trois décimales, envoyée seulement avec ce tri et conservée dans l’URL, pas en BDD. Un tableau vide indique qu'aucune crèmerie n'a été trouvée.
 
 ### Codes HTTP
 
@@ -180,3 +181,36 @@ php tests/sprint2-orders.php
 Les deux premières suites ne nécessitent pas de base de données. La troisième requiert Composer, une configuration MySQL locale et les données du seed. Les avatars téléversés sont des fichiers d’exécution, non des ressources à versionner. Le dossier `public/uploads/avatars/` doit être accessible en écriture par PHP ; il est créé au besoin.
 
 Le seed versionné contient dix crèmeries ; l’import de démonstration séparé préparé pour WebDev en contient onze. Les identifiants privés du site sont transmis au professeur séparément.
+
+### Sprint 3 — horaires, retrait et administration
+
+- Les propriétaires complètent les renseignements publics et les horaires dans « Horaires et coordonnées » depuis la modification de leur crèmerie. Les créneaux de retrait proposés respectent les horaires locaux et sont revérifiés à la confirmation.
+- Le tri « Les plus proches » utilise, avec autorisation du navigateur, une position arrondie (3 décimales). Les coordonnées approximatives figurent dans les paramètres de recherche tant que ce tri est actif. Les distances sont à vol d'oiseau ; les crèmeries sans coordonnées restent en fin de liste.
+- L'administration recherche et filtre les comptes et les crèmeries par pages de 25. Depuis un utilisateur propriétaire, le lien des établissements ouvre la liste filtrée par propriétaire.
+- Dans les commandes reçues, le résumé comptabilise les commandes et les articles des commandes terminées payées sur place. Les montants sont avant taxes.
+- Aucun changement de structure SQL n'est nécessaire par rapport à la base du Lot 3. Vérification unitaire : `php tests/sprint3-schedule-geo.php`.
+
+### Sprint 3 — finalisation du panier
+
+- Le panier reste accessible par `GET /panier` sans JavaScript. Avec JavaScript, le lien d'en-tête ouvre un panneau latéral alimenté par la même vue du panier. Les quantités et suppressions utilisent `POST /panier` avec CSRF, puis les articles et le compteur (nombre d'unités) sont actualisés.
+- `GET /panier/{key}/modifier` permet de reconfigurer un article du panier de la session ; `POST /panier/{key}/modifier` vérifie de nouveau les options disponibles et la quantité. Les lignes identiques fusionnent. Une modification invalide ne détruit pas le panier.
+- La confirmation de commande utilise Fetch avec protection contre les soumissions répétées ; le même formulaire fonctionne nativement sans JS et le reçu reste consultable par GET. La base demeure la source des prix, des options, des statuts et des autorisations.
+- Sans JavaScript, les villes du profil restent sélectionnables par groupe de province. La compatibilité province/ville est vérifiée côté serveur.
+- Une seule crèmerie par panier ; pas de remplacement automatique du panier sans décision du client. Le paiement reste sur place. La réactivation d'un compte désactivé reste une action administrative.
+- Tests complémentaires : `node tests/sprint3-cart-drawer.mjs`, `node tests/sprint3-async-forms.mjs`, `php tests/sprint3-catalog-cart.php`. Aucune évolution du schéma SQL.
+
+### Recette fonctionnelle — corrections après le lot 5
+
+- Proximité : si la position exacte d'une crèmerie est enregistrée, elle est utilisée. Sinon, les villes répertoriées ont un centre approximatif (affichage « ≈ »). Il ne s'agit pas d'un géocodage des adresses et les villes non répertoriées restent visibles sans distance.
+- Horaires : fuseau canadien prérempli selon la province, créneaux facultatifs supplémentaires, copie du lundi aux autres jours puis exceptions. Aucun GPS manuel.
+- Administration : filtres et pagination Fetch, catégories de recherche distinctes des catégories de menu, identifiant URL généré à partir du nom si vide.
+- Commandes : les commandes terminées/annulées peuvent être remises au panier aux prix en vigueur. Les options historiques sont rapprochées par nom et type ; une option disparue bloque la restauration. Les articles retirés avant confirmation sont conservés séparément en session (20 derniers articles).
+- Confirmation du panier : dialogue HTML stylé, annulation sans requête POST. Le paiement reste sur place.
+
+Vérifier en local :
+```bash
+php tests/sprint3-schedule-geo.php
+php tests/sprint3-catalog-cart.php
+node tests/sprint3-async-forms.mjs
+node tests/sprint3-cart-drawer.mjs
+```

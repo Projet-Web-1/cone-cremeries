@@ -1,9 +1,10 @@
-<section class="admin-users admin-categories" aria-labelledby="admin-categories-title">
+<section class="admin-users admin-categories" aria-labelledby="admin-categories-title" data-async-root="admin-categories">
     <a href="{{ base }}/admin/cremeries" class="btn btn-outline">
         ← Retour aux crèmeries
     </a>
 
     <h1 id="admin-categories-title">Catégories des crèmeries</h1>
+    <p>Catégories de recherche des établissements (gelato, sorbet…). Les catégories de produits sont gérées séparément par chaque crèmerie.</p>
 
     {% if message %}
     <p role="status" data-toast-success>{{ message }}</p>
@@ -15,7 +16,7 @@
                 <thead>
                     <tr>
                         <th scope="col">Nom</th>
-                        <th scope="col">Slug</th>
+                        <th scope="col">Identifiant URL</th>
                         <th scope="col">Actions</th>
                     </tr>
                 </thead>
@@ -34,14 +35,14 @@
                                         Modifier
                                     </summary>
 
-                                    <form method="post"
+                                    <form method="post" data-async-form="all"
                                         action="{{ base }}/admin/categories/{{ category.id }}/modifier">
                                         <h2 id="category-edit-title-{{ category.id }}">
                                             Modifier {{ category.name }}
                                         </h2>
 
                                         {% if editing and error %}
-                                        <p role="alert">{{ error }}</p>
+                                        <p role="alert" data-async-error>{{ error }}</p>
                                         {% endif %}
 
                                         <input type="hidden" name="csrf_token" value="{{ csrfToken }}">
@@ -53,10 +54,10 @@
                                         </label>
 
                                         <label>
-                                            Slug
+                                            Identifiant URL (facultatif)
                                             <input type="text" name="slug" maxlength="100"
                                                 pattern="[a-z0-9]+(?:-[a-z0-9]+)*"
-                                                value="{{ editing ? values.slug : category.slug }}" required>
+                                                value="{{ editing ? values.slug : category.slug }}" title="Minuscules, chiffres et tirets uniquement. Ex. creme-glacee">
                                         </label>
 
                                         <button type="submit" class="btn btn-primary">Enregistrer</button>
@@ -69,7 +70,7 @@
                                         Supprimer
                                     </summary>
 
-                                    <form method="post"
+                                    <form method="post" data-async-form="all"
                                         action="{{ base }}/admin/categories/{{ category.id }}/supprimer">
                                         <h2 id="category-delete-title-{{ category.id }}">
                                             Supprimer {{ category.name }} ?
@@ -96,12 +97,12 @@
             </table>
         </div>
 
-        <form method="post" action="{{ base }}/admin/categories"
+        <form method="post" data-async-form="all" action="{{ base }}/admin/categories"
             class="admin-categories__add" aria-labelledby="category-add-title">
             <h2 id="category-add-title">Ajouter une catégorie</h2>
 
             {% if editingId is null and error %}
-            <p role="alert">{{ error }}</p>
+            <p role="alert" data-async-error>{{ error }}</p>
             {% endif %}
 
             <input type="hidden" name="csrf_token" value="{{ csrfToken }}">
@@ -113,10 +114,10 @@
             </label>
 
             <label>
-                Slug
+                Identifiant URL (facultatif)
                 <input type="text" name="slug" maxlength="100"
-                    pattern="[a-z0-9]+(?:-[a-z0-9]+)*" placeholder="ex. creme-glacee"
-                    value="{{ editingId is null ? values.slug|default('') : '' }}" required>
+                    pattern="[a-z0-9]+(?:-[a-z0-9]+)*" placeholder="Généré automatiquement"
+                    value="{{ editingId is null ? values.slug|default('') : '' }}" title="Laisse vide pour générer automatiquement depuis le nom.">
             </label>
 
             <button type="submit" class="btn btn-primary">Ajouter</button>
@@ -125,3 +126,4 @@
 </section>
 
 <script type="module" src="{{ asset }}/js/admin-categories.js"></script>
+<script type="module" src="{{ asset }}/js/async-forms.js"></script>
