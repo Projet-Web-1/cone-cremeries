@@ -26,6 +26,21 @@ function updateFavorite(form, favorite) {
         image.src = document.documentElement.dataset.theme === 'dark' ? image.dataset.themeSrcDark : image.dataset.themeSrcLight;
     }
 }
+function animateFavorite(form) {
+    if (!form.matches('.cremerie-card__favorite') || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    form.querySelector('.favorite-burst')?.remove();
+    const burst = document.createElement('span');
+    burst.className = 'favorite-burst';
+    burst.setAttribute('aria-hidden', 'true');
+    for (let index = 0; index < 5; index++) {
+        const heart = document.createElement('span');
+        heart.textContent = '♥';
+        burst.append(heart);
+    }
+    form.append(burst);
+    window.setTimeout(() => burst.remove(), 1250);
+}
+
 document.addEventListener('submit', async event => {
     const form = event.target;
     const favorite = form.matches('[data-favorite-form]');
@@ -49,9 +64,11 @@ document.addEventListener('submit', async event => {
             if (!response.headers.get('content-type')?.includes('application/json')) throw new Error('Le serveur ne peut pas traiter les favoris pour le moment.');
             const data = await response.json();
             if (!response.ok || typeof data.favorite !== 'boolean') throw new Error(data.error || 'Impossible de modifier les favoris.');
+            const added = data.favorite && form.dataset.favorite !== '1';
             for (const other of document.querySelectorAll('[data-favorite-form]')) {
                 if (other.dataset.shopId === form.dataset.shopId) updateFavorite(other, data.favorite);
             }
+            if (added) animateFavorite(form);
             if (form.hasAttribute('data-remove-card') && !data.favorite) {
                 const card = form.closest('article');
                 const grid = card.parentElement;
