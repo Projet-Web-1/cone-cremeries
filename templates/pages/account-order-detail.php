@@ -1,11 +1,19 @@
 <section class="account-orders account-orders--receipt" aria-labelledby="order-title" data-async-root="receipt">
-    <a href="{{ base }}/account/orders" class="btn btn-outline">← Mes commandes</a>
+    <a href="{{ base }}/account/orders" class="purchase-back">← Mes commandes</a>
 
     <article class="order-receipt">
         <header class="order-receipt__header">
-            <h1 id="order-title">Reçu de commande</h1>
-            {% if order.status == 'pending' %}<p>Commande reçue. La crèmerie doit encore la confirmer.</p>{% endif %}
-            <p class="order-receipt__shop">{{ order.shop_name }}</p>
+            {% if order.status == 'pending' %}
+                <div class="order-receipt__success">
+                    <span class="order-receipt__check" aria-hidden="true">✓</span>
+                    <h1 id="order-title">Commande envoyée !</h1>
+                    <p>La crèmerie doit encore confirmer votre commande.</p>
+                </div>
+            {% else %}
+                <h1 id="order-title">Détails de la commande</h1>
+            {% endif %}
+            <div class="order-receipt__identity">
+                <p class="order-receipt__shop">{{ order.shop_name }}</p>
 
             <dl class="order-receipt__meta">
                 <div>
@@ -38,6 +46,7 @@
             <div class="account-orders__statuses">
                 {% include 'components/order-status.php' with {order: order} only %}
             </div>
+            </div>
         </header>
 
         {% include 'components/order-detail-items.php' with {items: order.items} only %}
@@ -51,6 +60,10 @@
             </dl>
         </footer>
     </article>
+    <nav class="order-receipt__actions" aria-label="Suite de la commande">
+        <a class="btn btn-primary" href="{{ base }}/account/orders">Mes commandes</a>
+        <a class="btn btn-outline" href="{{ base }}/">Découvrir les crèmeries</a>
+    </nav>
     {% if order.status in ['completed', 'cancelled'] %}
     <div class="catalog-add-panel">
         {% if reorderError %}<p role="alert">{{ reorderError }}</p>{% endif %}
