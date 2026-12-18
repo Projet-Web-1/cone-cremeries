@@ -82,23 +82,30 @@ function card(shop) {
     }
     imageLink.append(image);
     const content = element('div', 'cremerie-card_content');
-    const address = element('p', 'cremerie-card_location', shop.address.street);
+    const address = element('p', 'cremerie-card_location');
+    const locality = [shop.address.city, shop.address.province_code ? '(' + shop.address.province_code + ')' : '', shop.address.postal_code].filter(Boolean).join(' ');
+    const streetAddress = element('span', 'cremerie-card_address');
+    streetAddress.append(document.createTextNode(shop.address.street ?? ''), element('br'), document.createTextNode(locality));
     address.append(
-        document.createElement('br'),
-        document.createTextNode(
-            [
-                shop.address.city,
-                shop.address.province_code,
-                shop.address.postal_code,
-            ]
-                .filter(Boolean)
-                .join(' '),
-        ),
+        element('span', 'cremerie-card_city', shop.address.city),
+        streetAddress,
     );
     const rating =
         shop.review_count > 0
             ? `${Number(shop.average_rating).toFixed(1).replace('.', ',')}/5 (${shop.review_count} avis)`
             : 'Aucun avis';
+    const ratingStatus = element('p', 'cremerie-card_review_status');
+    if (shop.review_count > 0) {
+        const stars = element('span', 'cremerie-card_stars');
+        stars.setAttribute('aria-hidden', 'true');
+        const roundedRating = Math.round(Number(shop.average_rating) * 2) / 2;
+        for (let star = 1; star <= 5; star++) {
+            const modifier = star <= roundedRating ? ' shop-review-star-display--full' : star - 0.5 <= roundedRating ? ' shop-review-star-display--half' : '';
+            stars.append(element('span', 'shop-review-star-display' + modifier));
+        }
+        ratingStatus.append(stars);
+    }
+    ratingStatus.append(element('span', '', rating));
     const description = element('p', 'cremerie-card_description');
     description.append(element('span', '', shop.description));
     const link = element(
@@ -114,7 +121,7 @@ function card(shop) {
         ...(shop.distance_km !== null && shop.distance_km !== undefined
             ? [element('p', 'cremerie-card_distance', (shop.distance_approximate ? '≈ ' : '') + Number(shop.distance_km).toLocaleString('fr-CA', {minimumFractionDigits: 1, maximumFractionDigits: 1}) + ' km' + (shop.distance_approximate ? ' (centre-ville)' : ''))]
             : []),
-        element('p', 'cremerie-card_review_status', rating),
+        ratingStatus,
         description,
         link,
     );
@@ -201,9 +208,9 @@ async function search(push = true, askPosition = true) {
         const fragment = document.createDocumentFragment();
         for (const shop of data.shops) fragment.append(card(shop));
         if (!data.shops.length)
-            fragment.append(element('p', '', 'Aucune crèmerie trouvée.'));
+            fragment.append(element('p', 'shop-results__empty', 'Aucune crèmerie trouvée.'));
         results.replaceChildren(fragment);
-        status.textContent = `${data.shops.length} résultat${data.shops.length > 1 ? 's' : ''}`;
+        status.textContent = `${data.shops.length} crèmerie${data.shops.length > 1 ? 's' : ''}`;
         if (sortField?.value === 'proximity' && data.shops.length && data.shops.every(shop => shop.distance_km === null)) {
             if (locationStatus) locationStatus.textContent = 'Aucune position géographique connue pour ces villes. Les résultats restent visibles par nom.';
         }
@@ -212,7 +219,7 @@ async function search(push = true, askPosition = true) {
     } catch (error) {
         if (request !== current || error.name === 'AbortError') return;
         status.textContent =
-            'Recherche impossible. Réessaie avec le bouton Appliquer.';
+            'Recherche impossible. Réessaie avec le bouton Rechercher.';
         if (!push) results.replaceChildren();
         console.error(error);
     } finally {
@@ -221,6 +228,35 @@ async function search(push = true, askPosition = true) {
 }
 
 if (form && results && status && province && city) {
+    const filterToggle = form.querySelector('[data-filter-toggle]');
+    const filtersExtra = form.querySelector('#shop-filters-extra');
+    const reset = form.querySelector('[data-filter-reset]');
+
+    if (filterToggle && filtersExtra) {
+        filterToggle.hidden = false;
+        const mobile = window.matchMedia('(max-width: 55.99rem)');
+        const setExpanded = expanded => {
+            filtersExtra.classList.toggle('is-collapsed', !expanded);
+            filterToggle.setAttribute('aria-expanded', String(expanded));
+        };
+        const hasFilters = () => Boolean(province.value || city.value || form.elements.namedItem('category_id').value || sortField.value !== 'name_asc');
+        setExpanded(!mobile.matches || hasFilters());
+        filterToggle.addEventListener('click', () => setExpanded(filterToggle.getAttribute('aria-expanded') !== 'true'));
+        mobile.addEventListener('change', () => setExpanded(!mobile.matches || hasFilters()));
+    }
+
+    reset?.addEventListener('click', async event => {
+        // Le lien reste utilisable sans JavaScript.
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        cancelSearch();
+        form.reset();
+        for (const name of ['q', 'province_id', 'category_id']) form.elements.namedItem(name).value = '';
+        sortField.value = 'name_asc';
+        clearPosition();
+        if (await updateCities()) search();
+    });
+
     form.addEventListener('submit', (event) => {
         event.preventDefault();
         search();

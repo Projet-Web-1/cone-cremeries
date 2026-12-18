@@ -30,3 +30,16 @@ for (const gallery of document.querySelectorAll('[data-gallery]')) {
     dots.forEach((dot, i) => dot.addEventListener('click', () => show(i)));
     controls.hidden = false;
 }
+
+// L'initiale reste visible si une photo de profil n'est plus accessible.
+function hideBrokenReviewAvatar(image) {
+    if (image.matches('img[data-review-avatar]')) image.hidden = true;
+}
+
+document.addEventListener('error', event => {
+    if (event.target instanceof HTMLImageElement) hideBrokenReviewAvatar(event.target);
+}, true);
+
+for (const image of document.querySelectorAll('img[data-review-avatar]')) {
+    if (image.complete && !image.naturalWidth) hideBrokenReviewAvatar(image);
+}

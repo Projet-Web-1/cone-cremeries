@@ -24,3 +24,85 @@
     .account-orders__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .account-orders__detail { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
 }
+
+/* Reçu et historique : même charte que le panier, sans modifier les états métier. */
+.account-orders.account-orders--receipt { max-width: 51rem; }
+.account-orders__heading { margin-block: 1.5rem; }
+.account-orders__heading h1 { font-size: clamp(1.75rem, 5vw, 3rem); }
+.account-orders__count { margin-block: .5rem 0; font-weight: 500; }
+.account-orders .account-orders__table-wrap { border-color: var(--color-border); }
+.account-orders .account-orders__table :is(th, td) { padding: .75rem; }
+.account-orders .account-orders__detail-link { min-height: 44px; white-space: normal; text-align: center; font-size: .9rem; }
+.account-orders .catalog-add-panel { margin-top: 1.5rem; border-color: var(--color-border); }
+
+.account-orders--receipt .order-receipt {
+    border-color: var(--color-border);
+    border-radius: 1.25rem;
+}
+.order-receipt__success { text-align: center; margin-bottom: 1.5rem; }
+.order-receipt__success p { margin: .5rem auto 0; max-width: 35ch; }
+.order-receipt__check {
+    display: grid;
+    place-items: center;
+    width: 4.25rem;
+    aspect-ratio: 1;
+    margin: 0 auto .75rem;
+    border-radius: 50%;
+    background: var(--dark-primary-pistachio);
+    color: var(--light-text-darkpine);
+    font-size: 2.5rem;
+    font-weight: 700;
+}
+.order-receipt__identity {
+    background: var(--color-secondary);
+    color: var(--color-text);
+    border-radius: .85rem;
+    padding: clamp(.85rem, 3vw, 1.25rem);
+    margin-top: 1rem;
+}
+.order-receipt__identity .order-receipt__shop { margin-top: 0; font-size: 1.1rem; }
+.order-receipt__identity .order-status { background: var(--color-surface); }
+.order-receipt__identity .order-status--paid { background: var(--color-primary); color: var(--color-on-primary); }
+.order-receipt__identity .order-status--cancelled { background: var(--color-surface); }
+.order-receipt__identity dd { overflow-wrap: anywhere; }
+.account-orders--receipt .order-receipt__amounts { max-width: none; }
+.account-orders--receipt .order-receipt__total {
+    align-items: center;
+    padding: .85rem;
+    background: var(--color-secondary);
+    border-radius: .75rem;
+}
+.account-orders--receipt .order-receipt__total dd {
+    font-size: clamp(1.3rem, 4vw, 1.85rem);
+    color: var(--color-text);
+}
+.order-receipt__actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-block: 1.25rem; }
+.order-receipt__actions .btn { flex: 1 1 12rem; min-height: 44px; text-align: center; white-space: normal; }
+@media (max-width: 39.99rem) {
+    .account-orders:not(.account-orders--receipt) .account-orders__table { min-width: 34rem; }
+    .account-orders--receipt .account-orders__table :is(th, td) { padding: .5rem; }
+}
+
+.shop-received-orders__stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+    gap: .75rem;
+    margin-block: 1rem;
+}
+.shop-received-orders__stats span {
+    display: grid;
+    align-content: start;
+    gap: .4rem;
+    padding: 1rem;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: .85rem;
+    font-size: .95rem;
+}
+.shop-received-orders__stats strong { font-size: 1.35rem; overflow-wrap: anywhere; }
+.shop-received-orders__filter { margin-block: 1rem; }
+.shop-received-orders .account-orders__table .btn { white-space: normal; text-align: center; min-height: 44px; }
+.shop-received-detail__number { margin-top: 0; font-weight: 700; overflow-wrap: anywhere; }
+.shop-received-detail__title { margin-top: 1.5rem; font-size: 1.25rem; }
+.shop-received-detail .catalog-actions { margin-top: .75rem; }
+.shop-received-detail .catalog-actions .btn { min-height: 44px; }

@@ -156,7 +156,17 @@ final class Cart
     /** Relire le catalogue à chaque consultation ; les lignes indisponibles restent supprimables. */
     public static function summary(int $userId, Product $model): array
     {
-        return self::summarize($userId, self::items($userId), [$model, 'available'], fn(int $id) => $model->options($id, true));
+        // Présentation uniquement : les images ne font pas partie de l'empreinte du devis.
+        $productImages = [];
+        $summary = self::summarize($userId, self::items($userId),
+            function (int $shopId, int $productId) use ($model, &$productImages): ?array {
+                $product = $model->available($shopId, $productId);
+                $productImages[$productId] = $product['image_url'] ?? null;
+                return $product;
+            },
+            fn(int $id) => $model->options($id, true)
+        );
+        return $summary + ['productImages' => $productImages];
     }
 
     /** Même calcul à l'affichage et dans la transaction de commande. */

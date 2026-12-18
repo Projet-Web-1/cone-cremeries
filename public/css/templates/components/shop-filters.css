@@ -1,21 +1,22 @@
 .shop-filters {
     padding: var(--space-4);
-    background-color: var(--color-surface);
-    border: 1px solid var(--color-secondary);
+    background: var(--color-secondary);
+    border: 1px solid var(--color-border);
     border-radius: 1rem;
+    min-width: 0;
 }
 
 .shop-filters h2 {
     margin: 0 0 var(--space-4);
+    font-size: var(--font-heading-h3-size);
 }
 
-.shop-filters__form {
+.shop-filters__form, .shop-filters__extra {
     display: grid;
     gap: var(--space-4);
 }
 
-.shop-filters__field,
-.shop-filters__actions {
+.shop-filters__field, .shop-filters__actions {
     display: grid;
     gap: var(--space-2);
 }
@@ -23,49 +24,38 @@
 .shop-filters__field :is(input, select) {
     width: 100%;
     min-width: 0;
-    padding: var(--space-2);
+    min-height: 44px;
+    padding: var(--space-2) var(--space-3);
     color: var(--color-text);
-    background-color: var(--color-bg);
-    border: 1px solid var(--color-secondary);
-    border-radius: 0.5rem;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: .5rem;
 }
 
-.shop-filters__actions {
-    text-align: center;
-}
-
-.shop-filters__actions a {
-    color: var(--color-text);
-}
-
-/* Position de la sidebar et des cartes sur l'accueil */
-.shop-directory {
-    display: grid;
-    gap: var(--space-4);
-    max-width: 60rem;
-    margin-inline: auto;
-}
-
-@media (width >= 56rem) {
-    .shop-directory {
-        max-width: none;
-        margin-inline: 0;
-        grid-template-columns: 18rem minmax(0, 1fr);
-        align-items: start;
-        column-gap: var(--space-8);
-    }
-
-    .shop-filters {
-        position: sticky;
-        top: var(--space-4);
-    }
-
-    .shop-directory > .shop-card-container {
-        width: 100%;
-        margin-inline: 0;
-    }
-}
-
+.shop-filters__quick { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.shop-filters__quick:has(> [hidden]):not(:has(> :not([hidden]))) { display: none; }
+.shop-filters__quick .btn { flex: 1 1 auto; min-height: 44px; padding-inline: var(--space-3); white-space: normal; }
+.shop-filters__actions { text-align: center; }
+.shop-filters__actions a { color: var(--color-text); padding-block: var(--space-2); }
 .shop-filter-location { margin: 0; font-size: .875rem; }
 .shop-filter-location:empty { display: none; }
 .cremerie-card_distance { font-weight: 700; color: var(--color-primary); }
+
+.shop-directory {
+    display: grid;
+    gap: var(--space-6);
+}
+
+@media (max-width: 55.99rem) {
+    .shop-filters__extra.is-collapsed { display: none; }
+}
+
+@media (min-width: 56rem) {
+    .shop-directory {
+        grid-template-columns: minmax(14rem, 17rem) minmax(0, 1fr);
+        align-items: start;
+        column-gap: var(--space-6);
+    }
+    .shop-filters { position: sticky; top: var(--space-4); padding: var(--space-6) var(--space-4); }
+    .shop-filters__quick { display: none; }
+}

@@ -356,9 +356,11 @@ class Shop extends CRUD
         $statement = $this->prepare('
         SELECT
             author.first_name AS author_name,
+            author.avatar_url AS author_avatar,
             review.user_id,
             review.rating,
-            review.comment
+            review.comment,
+            review.created_at
         FROM reviews AS review
         JOIN users AS author ON author.id = review.user_id
         WHERE review.shop_id = :shop_id

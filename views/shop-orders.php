@@ -1,15 +1,17 @@
 {{ include('layouts/header.php', {title: 'Commandes reçues'}) }}
-<section class="account-orders" aria-labelledby="orders-title">
-    <a href="{{ base }}{{ currentUser.role == 'admin' ? '/admin/cremeries' : '/mes-cremeries' }}" class="btn btn-outline">← Retour aux crèmeries</a>
-    <h1 id="orders-title">Commandes reçues</h1>
-    <p>{{ shop.name }}{% if shop.deleted_at %} — Archivée{% endif %}</p>
-    <div class="admin-pagination" aria-label="Résumé des commandes">
+<section class="account-orders shop-received-orders" aria-labelledby="orders-title">
+    <a href="{{ base }}{{ currentUser.role == 'admin' ? '/admin/cremeries' : '/mes-cremeries' }}" class="purchase-back">← Retour aux crèmeries</a>
+    <header class="account-orders__heading">
+        <h1 id="orders-title">Commandes reçues</h1>
+        <p>{{ shop.name }}{% if shop.deleted_at %} — Archivée{% endif %}</p>
+    </header>
+    <div class="shop-received-orders__stats" aria-label="Résumé des commandes">
         <span><strong>{{ stats.total }}</strong> reçues</span>
         <span><strong>{{ stats.ongoing }}</strong> en cours</span>
         <span><strong>{{ stats.completed }}</strong> terminées</span>
         <span><strong>{{ stats.paid_total|number_format(2, ',', ' ') }} $</strong> encaissés (articles avant taxes)</span>
     </div>
-    <form class="admin-filter" method="get" action="{{ base }}/mes-cremeries/{{ shop.id }}/commandes">
+    <form class="admin-filter shop-received-orders__filter" method="get" action="{{ base }}/mes-cremeries/{{ shop.id }}/commandes">
         <label>Statut <select name="status"><option value="">Tous</option>
             {% for key, label in statuses %}<option value="{{ key }}" {{ status == key ? 'selected' : '' }}>{{ label }}</option>{% endfor %}
         </select></label>
