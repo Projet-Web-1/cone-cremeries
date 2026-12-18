@@ -14,8 +14,9 @@ class CatalogFixture extends Product {
     public bool $active = true;
     public bool $withTopping = true;
     public string $price = '5.50';
+    public ?string $image = '/public/assets/glace.jpg';
     public function available(int $shopId, int $productId): ?array {
-        return $this->active ? ['id' => $productId, 'name' => 'Sorbet', 'price' => $this->price, 'owner_id' => 99, 'shop_name' => 'Cône'] : null;
+        return $this->active ? ['id' => $productId, 'name' => 'Sorbet', 'price' => $this->price, 'owner_id' => 99, 'shop_name' => 'Cône', 'image_url' => $this->image] : null;
     }
     public function options(int $productId, bool $activeOnly = false): array {
         $options = [['id'=>1,'type'=>'size','name'=>'Grand','price_delta'=>'1.00'], ['id'=>2,'type'=>'size','name'=>'Petit','price_delta'=>'0.00'], ['id'=>3,'type'=>'flavor','name'=>'Fraise','price_delta'=>'0.25'], ['id'=>4,'type'=>'topping','name'=>'Chocolat','price_delta'=>'0.50'], ['id'=>5,'type'=>'topping','name'=>'Noix','price_delta'=>'0.75']];
@@ -53,6 +54,13 @@ Cart::add(10, 1, 2, [1,4], 2);
 Cart::add(10, 1, 2, [4,1], 1);
 check(count(Cart::items(10))===1,'Fusion de lignes identiques');
 check(Cart::summary(10,$model)['total']==='21.00','Total quantité × prix + options');
+$beforeImage = Cart::summary(10,$model);
+check($beforeImage['productImages'][2]==='/public/assets/glace.jpg','Image du produit disponible pour le panier');
+$model->image = null;
+$afterImage = Cart::summary(10,$model);
+check($afterImage['productImages'][2]===null,'Image absente gérée par la vue');
+check(Cart::fingerprint($beforeImage)===Cart::fingerprint($afterImage),'Modification de photo sans effet sur le devis');
+
 check(Cart::items(11)===[],'Isolation des comptes');
 check(rejected(fn()=>Cart::add(10,2,3,[],1)),'Une seule crèmerie par panier');
 check(rejected(fn()=>Cart::add(10,1,2,[1,4],99)),'Limite lors de fusion');
